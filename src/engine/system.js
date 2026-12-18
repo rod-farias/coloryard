@@ -5,10 +5,15 @@ import { buildChartColors } from './charts.js';
 import { fitToGamut, formatHex, oklchToRgb, parseHex, rgbToOklch } from './color.js';
 import { CONTRAST, contrastRatio, ensureContrast } from './contrast.js';
 import { buildGrays, buildScale } from './scale.js';
+import { colorDistance } from './vision.js';
 
 const WHITE = parseHex('#ffffff'), BLACK = parseHex('#000000');
 const VIVID = 0.04; // chroma from which a color reads as a color and not as a gray
 const DARK = 0.36; // lightness up to which a color works as text, and looks black in small areas
+// How far a fill may be darkened to carry a white label (OKLCH lightness).
+const MAX_DARKENING = 0.08;
+// Distance from which a soft status background is seen over the areas around it.
+const SOFT_DISTANCE = 0.05;
 const STATUS_HUES = { success: 150, warning: 75, error: 27 };
 
 const hueGap = (from, to) => ((to - from + 540) % 360) - 180; // signed, -180 to 180
@@ -52,10 +57,22 @@ function statusColor(hue, primary) {
   return oklchToRgb(fitToGamut({ l: 0.6, c, h: (hue + lean + 360) % 360 }));
 }
 
-// Label color for a filled area: white, then the dark text, then black. One of
-// white and black always reaches 4.5.
-function labelOn(fill, dark) {
-  return [WHITE, dark, BLACK].find((rgb) => contrastRatio(rgb, fill) >= CONTRAST.text);
+// Fill and label for buttons and other solid areas: { fill, label }.
+// WCAG 2 overrates dark text on vivid medium colors: on a strong orange it prefers
+// black, although white is easier to read. So a fill that is nearly dark enough for
+// white is darkened a little. Lighter fills, such as yellow, get a dark label.
+function solid(color, dark) {
+  const darker = ensureContrast(color, WHITE, CONTRAST.text);
+  if (rgbToOklch(color).l - rgbToOklch(darker).l <= MAX_DARKENING) return { fill: darker, label: WHITE };
+  return { fill: color, label: [dark, BLACK].find((rgb) => contrastRatio(rgb, color) >= CONTRAST.text) };
+}
+
+// Lightest step at which all the soft status backgrounds stand out from the areas
+// they are placed on. All of them share it, to look like one set.
+function softStatusStep(scales, grounds) {
+  const visible = (step) => Object.keys(STATUS_HUES).every((name) =>
+    grounds.every((ground) => colorDistance(stepOf(scales[name], step), ground) >= SOFT_DISTANCE));
+  return [100, 200, 300].find(visible) ?? 300;
 }
 
 // Corrects a color until it reads on every given background.
@@ -66,7 +83,10 @@ function readableOn(rgb, backgrounds, ratio) {
 }
 
 // Result:
-//   roles    name -> rgb, for a light theme
+//   roles    name -> rgb, for a light theme. Each family (primary, accent, success,
+//            warning, error) has its color, a solid fill and a soft background, with
+//            a text color for both: primary, primaryFill, onPrimaryFill, primarySoft,
+//            onPrimarySoft. The fill may be slightly darker than the color itself.
 //   charts   six series colors
 //   scales   primary, accent, gray, success, warning, error
 //   source   which input became primary, accent, background and text (index or null)
@@ -95,11 +115,14 @@ export function buildSystem(input, { scale = 'exact' } = {}) {
     link: readableOn(stepOf(scales.primary, scales.primary.base), grounds, CONTRAST.text),
   };
   const families = { primary: scales.primary.base, accent: scales.accent.base, success: 600, warning: 400, error: 600 };
+  const statusStep = softStatusStep(scales, [...grounds, stepOf(scales.primary, 100)]);
   for (const [name, step] of Object.entries(families)) {
     const suffix = name[0].toUpperCase() + name.slice(1);
-    const fill = stepOf(scales[name], step), soft = stepOf(scales[name], 100);
-    roles[name] = fill;
-    roles['on' + suffix] = labelOn(fill, text);
+    const color = stepOf(scales[name], step), { fill, label } = solid(color, text);
+    const soft = stepOf(scales[name], name in STATUS_HUES ? statusStep : 100);
+    roles[name] = color;
+    roles[name + 'Fill'] = fill;
+    roles['on' + suffix + 'Fill'] = label;
     roles[name + 'Soft'] = soft;
     roles['on' + suffix + 'Soft'] = readableOn(stepOf(scales[name], 800), [soft], CONTRAST.text);
   }

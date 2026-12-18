@@ -59,8 +59,8 @@ function section([name, text]) {
 const style = `*{box-sizing:border-box;margin:0}body{font:14px/1.45 system-ui,sans-serif;background:#ddd;color:#222;padding:24px;min-width:1230px}
 section{margin-bottom:36px}h2{font-size:18px;margin-bottom:6px}.strips{display:flex;gap:18px;margin-bottom:10px;font-size:12px}.strip{display:flex;height:22px}.strip i{width:20px}
 .mockups{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;color:var(--text)}.mockups>div{height:310px;overflow:hidden;background:var(--background);border-radius:6px}
-button{font:inherit;font-weight:600;border:0;border-radius:5px;padding:7px 14px;background:var(--primary);color:var(--on-primary)}a{color:var(--link);text-decoration:underline}em{font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:9px;background:var(--primary-soft);color:var(--on-primary-soft)}
-${['accent', 'success', 'warning', 'error'].map((n) => `em.${n}{background:var(--${n}-soft);color:var(--on-${n}-soft)}button.${n}{background:var(--${n});color:var(--on-${n})}`).join('')}
+button{font:inherit;font-weight:600;border:0;border-radius:5px;padding:7px 14px;background:var(--primary-fill);color:var(--on-primary-fill)}a{color:var(--link);text-decoration:underline}em{font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:9px;background:var(--primary-soft);color:var(--on-primary-soft)}
+${['accent', 'success', 'warning', 'error'].map((n) => `em.${n}{background:var(--${n}-soft);color:var(--on-${n}-soft)}button.${n}{background:var(--${n}-fill);color:var(--on-${n}-fill)}`).join('')}
 .site nav{display:flex;gap:16px;padding:11px 18px;background:var(--surface);border-bottom:1px solid var(--border)}.site nav b{margin-right:auto}
 .hero{padding:22px 18px}.hero h3{font-size:24px}.hero p{color:var(--text-muted);margin-bottom:12px}.outline{background:none;color:var(--link);box-shadow:inset 0 0 0 1px var(--border-strong)}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 18px}article{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:12px}article h4{margin-top:6px}

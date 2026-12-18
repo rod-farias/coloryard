@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildChartColors } from '../../src/engine/charts.js';
-import { formatHex, inGamut, parseHex } from '../../src/engine/color.js';
+import { formatHex, inGamut, parseHex, rgbToOklch } from '../../src/engine/color.js';
 import { contrastRatio } from '../../src/engine/contrast.js';
 import { buildSystem } from '../../src/engine/system.js';
-import { closestPair } from '../../src/engine/vision.js';
+import { closestPair, colorDistance } from '../../src/engine/vision.js';
 
 const palette = (text) => text.split(' ').map(parseHex);
 const final = (rgb) => parseHex(formatHex(rgb)); // what people end up with
@@ -31,7 +31,7 @@ const READABLE = [
   ['link', 'background', 4.5], ['link', 'surface', 4.5],
   ['borderStrong', 'background', 3], ['borderStrong', 'surface', 3],
   ...['Primary', 'Accent', 'Success', 'Warning', 'Error'].flatMap((name) => [
-    ['on' + name, name.toLowerCase(), 4.5], [`on${name}Soft`, name.toLowerCase() + 'Soft', 4.5],
+    [`on${name}Fill`, name.toLowerCase() + 'Fill', 4.5], [`on${name}Soft`, name.toLowerCase() + 'Soft', 4.5],
   ]),
 ];
 
@@ -76,6 +76,29 @@ test('a second vivid color becomes the accent', () => {
 test('exact keeps the primary color untouched', () => {
   for (const text of ['1f4e9e', 'f5b700', 'ffff00']) {
     assert.equal(hex(buildSystem(palette(text)), 'primary'), '#' + text);
+  }
+});
+
+test('vivid medium fills carry a white label, and light ones a dark label', () => {
+  for (const text of ['d9622b', '2e8b57', '4a90e2']) {
+    const system = buildSystem(palette(text));
+    assert.equal(hex(system, 'primary'), '#' + text);
+    assert.equal(hex(system, 'onPrimaryFill'), '#ffffff');
+    assert.ok(rgbToOklch(system.roles.primary).l - rgbToOklch(system.roles.primaryFill).l <= 0.08);
+  }
+  for (const text of ['f5b700', '95b8d1']) {
+    const system = buildSystem(palette(text));
+    assert.equal(hex(system, 'primaryFill'), '#' + text);
+    assert.notEqual(hex(system, 'onPrimaryFill'), '#ffffff');
+  }
+});
+
+test('soft status backgrounds are seen on the page, on cards and on a selected row', () => {
+  for (const [name, { roles }] of SYSTEMS) for (const status of ['success', 'warning', 'error']) {
+    for (const ground of ['background', 'surface', 'primarySoft']) {
+      const distance = colorDistance(roles[status + 'Soft'], roles[ground]);
+      assert.ok(distance >= 0.05, `${name}: ${status} on ${ground} is ${distance}`);
+    }
   }
 });
 
