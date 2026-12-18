@@ -69,7 +69,6 @@ An Office color theme has 12 slots: two dark, two light, six accents and two for
 
 ### Later
 
-- **Adjusting creates a new palette:** changes should produce a separate palette with its own name, instead of modifying the proposal. Decided by the maintainer on 2026-12-18; it fits with the palette library.
 - **Palette families:** related palettes that share grays and status colors but have distinct main colors, so that one system is not confused with another. Optionally, a fixed corporate color. The data model should allow for this from the start.
 - Dark theme
 - Export to SVG, Tailwind, JSON, GIMP/Inkscape (`.gpl`) and Adobe (`.ase`)
@@ -127,7 +126,18 @@ The code is disposable.
 
 ## Next step
 
-To be agreed: what version 0.5.0 adds. Candidates: palettes from images, PowerPoint export, and a color picker of our own.
+Version 0.5.0: the palette library.
+
+1. [x] Save a proposal with a suggested name, taken from its main color
+2. [x] Adjusting a proposal leaves it intact and creates a palette, saved on its own. Undoing every change takes the palette away again.
+3. [x] My palettes: open, rename, duplicate, delete (with undo)
+4. [ ] The maintainer tries it and approves it
+
+Everything is in `library.json`, in the data folder of the app. Each palette keeps its starting colors, proposal and adjustments, to go on editing it, and also the final colors, so that a later engine does not change it. A file that cannot be understood is copied aside before saving over it. The file has a version number, to make room for palette families.
+
+Next, before more features: experiment 3, Windows. It is the last big question about tinyjs.
+
+Candidates for later versions: palettes from images, PowerPoint export, and a color picker of our own.
 
 Experiment 2 is ready to run by hand in a real GNOME Wayland session, on the user's other PC, whenever convenient.
 

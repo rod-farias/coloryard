@@ -9,6 +9,10 @@
 <body>
 <header>
   <h1>Coloryard</h1>
+  <nav>
+    <button id="show-start" type="button" data-text="start"></button>
+    <button id="show-library" type="button"><span data-text="library"></span> <span id="library-count"></span></button>
+  </nav>
   <label class="language"><span data-text="language"></span>
     <select id="language"><option value="en">English</option><option value="es">Español</option></select>
   </label>
@@ -28,9 +32,18 @@
     <h2 data-text="choose"></h2>
     <ul id="proposals"></ul>
   </section>
+  <section id="library" hidden>
+    <h2 data-text="library"></h2>
+    <p id="library-empty" data-text="libraryEmpty"></p>
+    <ul id="palettes"></ul>
+  </section>
   <section id="detail" hidden>
-    <button id="back" type="button"><span aria-hidden="true">←</span> <span data-text="back"></span></button>
-    <h2 id="detail-name" tabindex="-1"></h2>
+    <button id="back" type="button"><span aria-hidden="true">←</span> <span id="back-text"></span></button>
+    <div class="title">
+      <h2 id="detail-name" tabindex="-1"></h2>
+      <input id="palette-name" type="text" maxlength="80" autocomplete="off" data-label="name">
+      <button id="save" type="button" data-text="save"></button>
+    </div>
     <p id="detail-about"></p>
     <div id="adjust" role="group" data-label="adjust">
       <div id="adjust-colors"></div>

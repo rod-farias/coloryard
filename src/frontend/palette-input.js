@@ -2,11 +2,11 @@
 //
 // The colors to start from: one swatch for each, a place to add one, and a text field
 // with all the codes.
+import { $, oncePerFrame } from './dom.js';
 import { formatHex, parseHex } from './engine/color.js';
 import { formatPalette, MAX_COLORS, parsePalette } from './engine/palette.js';
 
 const TYPING_PAUSE_MS = 150;
-const $ = (id) => document.getElementById(id);
 
 // `onChange` receives the new colors. Returns { draw }.
 export function createPaletteInput(onChange) {
@@ -20,12 +20,7 @@ export function createPaletteInput(onChange) {
     box.className = 'swatch';
     box.innerHTML = '<input type="color"><button type="button">×</button>';
     const [picker, remove] = box.children;
-    let waiting = false; // while the pointer drags, compute at most once per frame
-    picker.addEventListener('input', () => {
-      if (waiting) return;
-      waiting = true;
-      requestAnimationFrame(() => { waiting = false; change(colors.toSpliced(index, 1, parseHex(picker.value))); });
-    });
+    picker.addEventListener('input', oncePerFrame(() => change(colors.toSpliced(index, 1, parseHex(picker.value)))));
     remove.addEventListener('click', () => {
       change(colors.toSpliced(index, 1));
       swatches[Math.min(index, colors.length - 1)].picker.focus(); // the button may be gone
@@ -78,7 +73,7 @@ export function createPaletteInput(onChange) {
         box.classList.toggle('add', !isColor);
         picker.value = isColor ? formatHex(colors[index]) : '#808080';
         picker.ariaLabel = picker.title = isColor ? numbered('picker') : t.ui.add;
-        remove.ariaLabel = remove.title = numbered('remove');
+        remove.ariaLabel = remove.title = numbered('removeColor');
       });
       $('palette').classList.toggle('single', colors.length === 1);
       // An invalid text stays, to be corrected.

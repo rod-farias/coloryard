@@ -1,56 +1,125 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { createAdjustPanel } from './adjust-panel.js';
-import { adjustSystem, isAdjusted, UNADJUSTED } from './engine/adjust.js';
+import { $, button, element, mockup, oncePerFrame } from './dom.js';
+import { isAdjusted, UNADJUSTED } from './engine/adjust.js';
 import { formatHex, parseHex } from './engine/color.js';
-import { cssVariables, exportCss } from './engine/css.js';
+import { exportCss } from './engine/css.js';
+import { colorName, uniqueName } from './engine/names.js';
 import { formatPalette, MAX_COLORS, parsePalette } from './engine/palette.js';
 import { buildProposals } from './engine/proposals.js';
 import { randomColor } from './engine/random.js';
 import { createHistory } from './history.js';
 import { drawEyedropper } from './icons.js';
 import { getLanguage, getLocale, saveLanguage } from './language.js';
+import { computeResult, createPalette, formatLibrary, parseLibrary } from './library.js';
 import en from './locales/en.js';
-import { createPaletteInput } from './palette-input.js';
 import { application, slide, summary, website } from './mockups.js';
+import { hideNotice, notify } from './notice.js';
+import { createPaletteInput } from './palette-input.js';
+import { readLibrary, setLibraryAside, writeLibrary } from './storage.js';
 
 const SHOWN_ROLES = Object.keys(en.roles);
-const NOTICE_MS = 2500;
-const $ = (id) => document.getElementById(id);
 
 let t = en;
-let palette = parsePalette(localStorage.getItem('palette') ?? '#1f4e9e');
-let proposals = []; // those of the engine, each with the `history` of its adjustments
-let chosen = null; // index in proposals, or null while comparing them
+let start = parsePalette(localStorage.getItem('palette') ?? '#1f4e9e'); // colors to begin with
+let proposals = [];
+let library = []; // saved palettes; see library.js
+let view = 'start'; // or 'library' or 'detail'
+// What the detail view shows: { base, start, history, result, palette, automatic, name }.
+// `palette` is its entry in the library, or null for a proposal that is not saved.
+// `automatic` means that it was saved just because of the adjustments.
+let open = null;
 
-function element(tag, properties = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), properties);
-  node.append(...children);
-  return node;
+const fill = (key, what) => t.ui[key].replace('{what}', what);
+
+// --- Library
+
+const loading = loadLibrary();
+async function loadLibrary() {
+  const { palettes, complete } = parseLibrary(await readLibrary());
+  library = palettes;
+  if (complete) return;
+  const name = await setLibraryAside();
+  await writeLibrary(formatLibrary(library)); // or the next start would set it aside again
+  notify(fill('setAside', name), { long: true });
 }
 
-function mockup(html, system) {
-  const box = element('div', { innerHTML: html, inert: true });
-  for (const [name, rgb] of cssVariables(system)) box.style.setProperty(name, formatHex(rgb));
-  return box;
+async function saveLibrary() {
+  try {
+    await loading; // if it failed, saving would erase what could not be read
+    await writeLibrary(formatLibrary(library));
+  } catch (error) {
+    console.error(error);
+    notify(t.ui.saveFailed, { long: true });
+  }
 }
 
-const systemOf = (proposal) => adjustSystem(proposal, proposal.history.now);
+const names = () => library.map(({ name }) => name);
+
+function addToLibrary(item, { automatic }) {
+  const name = uniqueName(item.name ?? t.colorNames[colorName(item.result.roles.primary)], names());
+  item.palette = createPalette({ name, start: item.start, base: item.base, adjustments: item.history.now, result: item.result });
+  item.automatic = automatic;
+  library.push(item.palette);
+  saveLibrary();
+  notify(fill(automatic ? 'created' : 'saved', name), { long: automatic });
+}
+
+function removeFromLibrary(palette) {
+  library = library.filter((other) => other !== palette);
+  saveLibrary();
+}
+
+// Adjusting a proposal does not change it: it creates a palette. Undoing everything
+// takes that palette away, unless the person has shown interest in it.
+function applyAdjustments(item) {
+  const adjustments = item.history.now;
+  item.result = computeResult(item.base, adjustments);
+  if (item.palette && item.automatic && !isAdjusted(adjustments)) {
+    removeFromLibrary(item.palette);
+    item.name = item.palette.name; // the same one if it comes back
+    item.palette = null;
+    hideNotice(); // it may still announce that palette
+  } else if (item.palette) {
+    Object.assign(item.palette, { adjustments, result: item.result, modified: Date.now() });
+    saveLibrary();
+  } else if (isAdjusted(adjustments)) addToLibrary(item, { automatic: true });
+}
+
+function renamePalette() {
+  const name = $('palette-name').value.trim();
+  if (name && name !== open.palette.name) {
+    open.palette.name = name;
+    open.automatic = false;
+    saveLibrary();
+  }
+  $('palette-name').value = open.palette.name;
+}
+
+function duplicatePalette(palette) {
+  library.push(createPalette({ ...palette, name: uniqueName(palette.name, names()) }));
+  saveLibrary();
+  draw();
+}
+
+function deletePalette(palette) {
+  removeFromLibrary(palette);
+  draw();
+  const run = () => {
+    library.push(palette);
+    saveLibrary();
+    if (view === 'library') draw(); else drawLibraryCount();
+  };
+  notify(fill('removed', palette.name), { action: { text: t.ui.undo, run } });
+}
 
 // --- Copying
-
-let noticeTimer;
-function notify(text) {
-  $('notice').textContent = text;
-  $('notice').classList.add('shown');
-  clearTimeout(noticeTimer);
-  noticeTimer = setTimeout(() => $('notice').classList.remove('shown'), NOTICE_MS);
-}
 
 async function copy(text, what = text) {
   try {
     if (globalThis.tiny) await tiny.clipboard.write({ text });
     else await navigator.clipboard.writeText(text); // the page opened in a browser
-    notify(t.ui.copied.replace('{what}', what));
+    notify(fill('copied', what));
   } catch (error) {
     console.error(error);
     notify(t.ui.copyFailed);
@@ -59,16 +128,34 @@ async function copy(text, what = text) {
 
 // --- Drawing
 
+// The name is the button, and its area covers the whole card.
+const card = (name, about, system, onclick, ...extra) => element('li', { className: 'card' },
+  button(name, onclick, { className: 'choose' }), element('p', { textContent: about }), mockup(summary(t.sample), system), ...extra);
+
 function drawProposals() {
-  $('proposals').replaceChildren(...proposals.map((proposal, index) => {
-    const { name, about } = t.proposals[proposal.id];
-    const button = element('button', { type: 'button', className: 'choose', textContent: name, onclick: () => choose(index) });
-    if (isAdjusted(proposal.history.now)) button.append(element('span', { className: 'tag', textContent: t.ui.adjusted }));
-    return element('li', { className: 'proposal' },
-      button,
-      element('p', { textContent: about }),
-      mockup(summary(t.sample), systemOf(proposal)));
+  $('proposals').replaceChildren(...proposals.map((base) => {
+    const { name, about } = t.proposals[base.id];
+    return card(name, about, base.system, (event) => openItem({ base, start, history: createHistory(UNADJUSTED), result: base.system, palette: null }, event.target));
   }));
+}
+
+const drawLibraryCount = () => { $('library-count').textContent = library.length || ''; };
+
+function openPalette(palette, card) {
+  openItem({ base: palette.base, start: palette.start, history: createHistory(palette.adjustments), result: palette.result, palette }, card);
+}
+
+function drawLibrary() {
+  const date = new Intl.DateTimeFormat(getLanguage(), { dateStyle: 'medium' });
+  $('library-empty').hidden = library.length > 0;
+  $('palettes').replaceChildren(...library.toSorted((a, b) => b.modified - a.modified).map((palette) => card(
+    palette.name, date.format(palette.modified), palette.result, (event) => openPalette(palette, event.target),
+    element('div', { className: 'actions' }, ...[
+      ['rename', (event) => { openPalette(palette, event.target); $('palette-name').select(); }],
+      ['duplicate', () => duplicatePalette(palette)],
+      ['remove', () => deletePalette(palette)],
+    ].map(([key, run]) => button(t.ui[key], run, { ariaLabel: `${t.ui[key]}: ${palette.name}` }))),
+  )));
 }
 
 function colorItem(name, rgb) {
@@ -78,57 +165,75 @@ function colorItem(name, rgb) {
     swatch, element('span', { textContent: name }), element('code', { textContent: hex })));
 }
 
-let shown = null; // system in the detail view
 function drawDetail(options) {
-  const { id } = proposals[chosen];
-  $('detail-name').textContent = t.proposals[id].name;
-  $('detail-about').textContent = t.proposals[id].about;
-  drawSystem(options);
-}
-
-function drawSystem(options) {
-  const system = shown = systemOf(proposals[chosen]);
-  panel.draw(system, t, options);
-  $('views').replaceChildren(...Object.entries({ website, application, slide }).map(([view, draw]) =>
-    element('figure', {}, element('figcaption', { textContent: t.ui[view] }), mockup(draw(t.sample), system))));
-  $('colors').replaceChildren(...SHOWN_ROLES.map((role) => colorItem(t.roles[role], system.roles[role])));
-  $('charts').replaceChildren(...system.charts.map((rgb, i) => colorItem(String(i + 1), rgb)));
+  const { palette, result, base } = open, proposal = t.proposals[base.id];
+  $('detail-name').hidden = $('save').hidden = palette !== null;
+  $('palette-name').hidden = palette === null;
+  $('detail-name').textContent = proposal?.name;
+  if (palette && document.activeElement !== $('palette-name')) $('palette-name').value = palette.name;
+  $('detail-about').textContent = palette ? fill('basedOn', proposal?.name ?? base.id) : proposal.about;
+  $('back-text').textContent = t.ui[returnTo.view === 'library' ? 'backToLibrary' : 'back'];
+  panel.draw(result, t, options);
+  $('views').replaceChildren(...Object.entries({ website, application, slide }).map(([name, html]) =>
+    element('figure', {}, element('figcaption', { textContent: t.ui[name] }), mockup(html(t.sample), result))));
+  $('colors').replaceChildren(...SHOWN_ROLES.map((role) => colorItem(t.roles[role], result.roles[role])));
+  $('charts').replaceChildren(...result.charts.map((rgb, i) => colorItem(String(i + 1), rgb)));
 }
 
 function draw(options) {
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t.ui[node.dataset.text];
   for (const node of document.querySelectorAll('[data-label]')) node.ariaLabel = t.ui[node.dataset.label];
   $('eyedropper').title = t.ui.eyedropper;
-  paletteInput.draw(palette, t);
-  drawProposals();
-  if (chosen !== null) drawDetail(options);
-  $('start').hidden = chosen !== null;
-  $('detail').hidden = chosen === null;
+  drawLibraryCount();
+  const draws = {
+    start() { paletteInput.draw(start, t); drawProposals(); },
+    library: drawLibrary,
+    detail: () => drawDetail(options),
+  };
+  for (const [name, drawView] of Object.entries(draws)) {
+    $(name).hidden = name !== view;
+    if (name === view) drawView();
+  }
+  const section = view === 'detail' ? returnTo.view : view;
+  for (const name of ['start', 'library']) $(`show-${name}`).ariaCurrent = section === name ? 'page' : null;
 }
 
-// --- Choosing
+// --- Moving around
 
-let returnTo = { scroll: 0, index: 0 };
-function choose(index) {
-  returnTo = { scroll: scrollY, index };
-  chosen = index;
+let returnTo = { view: 'start', scroll: 0, index: 0 };
+
+function openItem(item, from) {
+  const cards = [...document.querySelectorAll(`#${view} .card`)];
+  returnTo = { view, scroll: scrollY, index: cards.indexOf(from.closest('.card')) };
+  open = item;
+  view = 'detail';
   draw({ fresh: true });
   scrollTo(0, 0);
-  $('detail-name').focus();
+  (item.palette ? $('back') : $('detail-name')).focus();
+}
+
+function show(name) {
+  if (document.activeElement === $('palette-name')) document.activeElement.blur(); // accepts the name
+  view = name;
+  open = null;
+  draw();
+  scrollTo(0, 0);
 }
 
 function goBack() {
-  chosen = null;
-  draw();
-  $('proposals').querySelectorAll('.choose')[returnTo.index]?.focus({ preventScroll: true });
-  scrollTo(0, returnTo.scroll);
+  const { scroll, index } = returnTo;
+  show(returnTo.view);
+  // The palette just changed is now the first one.
+  const cards = document.querySelectorAll(`#${view} .choose`);
+  (cards[view === 'library' ? 0 : index])?.focus({ preventScroll: true });
+  if (view === 'start') scrollTo(0, scroll);
 }
 
-function setPalette(colors) {
-  palette = colors;
-  localStorage.setItem('palette', formatPalette(palette));
-  proposals = buildProposals(palette).map((proposal) => ({ ...proposal, history: createHistory(UNADJUSTED) }));
-  paletteInput.draw(palette, t);
+function setStart(colors) {
+  start = colors;
+  localStorage.setItem('palette', formatPalette(start));
+  proposals = buildProposals(start);
+  paletteInput.draw(start, t);
   drawProposals();
 }
 
@@ -164,29 +269,30 @@ async function offerEyedropper() {
 
 // --- Events
 
-// While the pointer drags, compute at most once per frame.
-function oncePerFrame(action) {
-  let waiting = false;
-  return () => {
-    if (waiting) return;
-    waiting = true;
-    requestAnimationFrame(() => { waiting = false; action(); });
-  };
-}
-const paletteInput = createPaletteInput(setPalette);
-const panel = createAdjustPanel(() => proposals[chosen].history, oncePerFrame(() => { if (chosen !== null) drawSystem(); }), (use) => pickFromScreen(1, ([rgb]) => use(rgb)));
+const paletteInput = createPaletteInput(setStart);
+let changed = null; // the item just adjusted, which may no longer be open
+const drawChange = oncePerFrame(() => {
+  applyAdjustments(changed);
+  if (view === 'start') drawLibraryCount(); else draw();
+});
+const panel = createAdjustPanel(() => open.history, () => { changed = open; drawChange(); }, (use) => pickFromScreen(1, ([rgb]) => use(rgb)));
 
 drawEyedropper($('eyedropper'));
-$('eyedropper').addEventListener('click', () => pickFromScreen(MAX_COLORS, setPalette));
-$('surprise').addEventListener('click', () => setPalette([randomColor()]));
+$('eyedropper').addEventListener('click', () => pickFromScreen(MAX_COLORS, setStart));
+$('surprise').addEventListener('click', () => setStart([randomColor()]));
+$('show-start').addEventListener('click', () => show('start'));
+$('show-library').addEventListener('click', () => show('library'));
 $('back').addEventListener('click', goBack);
-$('copy-css').addEventListener('click', () => copy(exportCss(shown), t.ui.allColors));
+$('save').addEventListener('click', () => { addToLibrary(open, { automatic: false }); draw(); $('back').focus(); });
+$('palette-name').addEventListener('change', renamePalette);
+$('palette-name').addEventListener('keydown', (event) => { if (event.key === 'Enter') $('palette-name').blur(); });
+$('copy-css').addEventListener('click', () => copy(exportCss(open.result), t.ui.allColors));
 $('language').addEventListener('change', () => {
   saveLanguage($('language').value);
   applyLanguage();
 });
 addEventListener('keydown', (event) => {
-  if (chosen === null) return;
+  if (view !== 'detail') return;
   if (event.key === 'Escape') return goBack();
   // Text fields have their own undo.
   if (!(event.ctrlKey || event.metaKey) || event.target.type === 'text') return;
@@ -197,6 +303,10 @@ addEventListener('keydown', (event) => {
   }
 });
 
-setPalette(palette);
+setStart(start);
 applyLanguage();
 offerEyedropper();
+loading.then(() => draw(), (error) => {
+  console.error(error);
+  notify(t.ui.loadFailed, { long: true });
+});

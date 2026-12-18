@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The controls that adjust the chosen proposal.
+import { $ } from './dom.js';
 import { asBackground, isAdjusted, UNADJUSTED } from './engine/adjust.js';
 import { fitToGamut, formatHex, oklchToRgb, parseColor, parseHex, rgbToOklch } from './engine/color.js';
 import { drawEyedropper } from './icons.js';
 
 const COLORS = ['primary', 'accent', 'background'];
 const SLIDERS = ['warmth', 'vividness'];
-const $ = (id) => document.getElementById(id);
 const PERCENT = 100;
 
 function colorControl() {
