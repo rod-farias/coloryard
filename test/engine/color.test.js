@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import * as color from '../../src/engine/color.js';
+import * as color from '../../src/frontend/engine/color.js';
 
 // Reference values computed with culori, an independent library.
 //   hex        OKLCH l, c, h               HSL h, s, l

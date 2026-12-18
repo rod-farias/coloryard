@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { formatHex, parseHex, rgbToOklch } from '../../src/engine/color.js';
-import { CONTRAST, contrastRatio, ensureContrast } from '../../src/engine/contrast.js';
+import { formatHex, parseHex, rgbToOklch } from '../../src/frontend/engine/color.js';
+import { CONTRAST, contrastRatio, ensureContrast } from '../../src/frontend/engine/contrast.js';
 
 const ratio = (a, b) => contrastRatio(parseHex(a), parseHex(b));
 const fix = (a, b, r) => { const c = ensureContrast(parseHex(a), parseHex(b), r); return c && formatHex(c); };

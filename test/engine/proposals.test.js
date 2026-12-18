@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { formatHex, parseHex, rgbToOklch } from '../../src/engine/color.js';
-import { contrastRatio } from '../../src/engine/contrast.js';
-import { buildProposals, MIN_DIFFERENCE, systemDifference } from '../../src/engine/proposals.js';
-import { closestPair } from '../../src/engine/vision.js';
-import en from '../../src/locales/en.js';
+import { formatHex, parseHex, rgbToOklch } from '../../src/frontend/engine/color.js';
+import { contrastRatio } from '../../src/frontend/engine/contrast.js';
+import { buildProposals, MIN_DIFFERENCE, systemDifference } from '../../src/frontend/engine/proposals.js';
+import { closestPair } from '../../src/frontend/engine/vision.js';
+import en from '../../src/frontend/locales/en.js';
 
 const palette = (text) => text.split(' ').map(parseHex);
 const PALETTES = ['1b2a41 3d6b8e c9d3dc f4f6f8', '7f2c1d d9622b f2b84b fff6e6', 'b8e0d2 eac4d5 95b8d1 fdfaf5',

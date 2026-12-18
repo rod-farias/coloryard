@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { formatHex, inGamut, parseHex } from '../../src/engine/color.js';
-import { closestPair, colorDistance, DEFICIENCIES, simulate } from '../../src/engine/vision.js';
+import { formatHex, inGamut, parseHex } from '../../src/frontend/engine/color.js';
+import { closestPair, colorDistance, DEFICIENCIES, simulate } from '../../src/frontend/engine/vision.js';
 
 const palette = (text) => text.split(' ').map(parseHex);
 const see = (hex, deficiency) => parseHex(formatHex(simulate(parseHex(hex), deficiency)));

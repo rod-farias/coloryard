@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import en from '../../src/locales/en.js';
-import es from '../../src/locales/es.js';
+import en from '../../src/frontend/locales/en.js';
+import es from '../../src/frontend/locales/es.js';
 
 const entries = (value, path = '') => (typeof value === 'string' ? [[path, value]]
   : Object.entries(value).flatMap(([key, inner]) => entries(inner, `${path}.${key}`)));

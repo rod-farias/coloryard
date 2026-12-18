@@ -33,7 +33,7 @@ const otherTone = ({ l, c, h }) => color(l > 0.55 ? l - 0.2 : l + 0.2, c, h);
 
 // Each entry: id -> (palette, main, second) -> [palette, options], where `main` and
 // `second` are the primary and accent of the palette in OKLCH; `second` may be null.
-// The text that explains them is in src/locales.
+// The text that explains them is in ../locales.
 const VARIANTS = {
   // the given colors as they are
   faithful: (palette, main, second) => [palette, second ? {} : { accent: otherTone(main) }],

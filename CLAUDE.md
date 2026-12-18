@@ -8,9 +8,10 @@ See `PLAN.md` for the design, decisions and next step.
   The only exceptions are `README.es.md`, kept in step with `README.md`, and the
   Spanish interface texts. Chat with the maintainer is in Spanish.
 - Plain JavaScript, not TypeScript.
-- Interface texts live in `src/locales/en.js` and `es.js`, always in both.
+- Interface texts live in `src/frontend/locales/en.js` and `es.js`, always in both.
 - License: GPL-3.0-or-later.
 - Tests: `npm test` (Node's built-in runner, no dependencies).
+- Run the app: `tinyjs dev`.
 - Judge aesthetic changes by eye too: `npm run preview` writes `dist/preview.html`.
 
 ## Git

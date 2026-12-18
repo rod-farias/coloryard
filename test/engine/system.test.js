@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildChartColors } from '../../src/engine/charts.js';
-import { formatHex, inGamut, parseHex, rgbToOklch } from '../../src/engine/color.js';
-import { contrastRatio } from '../../src/engine/contrast.js';
-import { buildSystem } from '../../src/engine/system.js';
-import { closestPair, colorDistance } from '../../src/engine/vision.js';
+import { buildChartColors } from '../../src/frontend/engine/charts.js';
+import { formatHex, inGamut, parseHex, rgbToOklch } from '../../src/frontend/engine/color.js';
+import { contrastRatio } from '../../src/frontend/engine/contrast.js';
+import { buildSystem } from '../../src/frontend/engine/system.js';
+import { closestPair, colorDistance } from '../../src/frontend/engine/vision.js';
 
 const palette = (text) => text.split(' ').map(parseHex);
 const final = (rgb) => parseHex(formatHex(rgb)); // what people end up with

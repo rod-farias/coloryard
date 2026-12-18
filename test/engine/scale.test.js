@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fitToGamut, formatHex, inGamut, oklchToRgb, parseHex, rgbToOklch } from '../../src/engine/color.js';
-import { contrastRatio } from '../../src/engine/contrast.js';
-import { buildGrays, buildScale, STEPS } from '../../src/engine/scale.js';
+import { fitToGamut, formatHex, inGamut, oklchToRgb, parseHex, rgbToOklch } from '../../src/frontend/engine/color.js';
+import { contrastRatio } from '../../src/frontend/engine/contrast.js';
+import { buildGrays, buildScale, STEPS } from '../../src/frontend/engine/scale.js';
 
 const MODES = ['exact', 'even'];
 const hexes = (scale) => scale.steps.map(({ rgb }) => formatHex(rgb));

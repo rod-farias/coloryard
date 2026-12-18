@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coloryard</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="mockups.css">
+</head>
+<body>
+<header>
+  <h1>Coloryard</h1>
+  <label class="language"><span data-text="language"></span>
+    <select id="language"><option value="en">English</option><option value="es">Español</option></select>
+  </label>
+</header>
+<main>
+  <section id="start">
+    <form id="color-form">
+      <h2 data-text="color"></h2>
+      <div class="inputs">
+        <input id="picker" type="color" data-label="picker">
+        <input id="code" type="text" spellcheck="false" autocomplete="off" data-label="colorText" aria-describedby="invalid">
+        <button id="surprise" type="button" data-text="surprise"></button>
+      </div>
+      <p id="invalid" role="alert"></p>
+    </form>
+    <h2 data-text="choose"></h2>
+    <ul id="proposals"></ul>
+  </section>
+  <section id="detail" hidden>
+    <button id="back" type="button"><span aria-hidden="true">←</span> <span data-text="back"></span></button>
+    <h2 id="detail-name" tabindex="-1"></h2>
+    <p id="detail-about"></p>
+    <div class="layout">
+    <div id="views"></div>
+    <div>
+    <div class="colors-head"><h3 data-text="colors"></h3><p data-text="colorsHint"></p><button id="copy-css" type="button" data-text="copyCss"></button></div>
+    <ul id="colors"></ul>
+    <h3 data-text="charts"></h3>
+    <ul id="charts"></ul>
+    </div>
+    </div>
+  </section>
+</main>
+<p id="notice" role="status"></p>
+<script type="module" src="app.js"></script>
+</body>
+</html>

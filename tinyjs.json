@@ -1,0 +1,10 @@
+{
+  "$schema": "https://tinyjs.app/schema/tinyjs.schema.json",
+  "name": "coloryard",
+  "title": "Coloryard",
+  "size": "1180x800",
+  "id": "cl.ffr.coloryard",
+  "version": "0.1.0",
+  "minTinyjsVersion": "0.83.1",
+  "pageOrigin": "app"
+}
