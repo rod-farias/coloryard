@@ -21,5 +21,5 @@ export function init(app) {
 
 // The hidden eyedropper window must not keep the app alive.
 export function onWindowClosed(id, app) {
-  if (id === 'main') app.quit();
+  if (id === 'main') app.quit(); else eyedropper.closed();
 }

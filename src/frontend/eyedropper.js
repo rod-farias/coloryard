@@ -14,7 +14,6 @@ const $ = (id) => document.getElementById(id);
 const image = $('screen').getContext('2d', { willReadFrequently: true });
 const zoom = $('zoom').getContext('2d');
 
-let pixels = null; // RGBA bytes of the frozen image
 let width = 0, height = 0, dpr = 1;
 let x = 0, y = 0; // selected image pixel
 let cells = 11;
@@ -23,7 +22,7 @@ let active = false, scheduled = false;
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
 function selected() {
-  const [r, g, b] = pixels.subarray((y * width + x) * 4);
+  const [r, g, b] = image.getImageData(x, y, 1, 1).data;
   return formatHex({ r: r / 255, g: g / 255, b: b / 255 });
 }
 
@@ -83,7 +82,6 @@ async function freeze({ grant, region }) {
   image.canvas.style.height = height / dpr + 'px';
   image.drawImage(bitmap, 0, 0);
   bitmap.close();
-  pixels = image.getImageData(0, 0, width, height).data;
   zoom.canvas.width = zoom.canvas.height = Math.round(LENS * dpr);
   zoom.canvas.style.width = zoom.canvas.style.height = LENS + 'px';
   $('help').textContent = getLocale().ui.eyedropperHelp;
@@ -102,7 +100,6 @@ function clear() {
   active = false;
   $('lens').style.visibility = 'hidden';
   image.clearRect(0, 0, width, height);
-  pixels = null;
 }
 
 async function finish(result) {
