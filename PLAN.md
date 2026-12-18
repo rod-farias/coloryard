@@ -126,18 +126,22 @@ The code is disposable.
 
 ## Next step
 
-Version 0.2.0: the first window, in `src/frontend`, without a UI framework. Run it with `tinyjs dev`.
+To be agreed: what version 0.3.0 adds. Candidates are the eyedropper, palettes from images, adjusting a proposal, and PowerPoint export.
+
+Experiment 2 is ready to run by hand in a real GNOME Wayland session, on the user's other PC, whenever convenient.
+
+## Done: first window (0.2.0)
+
+The first window, in `src/frontend`, without a UI framework. Run it with `tinyjs dev`.
 
 1. [x] Choose a color: typed, with the system picker or at random
 2. [x] Compare the six proposals, each on a small layout
 3. [x] See one on a website, an application and a slide
 4. [x] Copy a color, or all of them as CSS variables
 5. [x] English and Spanish; light and dark following the system
-6. [ ] The maintainer tries it and approves it
+6. [x] Tried and approved by the maintainer on 2026-12-18
 
 Checked in the real app on an invisible X11 display. Not yet run on Windows or Wayland. The interface is neutral gray on purpose, because a tint would bias how colors look. The page can only read files inside `src/frontend`, so the engine lives there too.
-
-Experiment 2 is ready to run by hand in a real GNOME Wayland session, on the user's other PC, whenever convenient.
 
 ## Done: palette engine (0.1.0)
 

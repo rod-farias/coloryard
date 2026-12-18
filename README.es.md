@@ -6,10 +6,10 @@ Una aplicación de escritorio liviana, para Linux y Windows, que convierte un co
 inicial, una imagen o una paleta ya hecha en un sistema de colores completo y
 utilizable para sitios web, aplicaciones y presentaciones.
 
-> **Etapa inicial:** todavía no hay nada para descargar. La versión 0.1.0 es el motor de
-> paletas: convierte de uno a cinco colores en seis sistemas de colores completos,
-> con textos legibles y colores para gráficos que las personas daltónicas pueden
-> distinguir. La primera ventana está en desarrollo. El [plan](PLAN.md) está en inglés.
+> **Etapa inicial:** todavía no hay nada para descargar. La versión 0.2.0 tiene la
+> primera ventana: eliges un color, comparas seis sistemas de colores completos, con
+> textos legibles y colores para gráficos que las personas daltónicas pueden
+> distinguir, y copias el que más te guste. El [plan](PLAN.md) está en inglés.
 
 ## Probar el motor
 

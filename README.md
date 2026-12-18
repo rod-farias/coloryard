@@ -6,10 +6,10 @@ A lightweight desktop app for Linux and Windows that turns a starting color, an
 image or a ready-made palette into a complete, usable color system for websites,
 applications and presentations.
 
-> **Early stage:** there is nothing to download yet. Version 0.1.0 is the palette
-> engine: it turns one to five colors into six complete color systems, with readable
-> text and chart colors that color-blind people can tell apart. The first window is
-> in progress. See the [plan](PLAN.md).
+> **Early stage:** there is nothing to download yet. Version 0.2.0 has the
+> first window: choose a color, compare six complete color systems, with readable text
+> and chart colors that color-blind people can tell apart, and copy the one you like.
+> See the [plan](PLAN.md).
 
 ## Try the engine
 
