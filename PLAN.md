@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-18): design and technical experiments. The palette engine is in progress. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-18): design and technical experiments. The palette engine is finished; there is no window yet. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -126,16 +126,20 @@ The code is disposable.
 
 ## Next step
 
-Build the palette engine (0.1.0) in `src/engine`, one commit per step:
+Version 0.2.0: the first window. Choose a color, see the six proposals and pick one.
+
+Experiment 2 is ready to run by hand in a real GNOME Wayland session, on the user's other PC, whenever convenient.
+
+## Done: palette engine (0.1.0)
+
+In `src/engine`, approved by the maintainer on 2026-12-18:
 
 1. [x] Color conversion: HEX, RGB, HSL, OKLCH, and fitting colors to the sRGB gamut
 2. [x] Contrast and color-blindness simulation
 3. [x] Light-to-dark scales and tinted grays. Two modes, to be offered as a user option: `exact` keeps the given color untouched as one of the steps; `even` gives every step the same lightness in any hue, which guarantees readable pairs (600 and darker on white, 700 on 100).
-4. [x] Roles: from one to five input colors to a full color system, light theme, with six chart colors. `npm run preview` writes `dist/preview.html` to judge it by eye; the maintainer's opinion is pending.
+4. [x] Roles: from one to five input colors to a full color system, light theme, with six chart colors. `npm run preview` writes `dist/preview.html` to judge it by eye.
    Known limit: a red primary color looks like the error color.
-5. [x] Proposals: six distinct alternatives (faithful, sober, vivid, calm, contrasting, warm or cool background), with three spares that replace any that come out alike. Names and descriptions are in `src/locales`, in English and Spanish. The maintainer's opinion is pending.
-
-Experiment 2 is ready to run by hand in a real GNOME Wayland session, on the user's other PC, whenever convenient. It does not block the engine.
+5. [x] Proposals: six distinct alternatives (faithful, sober, vivid, calm, contrasting, warm or cool background), with three spares that replace any that come out alike. Names and descriptions are in `src/locales`, in English and Spanish.
 
 ## Links
 
