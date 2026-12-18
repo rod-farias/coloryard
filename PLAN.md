@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-18): design and technical experiments. No application code yet. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-18): design and technical experiments. The palette engine is in progress. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -126,7 +126,17 @@ The code is disposable.
 
 ## Next step
 
-Experiment 2 is ready to run by hand in a real GNOME Wayland session, on the user's other PC, whenever convenient. It does not block the palette engine, which does not depend on tinyjs.
+Build the palette engine (0.1.0) in `src/engine`, one commit per step:
+
+1. [x] Color conversion: HEX, RGB, HSL, OKLCH, and fitting colors to the sRGB gamut
+2. [ ] Contrast and color-blindness simulation
+3. [ ] Light-to-dark scales and tinted grays
+4. [ ] Roles: from one to five input colors to a full color system
+5. [ ] Proposals: about six distinct alternatives, with unreadable pairs corrected
+
+Steps 4 and 5 also need a simple page to judge the results by eye.
+
+Experiment 2 is ready to run by hand in a real GNOME Wayland session, on the user's other PC, whenever convenient. It does not block the engine.
 
 ## Links
 

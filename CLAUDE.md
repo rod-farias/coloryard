@@ -9,6 +9,7 @@ See `PLAN.md` for the design, decisions and next step.
   Spanish interface texts. Chat with the maintainer is in Spanish.
 - Plain JavaScript, not TypeScript.
 - License: GPL-3.0-or-later.
+- Tests: `npm test` (Node's built-in runner, no dependencies).
 
 ## Git
 
