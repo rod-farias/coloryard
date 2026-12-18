@@ -15,6 +15,8 @@ Coloryard proposes a complete palette, already applied to a realistic preview. T
 ## Decisions
 
 - **Name:** Coloryard. No trademark search has been done yet.
+- **Application ID:** `cl.ffr.coloryard`.
+- **Versions (proposed):** 0.1.0 is the tested palette engine; 0.2.0 adds the first window with a preview.
 - **Distribution:** free and open source, under GPL-3.0-or-later. The GitHub repository starts private.
 - **Platforms:** Windows, Linux X11 and, ideally, Linux Wayland.
 - **Size:** the app must be lightweight.
