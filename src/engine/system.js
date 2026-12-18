@@ -8,7 +8,7 @@ import { buildGrays, buildScale } from './scale.js';
 import { colorDistance } from './vision.js';
 
 const WHITE = parseHex('#ffffff'), BLACK = parseHex('#000000');
-const VIVID = 0.04; // chroma from which a color reads as a color and not as a gray
+export const VIVID = 0.04; // chroma from which a color reads as a color and not as a gray
 const DARK = 0.36; // lightness up to which a color works as text, and looks black in small areas
 // How far a fill may be darkened to carry a white label (OKLCH lightness).
 const MAX_DARKENING = 0.08;
@@ -90,19 +90,23 @@ function readableOn(rgb, backgrounds, ratio) {
 //   charts   six series colors
 //   scales   primary, accent, gray, success, warning, error
 //   source   which input became primary, accent, background and text (index or null)
-// `scale` is 'exact' or 'even'; see scale.js.
-export function buildSystem(input, { scale = 'exact' } = {}) {
+// Options:
+//   scale       'exact' or 'even'; see scale.js
+//   accent      rgb to use instead of the accent chosen from the palette
+//   background  rgb to use instead of the page background; it must be very light
+//   grayTint    rgb that tints the grays instead of the primary color
+export function buildSystem(input, { scale = 'exact', accent: givenAccent, background: givenBackground, grayTint } = {}) {
   if (input.length < 1 || input.length > 5) throw new RangeError('a palette has one to five colors');
   const palette = input.map(rounded);
   const { primary, accent, light, dark } = chooseColors(palette);
   const scales = {
     primary: buildScale(primary.rgb, scale),
-    accent: buildScale(accent?.rgb ?? inventAccent(primary), scale),
-    gray: buildGrays(primary.rgb),
+    accent: buildScale(givenAccent ? rounded(givenAccent) : accent?.rgb ?? inventAccent(primary), scale),
+    gray: buildGrays(grayTint ?? primary.rgb),
   };
   for (const [name, hue] of Object.entries(STATUS_HUES)) scales[name] = buildScale(statusColor(hue, primary), 'even');
 
-  const background = light?.rgb ?? stepOf(scales.gray, 50);
+  const background = givenBackground ? rounded(givenBackground) : light?.rgb ?? stepOf(scales.gray, 50);
   const surface = WHITE; // cards, tables, dialogs
   const grounds = [background, surface];
   const darkReads = dark && contrastOnAll(dark.rgb, grounds) >= CONTRAST.enhancedText;
@@ -130,6 +134,6 @@ export function buildSystem(input, { scale = 'exact' } = {}) {
   return {
     roles, scales,
     charts: buildChartColors(series, surface),
-    source: { primary: primary.index, accent: accent?.index ?? null, background: light?.index ?? null, text: darkReads ? dark.index : null },
+    source: { primary: primary.index, accent: givenAccent ? null : accent?.index ?? null, background: givenBackground ? null : light?.index ?? null, text: darkReads ? dark.index : null },
   };
 }

@@ -133,7 +133,7 @@ Build the palette engine (0.1.0) in `src/engine`, one commit per step:
 3. [x] Light-to-dark scales and tinted grays. Two modes, to be offered as a user option: `exact` keeps the given color untouched as one of the steps; `even` gives every step the same lightness in any hue, which guarantees readable pairs (600 and darker on white, 700 on 100).
 4. [x] Roles: from one to five input colors to a full color system, light theme, with six chart colors. `npm run preview` writes `dist/preview.html` to judge it by eye; the maintainer's opinion is pending.
    Known limit: a red primary color looks like the error color.
-5. [ ] Proposals: about six distinct alternatives, with unreadable pairs corrected
+5. [x] Proposals: six distinct alternatives (faithful, sober, vivid, calm, contrasting, warm or cool background), with three spares that replace any that come out alike. Names and descriptions are in `src/locales`, in English and Spanish. The maintainer's opinion is pending.
 
 Experiment 2 is ready to run by hand in a real GNOME Wayland session, on the user's other PC, whenever convenient. It does not block the engine.
 

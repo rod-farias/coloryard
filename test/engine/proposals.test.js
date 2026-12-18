@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { formatHex, parseHex, rgbToOklch } from '../../src/engine/color.js';
+import { contrastRatio } from '../../src/engine/contrast.js';
+import { buildProposals, MIN_DIFFERENCE, systemDifference } from '../../src/engine/proposals.js';
+import { closestPair } from '../../src/engine/vision.js';
+import en from '../../src/locales/en.js';
+
+const palette = (text) => text.split(' ').map(parseHex);
+const PALETTES = ['1b2a41 3d6b8e c9d3dc f4f6f8', '7f2c1d d9622b f2b84b fff6e6', 'b8e0d2 eac4d5 95b8d1 fdfaf5',
+  '14121f 5b3fd6 19c2a0 e8e6f5', '1f4e9e', 'f5b700', 'd7263d', '2e8b57', '2b2b2b 8a8a8a f2f2f2', '000000', 'ffffff',
+  '808080', 'ffff00', '0000ff', 'ff0000 00ff00 0000ff ffff00 ff00ff'];
+let seed = 11;
+const next = () => (seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) >>> 8;
+for (let i = 0; i < 15; i++) {
+  PALETTES.push(Array.from({ length: 1 + i % 5 }, () => next().toString(16).padStart(6, '0')).join(' '));
+}
+const RESULTS = PALETTES.map((text) => [text, buildProposals(palette(text))]);
+const ids = (text) => RESULTS.find(([name]) => name === text)[1].map(({ id }) => id);
+const roles = (text, id) => RESULTS.find(([name]) => name === text)[1].find((p) => p.id === id).system.roles;
+
+test('always gives six proposals that look different, the faithful one first', () => {
+  for (const [text, proposals] of RESULTS) {
+    assert.equal(proposals.length, 6, text);
+    assert.equal(proposals[0].id, 'faithful');
+    for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) {
+      assert.ok(systemDifference(proposals[i].system, proposals[j].system) >= MIN_DIFFERENCE, `${text}: ${i} ${j}`);
+    }
+  }
+});
+
+test('every proposal stays readable, with distinct chart colors', () => {
+  const pairs = [['text', 'background', 7], ['textMuted', 'background', 4.5], ['link', 'background', 4.5],
+    ['onPrimaryFill', 'primaryFill', 4.5], ['onAccentFill', 'accentFill', 4.5], ['onWarningSoft', 'warningSoft', 4.5]];
+  for (const [text, proposals] of RESULTS) for (const { id, system } of proposals) {
+    for (const [front, back, minimum] of pairs) {
+      assert.ok(contrastRatio(system.roles[front], system.roles[back]) >= minimum, `${text} ${id}: ${front} on ${back}`);
+    }
+    assert.ok(closestPair(system.charts).distinct, `${text} ${id}`);
+  }
+});
+
+test('offers the planned proposals for common palettes', () => {
+  assert.deepEqual(ids('1f4e9e'), ['faithful', 'sober', 'vivid', 'calm', 'contrasting', 'warm']);
+  assert.deepEqual(ids('7f2c1d d9622b f2b84b fff6e6'), ['faithful', 'sober', 'vivid', 'calm', 'contrasting', 'cool']);
+});
+
+test('only sober and vivid change the main color', () => {
+  for (const id of ['faithful', 'calm', 'contrasting', 'warm']) assert.equal(formatHex(roles('1f4e9e', id).primary), '#1f4e9e', id);
+  const chroma = (id) => rgbToOklch(roles('1f4e9e', id).primary).c;
+  assert.ok(chroma('sober') < chroma('faithful') && chroma('faithful') < chroma('vivid'));
+});
+
+test('yellow accents are light, not olive', () => {
+  assert.ok(rgbToOklch(roles('1f4e9e', 'contrasting').accent).l > 0.78);
+  assert.ok(rgbToOklch(roles('f5b700', 'vivid').primary).l > 0.78);
+});
+
+test('every proposal has its text', () => {
+  for (const [, proposals] of RESULTS) for (const { id } of proposals) assert.ok(en.proposals[id]?.name);
+});
