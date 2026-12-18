@@ -48,20 +48,24 @@ button:hover { border-color: var(--ui-text); }
 .layout { display: grid; gap: 18px; }
 #views { display: contents; }
 @media (min-width: 860px) { .layout { grid-template-columns: 1fr 1fr; } }
-#adjust { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-bottom: 18px; padding: 12px 14px; background: var(--ui-panel); border-radius: 10px; }
-#adjust-colors, #adjust-history { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+#adjust { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 18px; padding: 12px 14px; background: var(--ui-panel); border-radius: 10px; }
+#adjust-colors, #adjust-history { display: flex; flex-wrap: wrap; gap: 10px 12px; }
 #adjust-history { gap: 8px; }
-.own-color { display: grid; grid-template-columns: auto auto auto; align-items: center; gap: 2px 6px; }
+/* Only where the screen can be captured. */
+.eyedropper { display: none; }
+.can-pick .eyedropper { display: grid; place-items: center; width: 40px; padding: 0; }
+.eyedropper svg { width: 20px; height: 20px; }
+.own-color { display: grid; grid-template-columns: repeat(4, auto); align-items: center; gap: 2px 6px; }
 .own-color > span { grid-column: 1 / -1; }
 .own-color input { height: 36px; }
 .own-color [type="color"] { width: 46px; padding: 3px; cursor: pointer; }
 .own-color [type="text"] { width: 100px; padding: 6px 8px; font-family: ui-monospace, monospace; }
 .own-color [aria-invalid="true"] { border-color: var(--ui-error); }
-.own-color button { width: 34px; height: 36px; padding: 0; }
+.own-color .own-button { width: 34px; height: 36px; padding: 0; }
 /* Keeps its place while there is nothing to restore, so that nothing jumps. */
-.own-color button[aria-disabled="true"] { visibility: hidden; }
+.own-color .own-button[aria-disabled="true"] { visibility: hidden; }
 #adjust-sliders { display: grid; gap: 8px; }
-#adjust-sliders label { display: grid; grid-template-columns: 96px 190px 96px; align-items: center; gap: 10px; color: var(--ui-muted); }
+#adjust-sliders label { display: grid; grid-template-columns: 92px 140px 88px; align-items: center; gap: 8px; color: var(--ui-muted); }
 #adjust-sliders label > :first-child { text-align: right; }
 [type="range"] { width: 100%; padding: 0; border: 0; background: none; accent-color: var(--ui-muted); }
 button[aria-disabled="true"] { opacity: .45; cursor: default; border-color: var(--ui-line); }

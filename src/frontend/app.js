@@ -6,11 +6,11 @@ import { cssVariables, exportCss } from './engine/css.js';
 import { buildProposals } from './engine/proposals.js';
 import { randomColor } from './engine/random.js';
 import { createHistory } from './history.js';
+import { drawEyedropper } from './icons.js';
+import { getLanguage, getLocale, saveLanguage } from './language.js';
 import en from './locales/en.js';
-import es from './locales/es.js';
 import { application, slide, summary, website } from './mockups.js';
 
-const LOCALES = { en, es };
 const SHOWN_ROLES = Object.keys(en.roles);
 const NOTICE_MS = 2500;
 const $ = (id) => document.getElementById(id);
@@ -96,6 +96,7 @@ function drawSystem(options) {
 function draw(options) {
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t.ui[node.dataset.text];
   for (const node of document.querySelectorAll('[data-label]')) node.ariaLabel = t.ui[node.dataset.label];
+  $('eyedropper').title = t.ui.eyedropper;
   drawProposals();
   if (chosen !== null) drawDetail(options);
   $('start').hidden = chosen !== null;
@@ -137,12 +138,34 @@ function setColor(rgb, { typing = false } = {}) {
   drawProposals();
 }
 
-function setLanguage(code) {
-  t = LOCALES[code] ?? en;
-  document.documentElement.lang = LOCALES[code] ? code : 'en';
-  $('language').value = document.documentElement.lang;
+function applyLanguage() {
+  t = getLocale();
+  document.documentElement.lang = $('language').value = getLanguage();
   if ($('invalid').textContent) showInvalid(true);
   draw();
+}
+
+// --- Eyedropper
+
+async function pickFromScreen(use) {
+  try {
+    const hex = await tiny.api.call('pickColor');
+    if (hex) use(parseHex(hex));
+  } catch (error) {
+    console.error(error);
+    notify(t.ui.eyedropperFailed);
+  }
+}
+
+// Get it ready as soon as someone reaches one of its buttons.
+for (const type of ['pointerover', 'focusin']) addEventListener(type, (event) => {
+  if (event.target.closest?.('.eyedropper')) tiny.api.call('prepareEyedropper');
+});
+
+async function offerEyedropper() {
+  if (!globalThis.tiny) return; // the page opened in a browser
+  await tiny.capabilities.ready;
+  document.body.classList.toggle('can-pick', tiny.capabilities.can('app.captureScreen') && tiny.capabilities.can('app.mousePosition'));
 }
 
 // --- Events
@@ -157,7 +180,7 @@ function oncePerFrame(action) {
   };
 }
 $('picker').addEventListener('input', oncePerFrame(() => setColor(parseHex($('picker').value))));
-const panel = createAdjustPanel(() => proposals[chosen].history, oncePerFrame(() => { if (chosen !== null) drawSystem(); }));
+const panel = createAdjustPanel(() => proposals[chosen].history, oncePerFrame(() => { if (chosen !== null) drawSystem(); }), pickFromScreen);
 
 // While typing, accept what is already a color and stay quiet about the rest.
 $('code').addEventListener('input', () => {
@@ -171,12 +194,14 @@ const finishTyping = () => {
 $('code').addEventListener('change', finishTyping);
 $('color-form').addEventListener('submit', (event) => { event.preventDefault(); finishTyping(); });
 
+drawEyedropper($('eyedropper'));
+$('eyedropper').addEventListener('click', () => pickFromScreen(setColor));
 $('surprise').addEventListener('click', () => setColor(randomColor()));
 $('back').addEventListener('click', goBack);
 $('copy-css').addEventListener('click', () => copy(exportCss(shown), t.ui.allColors));
 $('language').addEventListener('change', () => {
-  localStorage.setItem('language', $('language').value);
-  setLanguage($('language').value);
+  saveLanguage($('language').value);
+  applyLanguage();
 });
 addEventListener('keydown', (event) => {
   if (chosen === null) return;
@@ -191,4 +216,5 @@ addEventListener('keydown', (event) => {
 });
 
 setColor(color);
-setLanguage(localStorage.getItem('language') ?? navigator.language.slice(0, 2));
+applyLanguage();
+offerEyedropper();

@@ -35,6 +35,10 @@ export default {
     pick: '{what}: elegir un color',
     code: '{what}: código del color',
     lightBackground: 'El fondo debe ser claro para que el texto se lea. Este es el más parecido.',
+    eyedropper: 'Tomar un color de la pantalla',
+    eyedropperFor: '{what}: tomar un color de la pantalla',
+    eyedropperFailed: 'No se pudo capturar la pantalla.',
+    eyedropperHelp: 'Clic: elegir · Esc: cancelar\nRueda: zoom · Flechas: mover',
   },
   roles: {
     background: 'Fondo',

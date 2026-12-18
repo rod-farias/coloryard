@@ -3,6 +3,7 @@
 // The controls that adjust the chosen proposal.
 import { asBackground, isAdjusted, UNADJUSTED } from './engine/adjust.js';
 import { fitToGamut, formatHex, oklchToRgb, parseColor, parseHex, rgbToOklch } from './engine/color.js';
+import { drawEyedropper } from './icons.js';
 
 const COLORS = ['primary', 'accent', 'background'];
 const SLIDERS = ['warmth', 'vividness'];
@@ -12,14 +13,19 @@ const PERCENT = 100;
 function colorControl() {
   const box = document.createElement('div');
   box.className = 'own-color';
-  box.innerHTML = '<span></span><input type="color"><input type="text" spellcheck="false" autocomplete="off"><button type="button">↺</button>';
+  box.innerHTML = '<span></span><input type="color"><input type="text" spellcheck="false" autocomplete="off"><button type="button" class="own-button">↺</button>';
   const [name, picker, code, restore] = box.children;
-  return { box, name, picker, code, restore };
+  const eyedropper = document.createElement('button');
+  eyedropper.type = 'button';
+  eyedropper.className = 'eyedropper own-button';
+  restore.before(eyedropper);
+  return { box, name, picker, code, eyedropper, restore };
 }
 
 // `getHistory` returns the history (see history.js) of the adjustments on show, and
-// `onChange` is called after each change to it. Returns { draw, undo, redo }.
-export function createAdjustPanel(getHistory, onChange) {
+// `onChange` is called after each change to it. `pickFromScreen` passes the color
+// taken with the eyedropper to the function it receives. Returns { draw, undo, redo }.
+export function createAdjustPanel(getHistory, onChange, pickFromScreen) {
   const controls = Object.fromEntries(COLORS.map((role) => [role, colorControl()]));
   $('adjust-colors').append(...COLORS.map((role) => controls[role].box));
   let message = null; // key of a text in `ui`, or null for the usual hint
@@ -42,7 +48,9 @@ export function createAdjustPanel(getHistory, onChange) {
   }
 
   for (const role of COLORS) {
-    const { picker, code, restore } = controls[role];
+    const { picker, code, eyedropper, restore } = controls[role];
+    drawEyedropper(eyedropper);
+    eyedropper.addEventListener('click', () => pickFromScreen((rgb) => chooseColor(role, rgb)));
     picker.addEventListener('input', () => chooseColor(role, parseHex(picker.value), role));
     picker.addEventListener('change', () => getHistory().endGroup());
     code.addEventListener('change', () => {
@@ -82,11 +90,12 @@ export function createAdjustPanel(getHistory, onChange) {
     const history = getHistory(), { now } = history;
     const enable = (button, enabled) => { button.ariaDisabled = String(!enabled); };
     for (const role of COLORS) {
-      const { name, picker, code, restore } = controls[role];
+      const { name, picker, code, eyedropper, restore } = controls[role];
       const label = (key) => t.ui[key].replace('{what}', t.roles[role]);
       name.textContent = t.roles[role];
       picker.ariaLabel = label('pick');
       code.ariaLabel = label('code');
+      eyedropper.ariaLabel = eyedropper.title = label('eyedropperFor');
       restore.ariaLabel = restore.title = label('restore');
       picker.value = code.value = formatHex(system.roles[role]);
       code.ariaInvalid = 'false';

@@ -127,7 +127,16 @@ The code is disposable.
 
 ## Next step
 
-To be agreed: what version 0.4.0 adds. Candidates: the eyedropper, palettes from images, PowerPoint export, and a color picker of our own.
+Version 0.4.0: the eyedropper, first on Linux X11.
+
+1. [x] In the app: a button beside the starting color, and one for each color of the adjustment panel. It freezes the monitor under the pointer. The window behind it takes about 100 MB, so it only opens when the pointer reaches one of those buttons. Screenshots are deleted as soon as they are read.
+   Checked on an invisible display: exact colors, also on a monitor placed away from the corner of the desktop. Moving between two real monitors and scaled desktops are still untested.
+2. [ ] The maintainer tries it on a real screen
+3. [ ] Area average, several colors in a row to start from a palette, and contrast between two points
+
+The button only shows where tinyjs can capture the screen, so not on Wayland for now.
+
+Candidates for later versions: palettes from images, PowerPoint export, and a color picker of our own.
 
 Experiment 2 is ready to run by hand in a real GNOME Wayland session, on the user's other PC, whenever convenient.
 

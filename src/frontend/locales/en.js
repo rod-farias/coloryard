@@ -35,6 +35,10 @@ export default {
     pick: '{what}: choose a color',
     code: '{what}: color code',
     lightBackground: 'The background has to be light for the text to read. This is the closest one.',
+    eyedropper: 'Pick a color from the screen',
+    eyedropperFor: '{what}: pick a color from the screen',
+    eyedropperFailed: 'Could not capture the screen.',
+    eyedropperHelp: 'Click: choose · Esc: cancel\nWheel: zoom · Arrows: move',
   },
   roles: {
     background: 'Background',
