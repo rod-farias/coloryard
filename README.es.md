@@ -6,11 +6,11 @@ Una aplicación de escritorio liviana, para Linux y Windows, que convierte un co
 inicial, una imagen o una paleta ya hecha en un sistema de colores completo y
 utilizable para sitios web, aplicaciones y presentaciones.
 
-> **Etapa inicial:** todavía no hay nada para descargar. En la versión 0.4.0
+> **Etapa inicial:** todavía no hay nada para descargar. En la versión 0.5.0
 > partes de uno a cinco colores, escritos o tomados de la pantalla (en Linux X11),
 > comparas seis sistemas de colores completos, con textos legibles y colores para
-> gráficos que las personas daltónicas pueden distinguir, ajustas el que más te guste
-> y lo copias. El [plan](PLAN.md) está en inglés.
+> gráficos que las personas daltónicas pueden distinguir, ajustas el que más te guste,
+> lo guardas y lo copias. El [plan](PLAN.md) está en inglés.
 
 ## Probar el motor
 
@@ -26,6 +26,8 @@ El segundo comando crea `dist/preview.html`; ábrelo en un navegador.
 Con [tinyjs](https://tinyjs.app/) 0.83.1 o posterior:
 
     tinyjs dev
+
+Para preparar un computador, consulta [DEVELOPMENT.md](DEVELOPMENT.md) (en inglés).
 
 ## Licencia
 

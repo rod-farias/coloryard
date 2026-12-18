@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-18): design and technical experiments. The palette engine is finished and the first window works on Linux X11. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-18): version 0.5.0 works on Linux X11: from one to five colors to a saved palette. Windows and Wayland are still to be tried. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -16,7 +16,7 @@ Coloryard proposes a complete palette, already applied to a realistic preview. T
 
 - **Name:** Coloryard. No trademark search has been done yet.
 - **Application ID:** `cl.ffr.coloryard`.
-- **Versions (proposed):** 0.1.0 is the tested palette engine; 0.2.0 adds the first window with a preview.
+- **Versions:** each one adds something to try; see the “Done” sections below.
 - **Distribution:** free and open source, under GPL-3.0-or-later. The GitHub repository starts private.
 - **Platforms:** Windows, Linux X11 and, ideally, Linux Wayland.
 - **Size:** the app must be lightweight.
@@ -105,7 +105,7 @@ Take a screenshot, show it full screen, and let a magnifier work on that image. 
 
 ## Framework: tinyjs (exploring)
 
-Facts below come from the tinyjs documentation and repository, read on 2026-12-18. Only experiment 1 below has been tested here.
+Facts below come from the tinyjs documentation and repository, read on 2026-12-18. What was tested here is in the experiments below.
 
 **For:** JavaScript throughout, apps of about 6 MB, MIT license, tray, clipboard, global shortcuts, and access to system libraries.
 
@@ -126,20 +126,20 @@ The code is disposable.
 
 ## Next step
 
-Version 0.5.0: the palette library.
-
-1. [x] Save a proposal with a suggested name, taken from its main color
-2. [x] Adjusting a proposal leaves it intact and creates a palette, saved on its own. Undoing every change takes the palette away again.
-3. [x] My palettes: open, rename, duplicate, delete (with undo)
-4. [ ] The maintainer tries it and approves it
-
-Everything is in `library.json`, in the data folder of the app. Each palette keeps its starting colors, proposal and adjustments, to go on editing it, and also the final colors, so that a later engine does not change it. A file that cannot be understood is copied aside before saving over it. The file has a version number, to make room for palette families.
-
-Next, before more features: experiment 3, Windows. It is the last big question about tinyjs.
+Proposed, not yet approved: experiment 3, Windows, before adding more features. It is the last big question about tinyjs, and changing framework only gets more expensive. Build the app with GitHub Actions, because tinyjs does not cross-compile, and try it on the maintainer's Windows PC: whether it opens, the eyedropper (exact colors, speed, scaled screens), the clipboard, and where the library is saved.
 
 Candidates for later versions: palettes from images, PowerPoint export, and a color picker of our own.
 
 Experiment 2 is ready to run by hand in a real GNOME Wayland session, on the user's other PC, whenever convenient.
+
+## Done: palette library (0.5.0)
+
+1. [x] Save a proposal with a suggested name, taken from its main color
+2. [x] Adjusting a proposal leaves it intact and creates a palette, saved on its own. Undoing every change takes the palette away again.
+3. [x] My palettes: open, rename, duplicate, delete (with undo)
+4. [x] Tried and approved by the maintainer on 2026-12-18
+
+Everything is in `library.json`, in the data folder of the app. Each palette keeps its starting colors, proposal and adjustments, to go on editing it, and also the final colors, so that a later engine does not change it. A file that cannot be understood is copied aside before saving over it. The file has a version number, to make room for palette families.
 
 ## Done: eyedropper (0.4.0)
 
