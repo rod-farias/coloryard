@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" data-tiny-noresize><head><meta charset="utf-8"><title>Overlay</title>
+<style>
+html, body { margin: 0; overflow: hidden; background: transparent; cursor: crosshair; }
+#screen { position: fixed; left: 0; top: 0; }
+#lens { position: fixed; left: 0; top: 0; will-change: transform; pointer-events: none;
+  background: #16181d; color: #fff; border: 1px solid #fff; outline: 1px solid #000; }
+#lens canvas { display: block; }
+#label { font: 14px monospace; padding: 6px 8px; display: flex; gap: 8px; align-items: center; }
+#chip { width: 16px; height: 16px; border: 1px solid #fff; }
+</style></head><body>
+<canvas id="screen"></canvas>
+<div id="lens"><canvas id="zoom"></canvas><div id="label"><span id="chip"></span><span id="hex"></span></div></div>
+<script src="pattern.js"></script><script src="overlay.js"></script></body></html>

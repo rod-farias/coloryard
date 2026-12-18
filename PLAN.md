@@ -1,0 +1,133 @@
+# Coloryard: plan
+
+A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
+
+> Status (2026-12-18): design and technical experiments. No application code yet. Items marked **Proposed** have not been confirmed.
+
+## Purpose
+
+People who are not designers often choose colors awkwardly. Many tools hand out four or five attractive colors, but do not say which one is the background, which one goes on buttons, which gray to use, or whether the text is readable.
+
+Coloryard proposes a complete palette, already applied to a realistic preview. The user then adjusts it and exports it.
+
+**Audience:** anyone who needs good colors without knowing color theory, from people making PowerPoint slides at work to developers of websites and internal business applications.
+
+## Decisions
+
+- **Name:** Coloryard. No trademark search has been done yet.
+- **Distribution:** free and open source, under GPL-3.0-or-later. The GitHub repository starts private.
+- **Platforms:** Windows, Linux X11 and, ideally, Linux Wayland.
+- **Size:** the app must be lightweight.
+- **Language:** English for code, file names, comments, commits and everything public. A Spanish version of the README is kept alongside the English one.
+- **Interface languages:** English and Spanish from the first version.
+- **Programming language:** plain JavaScript, not TypeScript.
+- **Approach:** the app proposes a full palette and the user adjusts it.
+- **Eyedropper:** as complete as possible, working on a frozen screenshot rather than live video.
+- **Framework:** explore tinyjs first. If it is not good enough, start over with something else.
+
+## User flow (proposed)
+
+1. **Choose the purpose:** presentation, content website, application, or just colors.
+2. **Choose a starting point:**
+   - a gallery of palettes, filtered by mood or hue
+   - a central color
+   - an image or logo
+   - pasted HEX codes or a Color Hunt link
+   - the eyedropper
+3. **Compare proposals:** about six, each shown as a small real layout instead of color strips.
+4. **Adjust:** lock colors, swap roles, and use global controls such as warmer, more muted or more contrast.
+5. **Export and save.**
+
+The interface has two levels: a simple one in plain words, and a detailed one with OKLCH values, scales and contrast figures.
+
+## Palette engine (proposed)
+
+Plain JavaScript with no dependency on the desktop framework, so it survives a framework change.
+
+1. Pick the primary color by saturation and contrast, not by its position in the source palette.
+2. Assign background and text to the light and dark extremes, or create them if missing.
+3. Derive tinted grays and light-to-dark scales.
+4. Add success, warning and error colors that fit the rest.
+5. Check contrast (WCAG) and color-blind distinction, and correct failures.
+
+Calculations use OKLCH, which is closer to human perception than HSL. Classic harmonies (complementary, analogous, triadic) are only a starting point.
+
+## Scope (proposed)
+
+### First version
+
+- All the starting points listed above
+- Format conversion: HEX, RGB, HSL, OKLCH
+- Roles, scales, contrast checks and color-blindness simulation
+- Previews: slide with a chart, content website, application
+- Export: PowerPoint theme colors, CSS variables, HEX
+- Basic palette library
+
+An Office color theme has 12 slots: two dark, two light, six accents and two for links. The six accents must be distinguishable in a chart.
+
+### Later
+
+- **Palette families:** related palettes that share grays and status colors but have distinct main colors, so that one system is not confused with another. Optionally, a fixed corporate color. The data model should allow for this from the start.
+- Dark theme
+- Export to SVG, Tailwind, JSON, GIMP/Inkscape (`.gpl`) and Adobe (`.ase`)
+- LibreOffice equivalent of the Office theme
+- Gradients between colors
+- Import colors from existing CSS or SVG files
+
+### Gallery sources
+
+Do not copy the Color Hunt catalog. Use openly licensed collections (checking each license), an original selection of about 50 to 100 palettes, and whatever users paste or save.
+
+## Eyedropper
+
+Take a screenshot, show it full screen, and let a magnifier work on that image. Proposed features:
+
+- variable zoom, pixel grid and arrow-key movement
+- area average (3x3, 5x5 or larger)
+- several picks in a row, with history
+- live HEX, RGB, HSL and OKLCH values
+- contrast between two points
+- palette extraction from a selected area
+
+| Environment | Getting the image |
+|---|---|
+| Windows | tinyjs `captureScreen` |
+| Linux X11 | tinyjs `captureScreen` |
+| Linux Wayland | Not provided by tinyjs; must be requested from the desktop portal |
+
+### Risks
+
+- **Wayland was the main risk**, now much lower: the portal can be used from tinyjs without a helper program. Each desktop's portal may still behave differently. Fallback: a simple one-click picker, where the portal offers one.
+- tinyjs's own `pickColor` is not enough: it is unsupported on Windows and relies on the portal on Linux. The XFCE X11 development machine has no Screenshot portal.
+- Multiple monitors, fractional scaling, and ICC or HDR color accuracy need testing.
+
+## Framework: tinyjs (exploring)
+
+Facts below come from the tinyjs documentation and repository, read on 2026-12-18. Only experiment 1 below has been tested here.
+
+**For:** JavaScript throughout, apps of about 6 MB, MIT license, tray, clipboard, global shortcuts, and access to system libraries.
+
+**Against:** very young (0.83.1), macOS is its primary platform, no documented `.deb`, AppImage or Windows installer, and no cross-compilation.
+
+**Alternatives:** Tauri (lightweight, probably needs some Rust for the eyedropper), Electron (mature, but 150 MB or more), Qt (strong screen access, but the interface would not naturally be JavaScript).
+
+### Experiments, in order
+
+The code is disposable.
+
+1. **X11 on XFCE:** capture, full-screen display and magnifier. Is it smooth and exact? If this fails, drop tinyjs.
+   **Result (2026-12-18), one 1920x1080 monitor at 100 % scale:** exact in 65,536 of 65,536 test pixels, in every run. Button to magnifier took 0.6 to 1.6 s over four runs, including a deliberate 0.2 s wait. Pointer to frame: median about 11 ms, no gap over 50 ms while moving. The user noticed a flash and a misplaced magnifier on opening. Fixed by making the overlay transparent, setting it fullscreen before showing it, and drawing the magnifier only once it has its final size. Transparency depends on a compositor, so the flash may return without one. The user confirmed that the flash is gone and that the opening delay is noticeable but tolerable. **Experiment passed** on this setup; multiple monitors and scaling are still untested.
+   Possible later improvement: shorten the fixed 0.2 s wait, and skip it when a global shortcut opens the eyedropper with the main window already hidden. See `experiments/eyedropper-x11/`.
+2. **Wayland on GNOME:** the same, through the portal. If only this fails, evaluate a helper program before changing framework.
+   **Preliminary result (2026-12-18), in an invisible, isolated GNOME 50 session at 1920x1080 and 100 % scale:** the full flow works in plain JavaScript, without a helper program. 65,536 of 65,536 test pixels exact. GNOME asked for permission once and remembered it. The second opening took 0.9 s. Still pending: a real session (smoothness, flashes, fractional scaling, several monitors) and KDE Plasma. See `experiments/eyedropper-wayland/`.
+3. **Windows:** the same, built with GitHub Actions (proposed) and tested on a real Windows PC.
+
+## Next step
+
+Experiment 2 is ready to run by hand in a real GNOME Wayland session, on the user's other PC, whenever convenient. It does not block the palette engine, which does not depend on tinyjs.
+
+## Links
+
+- [tinyjs](https://tinyjs.app/) and its [API map](https://tinyjs.app/docs/api-map)
+- tinyjs pending work on [Linux](https://github.com/tarwin/tinyjsapp/blob/main/TODO-linux.md) and [Windows](https://github.com/tarwin/tinyjsapp/blob/main/TODO-windows.md)
+- [XDG desktop portal support by desktop](https://wiki.archlinux.org/title/XDG_Desktop_Portal)
