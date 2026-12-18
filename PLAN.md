@@ -131,10 +131,9 @@ Build the palette engine (0.1.0) in `src/engine`, one commit per step:
 1. [x] Color conversion: HEX, RGB, HSL, OKLCH, and fitting colors to the sRGB gamut
 2. [x] Contrast and color-blindness simulation
 3. [x] Light-to-dark scales and tinted grays. Two modes, to be offered as a user option: `exact` keeps the given color untouched as one of the steps; `even` gives every step the same lightness in any hue, which guarantees readable pairs (600 and darker on white, 700 on 100).
-4. [ ] Roles: from one to five input colors to a full color system
+4. [x] Roles: from one to five input colors to a full color system, light theme, with six chart colors. `npm run preview` writes `dist/preview.html` to judge it by eye; the maintainer's opinion is pending.
+   Known limit: a red primary color looks like the error color.
 5. [ ] Proposals: about six distinct alternatives, with unreadable pairs corrected
-
-Steps 4 and 5 also need a simple page to judge the results by eye.
 
 Experiment 2 is ready to run by hand in a real GNOME Wayland session, on the user's other PC, whenever convenient. It does not block the engine.
 

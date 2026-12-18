@@ -56,19 +56,25 @@ export function colorDistance(a, b) {
   return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
 }
 
-// The two colors that are hardest to tell apart, over normal vision and every
-// deficiency, each measured against its own minimum:
-// { distance, pair: [i, j], vision, distinct }. Returns null below two colors.
-export function closestPair(colors) {
-  let worst = null, worstMargin = Infinity;
+// How well two colors can be told apart in the least favorable case:
+// { distance, vision, margin }. A margin of 1 is just enough.
+export function comparePair(a, b) {
+  let worst = null;
   for (const [vision, minimum] of Object.entries(MIN_DISTANCE)) {
-    const seen = vision === 'normal' ? colors : colors.map((rgb) => simulate(rgb, vision));
-    for (let i = 0; i < seen.length; i++) for (let j = i + 1; j < seen.length; j++) {
-      const distance = colorDistance(seen[i], seen[j]), margin = distance / minimum;
-      if (margin >= worstMargin) continue;
-      worstMargin = margin;
-      worst = { distance, pair: [i, j], vision, distinct: margin >= 1 };
-    }
+    const distance = vision === 'normal' ? colorDistance(a, b) : colorDistance(simulate(a, vision), simulate(b, vision));
+    const margin = distance / minimum;
+    if (!worst || margin < worst.margin) worst = { distance, vision, margin };
+  }
+  return worst;
+}
+
+// The two colors of a palette that are hardest to tell apart:
+// { distance, vision, margin, pair: [i, j], distinct }. Returns null below two colors.
+export function closestPair(colors) {
+  let worst = null;
+  for (let i = 0; i < colors.length; i++) for (let j = i + 1; j < colors.length; j++) {
+    const found = comparePair(colors[i], colors[j]);
+    if (!worst || found.margin < worst.margin) worst = { ...found, pair: [i, j], distinct: found.margin >= 1 };
   }
   return worst;
 }

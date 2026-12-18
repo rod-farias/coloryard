@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { buildChartColors } from '../../src/engine/charts.js';
+import { formatHex, inGamut, parseHex } from '../../src/engine/color.js';
+import { contrastRatio } from '../../src/engine/contrast.js';
+import { buildSystem } from '../../src/engine/system.js';
+import { closestPair } from '../../src/engine/vision.js';
+
+const palette = (text) => text.split(' ').map(parseHex);
+const final = (rgb) => parseHex(formatHex(rgb)); // what people end up with
+const hex = (system, role) => formatHex(system.roles[role]);
+
+const PALETTES = [
+  '1b2a41 3d6b8e c9d3dc f4f6f8', '7f2c1d d9622b f2b84b fff6e6', 'b8e0d2 eac4d5 95b8d1 fdfaf5',
+  '14121f 5b3fd6 19c2a0 e8e6f5', '1f4e9e', 'f5b700', '2b2b2b 8a8a8a f2f2f2',
+  '000000', 'ffffff', 'ffff00', '0000ff', 'ff0000 00ff00 0000ff ffff00 ff00ff', '808080 808080',
+];
+// Arbitrary palettes of one to five colors, always the same ones.
+let seed = 3;
+const next = () => (seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) >>> 8;
+for (let i = 0; i < 60; i++) {
+  PALETTES.push(Array.from({ length: 1 + i % 5 }, () => next().toString(16).padStart(6, '0')).join(' '));
+}
+const SYSTEMS = PALETTES.flatMap((text) => ['exact', 'even'].map((scale) => [`${text} (${scale})`, buildSystem(palette(text), { scale })]));
+
+// [text, its background, minimum ratio]
+const READABLE = [
+  ['text', 'background', 7], ['text', 'surface', 7],
+  ['textMuted', 'background', 4.5], ['textMuted', 'surface', 4.5],
+  ['link', 'background', 4.5], ['link', 'surface', 4.5],
+  ['borderStrong', 'background', 3], ['borderStrong', 'surface', 3],
+  ...['Primary', 'Accent', 'Success', 'Warning', 'Error'].flatMap((name) => [
+    ['on' + name, name.toLowerCase(), 4.5], [`on${name}Soft`, name.toLowerCase() + 'Soft', 4.5],
+  ]),
+];
+
+test('every text reads on its background, for any palette', () => {
+  for (const [name, { roles }] of SYSTEMS) for (const [front, back, minimum] of READABLE) {
+    const ratio = contrastRatio(final(roles[front]), final(roles[back]));
+    assert.ok(ratio >= minimum, `${name}: ${front} on ${back} is ${ratio}`);
+  }
+});
+
+test('every role can be displayed', () => {
+  for (const [name, { roles }] of SYSTEMS) for (const [role, rgb] of Object.entries(roles)) {
+    assert.ok(inGamut(rgb), `${name}: ${role}`);
+  }
+});
+
+test('the six chart colors stand out and are told apart, for any palette', () => {
+  for (const [name, { roles, charts }] of SYSTEMS) {
+    const colors = charts.map(final), worst = closestPair(colors);
+    assert.equal(colors.length, 6);
+    assert.ok(worst.distinct, `${name}: ${charts.map(formatHex)} ${worst.vision} ${worst.margin}`);
+    for (const rgb of colors) assert.ok(contrastRatio(rgb, final(roles.surface)) >= 3, name);
+  }
+});
+
+test('roles go to the suitable colors, whatever their order', () => {
+  const colors = ['#1b2a41', '#3d6b8e', '#c9d3dc', '#f4f6f8'];
+  for (const order of [[0, 1, 2, 3], [3, 2, 1, 0], [2, 0, 3, 1]]) {
+    const system = buildSystem(order.map((i) => parseHex(colors[i])));
+    assert.equal(hex(system, 'primary'), '#3d6b8e');
+    assert.equal(hex(system, 'background'), '#f4f6f8');
+    assert.equal(hex(system, 'text'), '#1b2a41');
+    assert.deepEqual(system.source, { primary: order.indexOf(1), accent: null, background: order.indexOf(3), text: order.indexOf(0) });
+  }
+});
+
+test('a second vivid color becomes the accent', () => {
+  const system = buildSystem(palette('14121f 5b3fd6 19c2a0 e8e6f5'));
+  assert.deepEqual([hex(system, 'primary'), hex(system, 'accent')], ['#5b3fd6', '#19c2a0']);
+});
+
+test('exact keeps the primary color untouched', () => {
+  for (const text of ['1f4e9e', 'f5b700', 'ffff00']) {
+    assert.equal(hex(buildSystem(palette(text)), 'primary'), '#' + text);
+  }
+});
+
+test('chart colors start with the palette, darkened when too pale', () => {
+  const white = parseHex('#ffffff');
+  assert.equal(formatHex(buildChartColors(palette('1f4e9e'), white)[0]), '#1f4e9e');
+  const [pale] = buildChartColors(palette('f5b700'), white);
+  assert.notEqual(formatHex(pale), '#f5b700');
+  assert.ok(contrastRatio(pale, white) >= 3);
+});
+
+test('a palette has one to five colors', () => {
+  assert.throws(() => buildSystem([]), RangeError);
+  assert.throws(() => buildSystem(palette('000000 111111 222222 333333 444444 555555')), RangeError);
+});

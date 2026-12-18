@@ -1,0 +1,112 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Turns a palette of one to five colors into a color system: which color goes where.
+import { buildChartColors } from './charts.js';
+import { fitToGamut, formatHex, oklchToRgb, parseHex, rgbToOklch } from './color.js';
+import { CONTRAST, contrastRatio, ensureContrast } from './contrast.js';
+import { buildGrays, buildScale } from './scale.js';
+
+const WHITE = parseHex('#ffffff'), BLACK = parseHex('#000000');
+const VIVID = 0.04; // chroma from which a color reads as a color and not as a gray
+const DARK = 0.36; // lightness up to which a color works as text, and looks black in small areas
+const STATUS_HUES = { success: 150, warning: 75, error: 27 };
+
+const hueGap = (from, to) => ((to - from + 540) % 360) - 180; // signed, -180 to 180
+// Work with the rounded HEX values that people end up with, or a contrast of
+// exactly 4.5 can become 4.498 in the exported color.
+const rounded = (rgb) => parseHex(formatHex(rgb));
+const stepOf = (scale, step) => rounded(scale.steps.find((s) => s.step === step).rgb);
+const contrastOnAll = (rgb, backgrounds) => Math.min(...backgrounds.map((b) => contrastRatio(rgb, b)));
+
+// Vivid colors of medium lightness make the best buttons and links.
+function prominence({ l, c }) {
+  return c * Math.max(0.2, 1 - 1.5 * Math.abs(l - 0.58));
+}
+
+function chooseColors(palette) {
+  const items = palette.map((rgb, index) => ({ rgb, index, ...rgbToOklch(rgb) }));
+  const vivid = items.filter(({ c }) => c >= VIVID).sort((a, b) => prominence(b) - prominence(a));
+  // Without any vivid color, the darkest gray leads.
+  const primary = vivid[0] ?? items.toSorted((a, b) => a.l - b.l)[0];
+  const others = vivid.filter((item) => item !== primary && item.l > DARK);
+  const difference = (item) => prominence(item) * (0.3 + Math.abs(hueGap(primary.h, item.h)) / 180);
+  const accent = others.sort((a, b) => difference(b) - difference(a))[0] ?? null;
+  const rest = items.filter((item) => item !== primary && item !== accent);
+  const light = rest.filter(({ l, c }) => l >= 0.93 && c <= VIVID).sort((a, b) => b.l - a.l)[0] ?? null;
+  const dark = rest.filter(({ l }) => l <= DARK).sort((a, b) => a.l - b.l)[0] ?? null;
+  return { primary, accent, light, dark };
+}
+
+// An accent for palettes that have only one vivid color: across the color wheel,
+// but not directly opposite, which tends to clash.
+function inventAccent({ c, h }) {
+  const gray = c < VIVID;
+  return oklchToRgb(fitToGamut({ l: 0.6, c: gray ? 0.14 : Math.min(0.16, Math.max(0.1, c)), h: gray ? 255 : (h + 150) % 360 }));
+}
+
+// Green, amber and red that lean slightly towards the primary color.
+function statusColor(hue, primary) {
+  const gray = primary.c < VIVID;
+  const lean = gray ? 0 : Math.max(-8, Math.min(8, hueGap(hue, primary.h) * 0.1));
+  const c = Math.min(0.18, Math.max(0.12, primary.c));
+  return oklchToRgb(fitToGamut({ l: 0.6, c, h: (hue + lean + 360) % 360 }));
+}
+
+// Label color for a filled area: white, then the dark text, then black. One of
+// white and black always reaches 4.5.
+function labelOn(fill, dark) {
+  return [WHITE, dark, BLACK].find((rgb) => contrastRatio(rgb, fill) >= CONTRAST.text);
+}
+
+// Corrects a color until it reads on every given background.
+function readableOn(rgb, backgrounds, ratio) {
+  const hardest = backgrounds.toSorted((a, b) => contrastRatio(BLACK, a) - contrastRatio(BLACK, b))[0];
+  const fixed = ensureContrast(rgb, hardest, ratio);
+  return fixed && contrastOnAll(fixed, backgrounds) >= ratio ? fixed : BLACK;
+}
+
+// Result:
+//   roles    name -> rgb, for a light theme
+//   charts   six series colors
+//   scales   primary, accent, gray, success, warning, error
+//   source   which input became primary, accent, background and text (index or null)
+// `scale` is 'exact' or 'even'; see scale.js.
+export function buildSystem(input, { scale = 'exact' } = {}) {
+  if (input.length < 1 || input.length > 5) throw new RangeError('a palette has one to five colors');
+  const palette = input.map(rounded);
+  const { primary, accent, light, dark } = chooseColors(palette);
+  const scales = {
+    primary: buildScale(primary.rgb, scale),
+    accent: buildScale(accent?.rgb ?? inventAccent(primary), scale),
+    gray: buildGrays(primary.rgb),
+  };
+  for (const [name, hue] of Object.entries(STATUS_HUES)) scales[name] = buildScale(statusColor(hue, primary), 'even');
+
+  const background = light?.rgb ?? stepOf(scales.gray, 50);
+  const surface = WHITE; // cards, tables, dialogs
+  const grounds = [background, surface];
+  const darkReads = dark && contrastOnAll(dark.rgb, grounds) >= CONTRAST.enhancedText;
+  const text = darkReads ? dark.rgb : readableOn(stepOf(scales.gray, 900), grounds, CONTRAST.enhancedText);
+  const roles = {
+    background, surface, text,
+    textMuted: readableOn(stepOf(scales.gray, 600), grounds, CONTRAST.text),
+    border: stepOf(scales.gray, 200),
+    borderStrong: readableOn(stepOf(scales.gray, 500), grounds, CONTRAST.graphics), // form fields
+    link: readableOn(stepOf(scales.primary, scales.primary.base), grounds, CONTRAST.text),
+  };
+  const families = { primary: scales.primary.base, accent: scales.accent.base, success: 600, warning: 400, error: 600 };
+  for (const [name, step] of Object.entries(families)) {
+    const suffix = name[0].toUpperCase() + name.slice(1);
+    const fill = stepOf(scales[name], step), soft = stepOf(scales[name], 100);
+    roles[name] = fill;
+    roles['on' + suffix] = labelOn(fill, text);
+    roles[name + 'Soft'] = soft;
+    roles['on' + suffix + 'Soft'] = readableOn(stepOf(scales[name], 800), [soft], CONTRAST.text);
+  }
+  const series = [roles.primary, roles.accent, ...palette.filter((rgb) => rgb !== primary.rgb && rgb !== accent?.rgb && rgb !== dark?.rgb && rgbToOklch(rgb).c >= VIVID)];
+  return {
+    roles, scales,
+    charts: buildChartColors(series, surface),
+    source: { primary: primary.index, accent: accent?.index ?? null, background: light?.index ?? null, text: darkReads ? dark.index : null },
+  };
+}

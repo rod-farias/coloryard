@@ -10,6 +10,7 @@ See `PLAN.md` for the design, decisions and next step.
 - Plain JavaScript, not TypeScript.
 - License: GPL-3.0-or-later.
 - Tests: `npm test` (Node's built-in runner, no dependencies).
+- Judge aesthetic changes by eye too: `npm run preview` writes `dist/preview.html`.
 
 ## Git
 
