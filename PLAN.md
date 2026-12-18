@@ -69,6 +69,7 @@ An Office color theme has 12 slots: two dark, two light, six accents and two for
 
 ### Later
 
+- **Adjusting creates a new palette:** changes should produce a separate palette with its own name, instead of modifying the proposal. Decided by the maintainer on 2026-12-18; it fits with the palette library.
 - **Palette families:** related palettes that share grays and status colors but have distinct main colors, so that one system is not confused with another. Optionally, a fixed corporate color. The data model should allow for this from the start.
 - Dark theme
 - Export to SVG, Tailwind, JSON, GIMP/Inkscape (`.gpl`) and Adobe (`.ase`)
@@ -126,16 +127,16 @@ The code is disposable.
 
 ## Next step
 
-Version 0.3.0: adjust a proposal.
+To be agreed: what version 0.4.0 adds. Candidates: the eyedropper, palettes from images, PowerPoint export, and a color picker of our own.
+
+Experiment 2 is ready to run by hand in a real GNOME Wayland session, on the user's other PC, whenever convenient.
+
+## Done: adjusting a proposal (0.3.0)
 
 1. [x] Choose the main, accent or background color. A chosen color is kept exactly and the rest is rebuilt around it, always readable. A background that is too dark becomes the closest light one, because there is no dark theme yet.
 2. [x] General controls, cooler to warmer and duller to more vivid. They move only the colors that the person has not chosen.
 3. [x] Undo, redo and back to the original. Each proposal keeps its own adjustments until the starting color changes.
-4. [ ] The maintainer tries it and approves it
-
-Candidates for later versions: the eyedropper, palettes from images, PowerPoint export, and a color picker of our own.
-
-Experiment 2 is ready to run by hand in a real GNOME Wayland session, on the user's other PC, whenever convenient.
+4. [x] Tried and approved by the maintainer on 2026-12-18
 
 ## Done: first window (0.2.0)
 
