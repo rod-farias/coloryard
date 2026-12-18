@@ -129,7 +129,7 @@ The code is disposable.
 Build the palette engine (0.1.0) in `src/engine`, one commit per step:
 
 1. [x] Color conversion: HEX, RGB, HSL, OKLCH, and fitting colors to the sRGB gamut
-2. [ ] Contrast and color-blindness simulation
+2. [x] Contrast and color-blindness simulation
 3. [ ] Light-to-dark scales and tinted grays
 4. [ ] Roles: from one to five input colors to a full color system
 5. [ ] Proposals: about six distinct alternatives, with unreadable pairs corrected
