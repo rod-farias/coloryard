@@ -9,25 +9,36 @@ const LIGHTNESS = [0.4, 0.46, 0.52, 0.58, 0.64, 0.68];
 const HUE_STEP = 15;
 // Beyond this margin, more difference does not help: prefer the better looking color.
 const ENOUGH_MARGIN = 1.1;
+const VIVID = 0.04; // chroma from which a color reads as a color and not as a gray
 const MIN_CHROMA = 0.09, MAX_CHROMA = 0.17;
+// Pastels look cheerful because they are light. Darkened with the same chroma they
+// turn dull, so they get at least this much. Muted palettes that are not pale stay muted.
+const PASTEL_CHROMA = 0.14;
+const PASTEL_LIGHTNESS = 0.72; // average from which a palette counts as pastel
 
 const hueGap = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
 
 // Picks `count` series colors for the given background. Palette colors come first,
-// in their order, darkened if they are too pale for that background, unless they are
-// confused with a previous one. The rest are generated with a similar vividness.
+// in their order, unless they are confused with a previous one; those too pale for
+// that background are made darker and more vivid. The rest are generated with a similar vividness.
 // Every series stands out from the background, with a contrast of 3 or more.
 export function buildChartColors(palette, background, count = 6) {
   const visible = (rgb) => contrastRatio(rgb, background) >= CONTRAST.graphics;
   const margin = (rgb, chosen) => Math.min(Infinity, ...chosen.map((other) => comparePair(rgb, other).margin));
+  const strengthen = (rgb) => {
+    const { l, c, h } = rgbToOklch(rgb);
+    if (visible(rgb) || c < VIVID || c >= PASTEL_CHROMA) return rgb;
+    return oklchToRgb(fitToGamut({ l: Math.min(l, LIGHTNESS.at(-1)), c: PASTEL_CHROMA, h }));
+  };
   const chosen = [];
   for (const original of palette) {
-    const rgb = ensureContrast(original, background, CONTRAST.graphics);
+    const rgb = ensureContrast(strengthen(original), background, CONTRAST.graphics);
     if (chosen.length < count && rgb && margin(rgb, chosen) >= 1) chosen.push(rgb);
   }
-  const vivid = palette.map(rgbToOklch).filter(({ c }) => c >= 0.04);
+  const vivid = palette.map(rgbToOklch).filter(({ c }) => c >= VIVID);
   const strongest = Math.max(0, ...vivid.map(({ c }) => c));
-  const c = Math.min(MAX_CHROMA, Math.max(MIN_CHROMA, strongest));
+  const pastel = vivid.length > 0 && vivid.reduce((sum, { l }) => sum + l, 0) / vivid.length >= PASTEL_LIGHTNESS;
+  const c = Math.min(MAX_CHROMA, Math.max(pastel ? PASTEL_CHROMA : MIN_CHROMA, strongest));
   const candidates = [];
   for (const l of LIGHTNESS) for (let h = 0; h < 360; h += HUE_STEP) {
     const rgb = parseHex(formatHex(oklchToRgb(fitToGamut({ l, c, h }))));
@@ -37,7 +48,7 @@ export function buildChartColors(palette, background, count = 6) {
   }
   while (chosen.length < count) {
     let best = null, bestScore = -Infinity;
-    const hues = chosen.map(rgbToOklch).filter((o) => o.c >= 0.04).map((o) => o.h);
+    const hues = chosen.map(rgbToOklch).filter((o) => o.c >= VIVID).map((o) => o.h);
     for (const { rgb, h, clean } of candidates) {
       // Being told apart comes first; then variety of hues and clean colors.
       const variety = Math.min(60, ...hues.map((other) => hueGap(other, h))) / 60;

@@ -110,6 +110,16 @@ test('chart colors start with the palette, darkened when too pale', () => {
   assert.ok(contrastRatio(pale, white) >= 3);
 });
 
+test('pastel palettes get lively chart colors, and muted ones stay muted', () => {
+  const white = parseHex('#ffffff');
+  const averageChroma = (text) => buildChartColors(palette(text), white)
+    .reduce((sum, rgb) => sum + rgbToOklch(rgb).c, 0) / 6;
+  for (const text of ['95b8d1 eac4d5 b8e0d2', 'ffd6a5 caffbf a0c4ff ffc6ff', 'f7cad0 cdb4db bde0fe']) {
+    assert.ok(averageChroma(text) > 0.115, text);
+  }
+  assert.ok(averageChroma('3d6b8e') < 0.1);
+});
+
 test('a palette has one to five colors', () => {
   assert.throws(() => buildSystem([]), RangeError);
   assert.throws(() => buildSystem(palette('000000 111111 222222 333333 444444 555555')), RangeError);
