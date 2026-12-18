@@ -6,7 +6,7 @@ import { createEyedropper } from '../../src/backend/eyedropper.js';
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // A stand-in for tinyjs that writes down what happens.
-function setUp({ capture = async () => ({ path: '/shot.png', width: 100, height: 100 }), answer = { hex: '#123456' } } = {}) {
+function setUp({ capture = async () => ({ path: '/shot.png', width: 100, height: 100 }), answer = { hexes: ['#123456'] } } = {}) {
   const log = [];
   const screen = { id: 7, x: 0, y: 0, width: 100, height: 100, scale: 1 };
   let eyedropper;
@@ -29,7 +29,7 @@ function setUp({ capture = async () => ({ path: '/shot.png', width: 100, height:
 
 test('gives the color, deletes the screenshot before showing it, and returns to the app', async () => {
   const { eyedropper, log } = setUp();
-  assert.equal(await eyedropper.pick(), '#123456');
+  assert.deepEqual(await eyedropper.pick(), ['#123456']);
   assert.deepEqual(log, ['lens open', 'hide', 'remove /shot.png', 'lens show', 'lens hide', 'show']);
 });
 
@@ -64,7 +64,7 @@ test('it can be used again, even at the moment when it is closing', async () => 
   const { eyedropper, log } = setUp();
   await eyedropper.pick();
   while (!log.includes('lens close')) await wait(1);
-  assert.equal(await eyedropper.pick(), '#123456');
+  assert.deepEqual(await eyedropper.pick(), ['#123456']);
   assert.equal(log.filter((entry) => entry === 'lens open').length, 2);
 });
 

@@ -132,7 +132,11 @@ Version 0.4.0: the eyedropper, first on Linux X11.
 1. [x] In the app: a button beside the starting color, and one for each color of the adjustment panel. It freezes the monitor under the pointer. The window behind it takes about 100 MB, so it only opens when the pointer reaches one of those buttons, and closes after a minute without use. Screenshots are deleted as soon as they are read.
    Checked on an invisible display: exact colors, also on a monitor placed away from the corner of the desktop. Moving between two real monitors and scaled desktops are still untested.
 2. [x] Tried by the maintainer on a real screen: no flash, but slow to open. From click to magnifier on that screen, a typical opening went from about 600 to about 430 ms, and the first one stays at about 720. Coloryard is gone from the captures 33 ms after hiding, so the fixed wait is now 80 ms instead of 200.
-3. [ ] Area average, several colors in a row to start from a palette, and contrast between two points
+3. [x] Area average of 3x3 or 5x5 pixels, and up to five colors in a row to start from all of them
+4. [x] The starting row takes one to five colors: swatches, pasted codes or a Color Hunt link
+5. [ ] The maintainer tries the last two
+
+Left for later: contrast between two points of the screen.
 
 The button only shows where tinyjs can capture the screen, so not on Wayland for now.
 

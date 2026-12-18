@@ -1,8 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 html, body { margin: 0; overflow: hidden; background: transparent; cursor: crosshair; user-select: none; }
 #screen { position: fixed; left: 0; top: 0; }
-#lens { position: fixed; left: 0; top: 0; visibility: hidden; will-change: transform; pointer-events: none; background: #222; color: #fff; border: 1px solid #fff; outline: 1px solid #000; }
+#lens { width: 220px; position: fixed; left: 0; top: 0; visibility: hidden; will-change: transform; pointer-events: none; background: #222; color: #fff; border: 1px solid #fff; outline: 1px solid #000; }
 #zoom { display: block; }
 #value { display: flex; align-items: center; gap: 8px; padding: 7px 8px 4px; font: 15px ui-monospace, monospace; }
-#chip { width: 18px; height: 18px; border: 1px solid #fff; }
+#chip, #picked i { width: 18px; height: 18px; border: 1px solid #fff; }
+#area { margin-left: auto; color: #ccc; }
+#picked { display: flex; gap: 5px; padding: 2px 8px 4px; }
+#picked:empty { display: none; }
 #help { padding: 0 8px 7px; font: 12px/1.4 system-ui, sans-serif; color: #ccc; white-space: pre-line; }

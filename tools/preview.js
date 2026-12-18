@@ -6,8 +6,9 @@
 //   npm run preview -- "#1f4e9e" "#222831,#00adb5,#eeeeee"
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { formatHex, parseColor } from '../src/frontend/engine/color.js';
+import { formatHex } from '../src/frontend/engine/color.js';
 import { cssVariables } from '../src/frontend/engine/css.js';
+import { parsePalette } from '../src/frontend/engine/palette.js';
 import { buildProposals } from '../src/frontend/engine/proposals.js';
 import { buildSystem } from '../src/frontend/engine/system.js';
 import texts from '../src/frontend/locales/en.js';
@@ -28,11 +29,9 @@ const palettes = given.length ? given.map((text) => [text, text]) : Object.entri
 const escape = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 function read(text) {
-  return text.split(/[,\s]+(?![^(]*\))/).filter(Boolean).map((part) => {
-    const rgb = parseColor(part);
-    if (!rgb) { console.error('Not a color: ' + part); process.exit(1); }
-    return rgb;
-  });
+  const colors = parsePalette(text);
+  if (!colors) { console.error('Not a palette: ' + text); process.exit(1); }
+  return colors;
 }
 
 const variables = (system) => cssVariables(system).map(([name, rgb]) => `${name}:${formatHex(rgb)}`).join(';');

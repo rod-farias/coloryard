@@ -2,6 +2,7 @@
 //
 // Fullscreen page that shows a frozen image of the screen with a magnifier.
 import { formatHex } from './engine/color.js';
+import { averageColor } from './engine/palette.js';
 import { getLocale } from './language.js';
 
 const LENS = 220; // side of the magnifier, in CSS pixels
@@ -17,13 +18,18 @@ const zoom = $('zoom').getContext('2d');
 let width = 0, height = 0, dpr = 1;
 let x = 0, y = 0; // selected image pixel
 let cells = 11;
+let area = Number(localStorage.getItem('eyedropperArea')) || 1; // side of the averaged square: 1, 3 or 5
+let max = 1; // how many colors can be picked
+let picked = []; // HEX values chosen so far, when there are several
 let active = false, scheduled = false;
 
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
 function selected() {
-  const [r, g, b] = image.getImageData(x, y, 1, 1).data;
-  return formatHex({ r: r / 255, g: g / 255, b: b / 255 });
+  const half = (area - 1) / 2;
+  const left = Math.max(0, x - half), top = Math.max(0, y - half);
+  const right = Math.min(width, x + half + 1), bottom = Math.min(height, y + half + 1);
+  return formatHex(averageColor(image.getImageData(left, top, right - left, bottom - top).data));
 }
 
 function drawLens() {
@@ -43,9 +49,21 @@ function drawLens() {
   for (const [style, line] of [['#000', 3], ['#fff', 1]]) {
     zoom.strokeStyle = style;
     zoom.lineWidth = line;
-    zoom.strokeRect(half * size, half * size, size, size);
+    const start = (half - (area - 1) / 2) * size;
+    zoom.strokeRect(start, start, area * size, area * size);
   }
   $('hex').textContent = $('chip').style.background = selected();
+  $('area').textContent = area > 1 ? `${area}×${area}` : '';
+}
+
+function drawPicked() {
+  $('picked').replaceChildren(...picked.map((hex) => {
+    const chip = document.createElement('i');
+    chip.style.background = hex;
+    return chip;
+  }));
+  const { ui } = getLocale();
+  $('help').textContent = picked.length ? ui.eyedropperPicked : ui.eyedropperHelp + (max > 1 ? '\n' + ui.eyedropperMore : '');
 }
 
 // Beside the pointer, on the side where it fits.
@@ -72,7 +90,9 @@ function moveTo(newX, newY) {
   redraw();
 }
 
-async function freeze({ grant, region }) {
+async function freeze({ grant, region, max: most }) {
+  max = most;
+  picked = [];
   const file = await (await tiny.files.fromGrant(grant)).getFile();
   const bitmap = await createImageBitmap(file, region.x, region.y, region.width, region.height);
   ({ width, height } = region);
@@ -84,7 +104,7 @@ async function freeze({ grant, region }) {
   bitmap.close();
   zoom.canvas.width = zoom.canvas.height = Math.round(LENS * dpr);
   zoom.canvas.style.width = zoom.canvas.style.height = LENS + 'px';
-  $('help').textContent = getLocale().ui.eyedropperHelp;
+  drawPicked();
   if (!await tiny.api.call('eyedropperFrozen')) return clear();
   // Placed before the window has its final size, the magnifier would jump.
   for (let i = 0; i < FULLSCREEN_FRAMES && innerWidth * dpr < width - 1; i++) await nextFrame();
@@ -110,10 +130,19 @@ async function finish(result) {
   await nextFrame();
   await tiny.api.call('eyedropperDone', result);
 }
-const choose = () => { if (active) finish({ hex: selected() }); };
+
+// With `more`, keeps the color and waits for the next one.
+function choose(more) {
+  if (!active) return;
+  const hex = selected();
+  if (!picked.includes(hex)) picked.push(hex);
+  if (!more || picked.length >= max) return finish({ hexes: picked });
+  drawPicked();
+  redraw();
+}
 
 addEventListener('mousemove', (event) => { if (active) moveTo(event.clientX * dpr, event.clientY * dpr); });
-addEventListener('click', choose);
+addEventListener('click', (event) => choose(event.shiftKey));
 addEventListener('contextmenu', (event) => event.preventDefault());
 addEventListener('wheel', (event) => {
   event.preventDefault();
@@ -126,8 +155,17 @@ addEventListener('keydown', (event) => {
   if (arrow) {
     event.preventDefault();
     moveTo(x + arrow[0] * step, y + arrow[1] * step);
-  } else if (event.key === 'Enter') choose();
-  else if (event.key === 'Escape') finish({});
+  } else if (event.key === 'Enter') {
+    if (picked.length && !event.shiftKey) finish({ hexes: picked }); else choose(event.shiftKey);
+  } else if (event.key === 'Backspace') {
+    picked.pop();
+    drawPicked();
+    redraw();
+  } else if (['1', '3', '5'].includes(event.key)) {
+    area = Number(event.key);
+    localStorage.setItem('eyedropperArea', area);
+    redraw();
+  } else if (event.key === 'Escape') finish({});
 });
 
 tiny.api.on('freeze', (message) => freeze(message).catch((error) => finish({ error: String(error) })));

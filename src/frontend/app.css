@@ -26,11 +26,21 @@ button:hover { border-color: var(--ui-text); }
 .language { display: flex; align-items: center; gap: 8px; color: var(--ui-muted); }
 
 #color-form { margin-bottom: 14px; }
-.inputs { display: flex; gap: 10px; margin-top: 8px; }
-#picker { width: 64px; height: 40px; padding: 3px; cursor: pointer; }
-#code { width: 260px; font-family: ui-monospace, monospace; }
+.inputs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+/* Last in its row, so that nothing else moves when colors come and go. */
+#palette { display: flex; gap: 10px; margin-left: 8px; }
+.swatch { position: relative; }
+.swatch input { display: block; width: 64px; height: 40px; padding: 3px; cursor: pointer; }
+/* The place for the next color. */
+.swatch.add input { width: 40px; color: transparent; border-style: dashed; }
+.swatch.add input::-webkit-color-swatch { opacity: 0; }
+.swatch.add::after { content: "+"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; pointer-events: none; }
+.swatch button { position: absolute; top: -8px; right: -8px; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border-radius: 50%; line-height: 1; }
+.swatch.add button, #palette.single button { display: none; }
+#code { flex: 0 1 380px; min-width: 120px; font-family: ui-monospace, monospace; }
 #code[aria-invalid="true"] { border-color: var(--ui-error); }
-#invalid { min-height: 22px; margin: 4px 0 0; color: var(--ui-error); }
+#palette-message { min-height: 22px; margin: 6px 0 0; color: var(--ui-muted); }
+#palette-message.error { color: var(--ui-error); }
 
 #proposals { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; margin-top: 10px; }
 .proposal { position: relative; display: flex; flex-direction: column; padding: 12px; background: var(--ui-panel); border: 1px solid transparent; border-radius: 10px; }

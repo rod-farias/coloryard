@@ -18,12 +18,12 @@
     <form id="color-form">
       <h2 data-text="color"></h2>
       <div class="inputs">
-        <input id="picker" type="color" data-label="picker">
-        <input id="code" type="text" spellcheck="false" autocomplete="off" data-label="colorText" aria-describedby="invalid">
+        <input id="code" type="text" spellcheck="false" autocomplete="off" data-label="colorText" aria-describedby="palette-message">
         <button id="eyedropper" class="eyedropper" type="button" data-label="eyedropper"></button>
         <button id="surprise" type="button" data-text="surprise"></button>
+        <div id="palette"></div>
       </div>
-      <p id="invalid" role="alert"></p>
+      <p id="palette-message" role="status"></p>
     </form>
     <h2 data-text="choose"></h2>
     <ul id="proposals"></ul>

@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { createAdjustPanel } from './adjust-panel.js';
 import { adjustSystem, isAdjusted, UNADJUSTED } from './engine/adjust.js';
-import { fitToGamut, formatHex, oklchToRgb, parseColor, parseHex, rgbToOklch } from './engine/color.js';
+import { formatHex, parseHex } from './engine/color.js';
 import { cssVariables, exportCss } from './engine/css.js';
+import { formatPalette, MAX_COLORS, parsePalette } from './engine/palette.js';
 import { buildProposals } from './engine/proposals.js';
 import { randomColor } from './engine/random.js';
 import { createHistory } from './history.js';
 import { drawEyedropper } from './icons.js';
 import { getLanguage, getLocale, saveLanguage } from './language.js';
 import en from './locales/en.js';
+import { createPaletteInput } from './palette-input.js';
 import { application, slide, summary, website } from './mockups.js';
 
 const SHOWN_ROLES = Object.keys(en.roles);
@@ -16,7 +18,7 @@ const NOTICE_MS = 2500;
 const $ = (id) => document.getElementById(id);
 
 let t = en;
-let color = parseHex(localStorage.getItem('color') ?? '') ?? parseHex('#1f4e9e');
+let palette = parsePalette(localStorage.getItem('palette') ?? '#1f4e9e');
 let proposals = []; // those of the engine, each with the `history` of its adjustments
 let chosen = null; // index in proposals, or null while comparing them
 
@@ -97,6 +99,7 @@ function draw(options) {
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t.ui[node.dataset.text];
   for (const node of document.querySelectorAll('[data-label]')) node.ariaLabel = t.ui[node.dataset.label];
   $('eyedropper').title = t.ui.eyedropper;
+  paletteInput.draw(palette, t);
   drawProposals();
   if (chosen !== null) drawDetail(options);
   $('start').hidden = chosen !== null;
@@ -121,36 +124,27 @@ function goBack() {
   scrollTo(0, returnTo.scroll);
 }
 
-function showInvalid(invalid) {
-  $('code').ariaInvalid = String(invalid);
-  $('invalid').textContent = invalid ? t.ui.invalid : '';
-}
-
-// `typing` leaves the text field as the person wrote it.
-function setColor(rgb, { typing = false } = {}) {
-  color = rgb;
-  const hex = formatHex(rgb);
-  localStorage.setItem('color', hex);
-  $('picker').value = hex;
-  if (!typing) $('code').value = hex;
-  showInvalid(false);
-  proposals = buildProposals([rgb]).map((proposal) => ({ ...proposal, history: createHistory(UNADJUSTED) }));
+function setPalette(colors) {
+  palette = colors;
+  localStorage.setItem('palette', formatPalette(palette));
+  proposals = buildProposals(palette).map((proposal) => ({ ...proposal, history: createHistory(UNADJUSTED) }));
+  paletteInput.draw(palette, t);
   drawProposals();
 }
 
 function applyLanguage() {
   t = getLocale();
   document.documentElement.lang = $('language').value = getLanguage();
-  if ($('invalid').textContent) showInvalid(true);
   draw();
 }
 
 // --- Eyedropper
 
-async function pickFromScreen(use) {
+// `use` receives the colors, up to `max`.
+async function pickFromScreen(max, use) {
   try {
-    const hex = await tiny.api.call('pickColor');
-    if (hex) use(parseHex(hex));
+    const hexes = await tiny.api.call('pickColors', { max });
+    if (hexes) use(hexes.map(parseHex));
   } catch (error) {
     console.error(error);
     notify(t.ui.eyedropperFailed);
@@ -179,24 +173,12 @@ function oncePerFrame(action) {
     requestAnimationFrame(() => { waiting = false; action(); });
   };
 }
-$('picker').addEventListener('input', oncePerFrame(() => setColor(parseHex($('picker').value))));
-const panel = createAdjustPanel(() => proposals[chosen].history, oncePerFrame(() => { if (chosen !== null) drawSystem(); }), pickFromScreen);
-
-// While typing, accept what is already a color and stay quiet about the rest.
-$('code').addEventListener('input', () => {
-  const rgb = parseColor($('code').value);
-  if (rgb) setColor(oklchToRgb(fitToGamut(rgbToOklch(rgb))), { typing: true });
-  else showInvalid(false);
-});
-const finishTyping = () => {
-  if (parseColor($('code').value)) $('code').value = formatHex(color); else showInvalid(true);
-};
-$('code').addEventListener('change', finishTyping);
-$('color-form').addEventListener('submit', (event) => { event.preventDefault(); finishTyping(); });
+const paletteInput = createPaletteInput(setPalette);
+const panel = createAdjustPanel(() => proposals[chosen].history, oncePerFrame(() => { if (chosen !== null) drawSystem(); }), (use) => pickFromScreen(1, ([rgb]) => use(rgb)));
 
 drawEyedropper($('eyedropper'));
-$('eyedropper').addEventListener('click', () => pickFromScreen(setColor));
-$('surprise').addEventListener('click', () => setColor(randomColor()));
+$('eyedropper').addEventListener('click', () => pickFromScreen(MAX_COLORS, setPalette));
+$('surprise').addEventListener('click', () => setPalette([randomColor()]));
 $('back').addEventListener('click', goBack);
 $('copy-css').addEventListener('click', () => copy(exportCss(shown), t.ui.allColors));
 $('language').addEventListener('change', () => {
@@ -215,6 +197,6 @@ addEventListener('keydown', (event) => {
   }
 });
 
-setColor(color);
+setPalette(palette);
 applyLanguage();
 offerEyedropper();

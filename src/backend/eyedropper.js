@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Picks a color from a frozen image of the screen:
+// Picks colors from a frozen image of the screen:
 //   hide the main window -> capture -> the page loads the image -> show it fullscreen
 import { pixelInRegion, screenRegion } from './screen.js';
 
@@ -18,7 +18,7 @@ export function createEyedropper(app, { idleMs = IDLE_MS, hideDelayMs = HIDE_DEL
   let page = null; // the open window, as a promise that resolves when it has loaded
   let closing = null; // while it closes, a promise that resolves when it has closed
   let idleTimer;
-  let current = null; // the pick in progress: { resolve, reject, timer, shot, screen, region }
+  let current = null; // the pick in progress: { max, resolve, reject, timer, shot, screen, region }
 
   // Screenshots may show private things: they are deleted as soon as they are read.
   async function discardShot(pick) {
@@ -27,7 +27,7 @@ export function createEyedropper(app, { idleMs = IDLE_MS, hideDelayMs = HIDE_DEL
     if (shot) await tjs.remove(shot.path).catch((error) => console.error('Could not delete the screenshot:', error));
   }
 
-  async function finish({ hex = null, error = null }) {
+  async function finish({ hexes = null, error = null }) {
     const pick = current;
     if (!pick) return;
     current = null;
@@ -37,7 +37,7 @@ export function createEyedropper(app, { idleMs = IDLE_MS, hideDelayMs = HIDE_DEL
     app.show();
     closeWhenIdle();
     await discardShot(pick);
-    if (error) pick.reject(new Error(error)); else pick.resolve(hex);
+    if (error) pick.reject(new Error(error)); else pick.resolve(hexes);
   }
 
   function closeWhenIdle() {
@@ -75,7 +75,7 @@ export function createEyedropper(app, { idleMs = IDLE_MS, hideDelayMs = HIDE_DEL
     pick.region = screenRegion(pick.shot, pick.screen);
     // Access to this one file, instead of to the whole folder.
     const grant = await app.files.grant(WINDOW, pick.shot.path, { kind: 'file' });
-    app.window(WINDOW).push('freeze', { grant, region: pick.region });
+    app.window(WINDOW).push('freeze', { grant, region: pick.region, max: pick.max });
   }
 
   return {
@@ -87,10 +87,10 @@ export function createEyedropper(app, { idleMs = IDLE_MS, hideDelayMs = HIDE_DEL
       page = closing = null;
       if (expected) expected.resolve(); else finish({});
     },
-    pick() {
+    pick(max = 1) {
       if (current) return null;
       return new Promise((resolve, reject) => {
-        const pick = current = { resolve, reject };
+        const pick = current = { max, resolve, reject };
         pick.timer = setTimeout(() => finish({ error: 'The eyedropper took too long' }), FREEZE_TIMEOUT_MS);
         freeze(pick).catch((error) => finish({ error: String(error) }));
       });
