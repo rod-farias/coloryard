@@ -47,24 +47,34 @@ export function simulate(rgb, deficiency) {
   return { r, g, b };
 }
 
+function toOklab(rgb) {
+  const { l, c, h } = rgbToOklch(rgb), angle = h * Math.PI / 180;
+  return [l, c * Math.cos(angle), c * Math.sin(angle)];
+}
+const apart = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+
 // Perceived difference: straight-line distance in Oklab. Black to white is 1.
-export function colorDistance(a, b) {
-  const [p, q] = [a, b].map((rgb) => {
-    const { l, c, h } = rgbToOklch(rgb), angle = h * Math.PI / 180;
-    return [l, c * Math.cos(angle), c * Math.sin(angle)];
-  });
-  return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+export const colorDistance = (a, b) => apart(toOklab(a), toOklab(b));
+
+// Oklab position of a color in each kind of vision. Choosing chart colors compares
+// the same ones over and over, so it is kept for as long as the color object lives.
+const seen = new WeakMap();
+function positions(rgb) {
+  if (!seen.has(rgb)) {
+    seen.set(rgb, Object.keys(MIN_DISTANCE).map((vision) => toOklab(vision === 'normal' ? rgb : simulate(rgb, vision))));
+  }
+  return seen.get(rgb);
 }
 
 // How well two colors can be told apart in the least favorable case:
 // { distance, vision, margin }. A margin of 1 is just enough.
 export function comparePair(a, b) {
+  const p = positions(a), q = positions(b);
   let worst = null;
-  for (const [vision, minimum] of Object.entries(MIN_DISTANCE)) {
-    const distance = vision === 'normal' ? colorDistance(a, b) : colorDistance(simulate(a, vision), simulate(b, vision));
-    const margin = distance / minimum;
+  Object.entries(MIN_DISTANCE).forEach(([vision, minimum], i) => {
+    const distance = apart(p[i], q[i]), margin = distance / minimum;
     if (!worst || margin < worst.margin) worst = { distance, vision, margin };
-  }
+  });
   return worst;
 }
 

@@ -28,8 +28,11 @@ function prominence({ l, c }) {
   return c * Math.max(0.2, 1 - 1.5 * Math.abs(l - 0.58));
 }
 
-function chooseColors(palette) {
-  const items = palette.map((rgb, index) => ({ rgb, index, ...rgbToOklch(rgb) }));
+const describe = (palette) => palette.map((rgb, index) => ({ rgb, index, ...rgbToOklch(rgb) }));
+
+// Which color of the palette plays each part: indexes, or null when none suits.
+export function chooseParts(palette) {
+  const items = describe(palette.map(rounded));
   const vivid = items.filter(({ c }) => c >= VIVID).sort((a, b) => prominence(b) - prominence(a));
   // Without any vivid color, the darkest gray leads.
   const primary = vivid[0] ?? items.toSorted((a, b) => a.l - b.l)[0];
@@ -39,7 +42,8 @@ function chooseColors(palette) {
   const rest = items.filter((item) => item !== primary && item !== accent);
   const light = rest.filter(({ l, c }) => l >= 0.93 && c <= VIVID).sort((a, b) => b.l - a.l)[0] ?? null;
   const dark = rest.filter(({ l }) => l <= DARK).sort((a, b) => a.l - b.l)[0] ?? null;
-  return { primary, accent, light, dark };
+  const [accentIndex, lightIndex, darkIndex] = [accent, light, dark].map((item) => item?.index ?? null);
+  return { primary: primary.index, accent: accentIndex, light: lightIndex, dark: darkIndex };
 }
 
 // An accent for palettes that have only one vivid color: across the color wheel,
@@ -95,10 +99,12 @@ function readableOn(rgb, backgrounds, ratio) {
 //   accent      rgb to use instead of the accent chosen from the palette
 //   background  rgb to use instead of the page background; it must be very light
 //   grayTint    rgb that tints the grays instead of the primary color
-export function buildSystem(input, { scale = 'exact', accent: givenAccent, background: givenBackground, grayTint } = {}) {
+//   parts       result of chooseParts, to keep it when the colors have changed
+export function buildSystem(input, { scale = 'exact', accent: givenAccent, background: givenBackground, grayTint, parts } = {}) {
   if (input.length < 1 || input.length > 5) throw new RangeError('a palette has one to five colors');
   const palette = input.map(rounded);
-  const { primary, accent, light, dark } = chooseColors(palette);
+  const items = describe(palette), chosen = parts ?? chooseParts(palette);
+  const [primary, accent, light, dark] = ['primary', 'accent', 'light', 'dark'].map((part) => items[chosen[part]] ?? null);
   const scales = {
     primary: buildScale(primary.rgb, scale),
     accent: buildScale(givenAccent ? rounded(givenAccent) : accent?.rgb ?? inventAccent(primary), scale),

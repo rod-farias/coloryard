@@ -65,8 +65,9 @@ const VARIANTS = {
   triad: (palette, { h }) => [palette, { accent: accent(0.6, 0.15, h - 120) }],
 };
 
-// Returns PROPOSAL_COUNT entries { id, system }, the faithful one first. `options`
-// are those of buildSystem and apply to all of them.
+// Returns PROPOSAL_COUNT entries { id, system, palette, options }, the faithful one
+// first. The last two are what buildSystem received, for adjust.js to start from.
+// The `options` given here are those of buildSystem and apply to all of them.
 export function buildProposals(palette, options = {}) {
   const { source } = buildSystem(palette, options);
   const main = rgbToOklch(palette[source.primary]), gray = main.c < VIVID;
@@ -77,8 +78,8 @@ export function buildProposals(palette, options = {}) {
   for (const id of order) {
     if (proposals.length === PROPOSAL_COUNT) break;
     const [colors, extra] = VARIANTS[id](palette, gray ? { ...main, h: NEUTRAL_HUE } : main, second);
-    const system = buildSystem(colors, { ...options, ...extra });
-    if (proposals.every((other) => systemDifference(system, other.system) >= MIN_DIFFERENCE)) proposals.push({ id, system });
+    const all = { ...options, ...extra }, system = buildSystem(colors, all);
+    if (proposals.every((other) => systemDifference(system, other.system) >= MIN_DIFFERENCE)) proposals.push({ id, system, palette: colors, options: all });
   }
   return proposals;
 }

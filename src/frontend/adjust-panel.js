@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The controls that adjust the chosen proposal.
+import { asBackground, isAdjusted, UNADJUSTED } from './engine/adjust.js';
+import { fitToGamut, formatHex, oklchToRgb, parseColor, parseHex, rgbToOklch } from './engine/color.js';
+
+const COLORS = ['primary', 'accent', 'background'];
+const SLIDERS = ['warmth', 'vividness'];
+const $ = (id) => document.getElementById(id);
+const PERCENT = 100;
+
+function colorControl() {
+  const box = document.createElement('div');
+  box.className = 'own-color';
+  box.innerHTML = '<span></span><input type="color"><input type="text" spellcheck="false" autocomplete="off"><button type="button">↺</button>';
+  const [name, picker, code, restore] = box.children;
+  return { box, name, picker, code, restore };
+}
+
+// `getHistory` returns the history (see history.js) of the adjustments on show, and
+// `onChange` is called after each change to it. Returns { draw, undo, redo }.
+export function createAdjustPanel(getHistory, onChange) {
+  const controls = Object.fromEntries(COLORS.map((role) => [role, colorControl()]));
+  $('adjust-colors').append(...COLORS.map((role) => controls[role].box));
+  let message = null; // key of a text in `ui`, or null for the usual hint
+
+  function change(changes, group) {
+    const history = getHistory();
+    history.set({ ...history.now, ...changes }, group);
+    onChange();
+  }
+  const move = (action) => () => {
+    message = null;
+    getHistory()[action]();
+    onChange();
+  };
+
+  function chooseColor(role, rgb, group) {
+    const final = role === 'background' ? asBackground(rgb) : rgb;
+    message = final === rgb ? null : 'lightBackground';
+    change({ [role]: final }, group);
+  }
+
+  for (const role of COLORS) {
+    const { picker, code, restore } = controls[role];
+    picker.addEventListener('input', () => chooseColor(role, parseHex(picker.value), role));
+    picker.addEventListener('change', () => getHistory().endGroup());
+    code.addEventListener('change', () => {
+      const rgb = parseColor(code.value);
+      if (rgb) return chooseColor(role, parseHex(formatHex(oklchToRgb(fitToGamut(rgbToOklch(rgb))))));
+      message = 'invalid';
+      code.ariaInvalid = 'true';
+      showMessage();
+    });
+    restore.addEventListener('click', () => {
+      if (getHistory().now[role] === null) return;
+      message = null;
+      change({ [role]: null });
+      code.focus(); // the button has just disappeared
+    });
+  }
+  for (const name of SLIDERS) {
+    $(name).addEventListener('input', () => change({ [name]: $(name).value / PERCENT }, name));
+    $(name).addEventListener('change', () => getHistory().endGroup());
+  }
+  const undo = move('undo'), redo = move('redo');
+  $('undo').addEventListener('click', undo);
+  $('redo').addEventListener('click', redo);
+  $('reset').addEventListener('click', () => {
+    if (!isAdjusted(getHistory().now)) return;
+    message = null;
+    change(UNADJUSTED);
+  });
+
+  let texts;
+  const showMessage = () => { $('adjust-message').textContent = texts.ui[message ?? 'adjustHint']; };
+
+  // `system` is the adjusted one, and `t` the locale. `fresh` forgets old messages.
+  function draw(system, t, { fresh = false } = {}) {
+    texts = t;
+    if (fresh) message = null;
+    const history = getHistory(), { now } = history;
+    const enable = (button, enabled) => { button.ariaDisabled = String(!enabled); };
+    for (const role of COLORS) {
+      const { name, picker, code, restore } = controls[role];
+      const label = (key) => t.ui[key].replace('{what}', t.roles[role]);
+      name.textContent = t.roles[role];
+      picker.ariaLabel = label('pick');
+      code.ariaLabel = label('code');
+      restore.ariaLabel = restore.title = label('restore');
+      picker.value = code.value = formatHex(system.roles[role]);
+      code.ariaInvalid = 'false';
+      enable(restore, now[role] !== null);
+    }
+    for (const name of SLIDERS) $(name).value = Math.round(now[name] * PERCENT);
+    enable($('undo'), history.canUndo);
+    enable($('redo'), history.canRedo);
+    enable($('reset'), isAdjusted(now));
+    showMessage();
+  }
+  return { draw, undo, redo };
+}

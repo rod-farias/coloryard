@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { createAdjustPanel } from './adjust-panel.js';
+import { adjustSystem, isAdjusted, UNADJUSTED } from './engine/adjust.js';
 import { fitToGamut, formatHex, oklchToRgb, parseColor, parseHex, rgbToOklch } from './engine/color.js';
 import { cssVariables, exportCss } from './engine/css.js';
 import { buildProposals } from './engine/proposals.js';
 import { randomColor } from './engine/random.js';
+import { createHistory } from './history.js';
 import en from './locales/en.js';
 import es from './locales/es.js';
 import { application, slide, summary, website } from './mockups.js';
@@ -14,7 +17,7 @@ const $ = (id) => document.getElementById(id);
 
 let t = en;
 let color = parseHex(localStorage.getItem('color') ?? '') ?? parseHex('#1f4e9e');
-let proposals = [];
+let proposals = []; // those of the engine, each with the `history` of its adjustments
 let chosen = null; // index in proposals, or null while comparing them
 
 function element(tag, properties = {}, ...children) {
@@ -28,6 +31,8 @@ function mockup(html, system) {
   for (const [name, rgb] of cssVariables(system)) box.style.setProperty(name, formatHex(rgb));
   return box;
 }
+
+const systemOf = (proposal) => adjustSystem(proposal, proposal.history.now);
 
 // --- Copying
 
@@ -53,12 +58,14 @@ async function copy(text, what = text) {
 // --- Drawing
 
 function drawProposals() {
-  $('proposals').replaceChildren(...proposals.map(({ id, system }, index) => {
-    const { name, about } = t.proposals[id];
+  $('proposals').replaceChildren(...proposals.map((proposal, index) => {
+    const { name, about } = t.proposals[proposal.id];
+    const button = element('button', { type: 'button', className: 'choose', textContent: name, onclick: () => choose(index) });
+    if (isAdjusted(proposal.history.now)) button.append(element('span', { className: 'tag', textContent: t.ui.adjusted }));
     return element('li', { className: 'proposal' },
-      element('button', { type: 'button', className: 'choose', textContent: name, onclick: () => choose(index) }),
+      button,
       element('p', { textContent: about }),
-      mockup(summary(t.sample), system));
+      mockup(summary(t.sample), systemOf(proposal)));
   }));
 }
 
@@ -69,21 +76,28 @@ function colorItem(name, rgb) {
     swatch, element('span', { textContent: name }), element('code', { textContent: hex })));
 }
 
-function drawDetail() {
-  const { id, system } = proposals[chosen];
+let shown = null; // system in the detail view
+function drawDetail(options) {
+  const { id } = proposals[chosen];
   $('detail-name').textContent = t.proposals[id].name;
   $('detail-about').textContent = t.proposals[id].about;
+  drawSystem(options);
+}
+
+function drawSystem(options) {
+  const system = shown = systemOf(proposals[chosen]);
+  panel.draw(system, t, options);
   $('views').replaceChildren(...Object.entries({ website, application, slide }).map(([view, draw]) =>
     element('figure', {}, element('figcaption', { textContent: t.ui[view] }), mockup(draw(t.sample), system))));
   $('colors').replaceChildren(...SHOWN_ROLES.map((role) => colorItem(t.roles[role], system.roles[role])));
   $('charts').replaceChildren(...system.charts.map((rgb, i) => colorItem(String(i + 1), rgb)));
 }
 
-function draw() {
+function draw(options) {
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t.ui[node.dataset.text];
   for (const node of document.querySelectorAll('[data-label]')) node.ariaLabel = t.ui[node.dataset.label];
   drawProposals();
-  if (chosen !== null) drawDetail();
+  if (chosen !== null) drawDetail(options);
   $('start').hidden = chosen !== null;
   $('detail').hidden = chosen === null;
 }
@@ -94,7 +108,7 @@ let returnTo = { scroll: 0, index: 0 };
 function choose(index) {
   returnTo = { scroll: scrollY, index };
   chosen = index;
-  draw();
+  draw({ fresh: true });
   scrollTo(0, 0);
   $('detail-name').focus();
 }
@@ -119,7 +133,7 @@ function setColor(rgb, { typing = false } = {}) {
   $('picker').value = hex;
   if (!typing) $('code').value = hex;
   showInvalid(false);
-  proposals = buildProposals([rgb]);
+  proposals = buildProposals([rgb]).map((proposal) => ({ ...proposal, history: createHistory(UNADJUSTED) }));
   drawProposals();
 }
 
@@ -133,13 +147,17 @@ function setLanguage(code) {
 
 // --- Events
 
-// While the pointer drags inside the color picker, compute at most once per frame.
-let waiting = false;
-$('picker').addEventListener('input', () => {
-  if (waiting) return;
-  waiting = true;
-  requestAnimationFrame(() => { waiting = false; setColor(parseHex($('picker').value)); });
-});
+// While the pointer drags, compute at most once per frame.
+function oncePerFrame(action) {
+  let waiting = false;
+  return () => {
+    if (waiting) return;
+    waiting = true;
+    requestAnimationFrame(() => { waiting = false; action(); });
+  };
+}
+$('picker').addEventListener('input', oncePerFrame(() => setColor(parseHex($('picker').value))));
+const panel = createAdjustPanel(() => proposals[chosen].history, oncePerFrame(() => { if (chosen !== null) drawSystem(); }));
 
 // While typing, accept what is already a color and stay quiet about the rest.
 $('code').addEventListener('input', () => {
@@ -155,12 +173,22 @@ $('color-form').addEventListener('submit', (event) => { event.preventDefault(); 
 
 $('surprise').addEventListener('click', () => setColor(randomColor()));
 $('back').addEventListener('click', goBack);
-$('copy-css').addEventListener('click', () => copy(exportCss(proposals[chosen].system), t.ui.allColors));
+$('copy-css').addEventListener('click', () => copy(exportCss(shown), t.ui.allColors));
 $('language').addEventListener('change', () => {
   localStorage.setItem('language', $('language').value);
   setLanguage($('language').value);
 });
-addEventListener('keydown', (event) => { if (event.key === 'Escape' && chosen !== null) goBack(); });
+addEventListener('keydown', (event) => {
+  if (chosen === null) return;
+  if (event.key === 'Escape') return goBack();
+  // Text fields have their own undo.
+  if (!(event.ctrlKey || event.metaKey) || event.target.type === 'text') return;
+  const key = event.key.toLowerCase();
+  if (key === 'z' || key === 'y') {
+    event.preventDefault();
+    if (key === 'y' || event.shiftKey) panel.redo(); else panel.undo();
+  }
+});
 
 setColor(color);
 setLanguage(localStorage.getItem('language') ?? navigator.language.slice(0, 2));

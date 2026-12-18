@@ -31,6 +31,19 @@
     <button id="back" type="button"><span aria-hidden="true">←</span> <span data-text="back"></span></button>
     <h2 id="detail-name" tabindex="-1"></h2>
     <p id="detail-about"></p>
+    <div id="adjust" role="group" data-label="adjust">
+      <div id="adjust-colors"></div>
+      <div id="adjust-sliders">
+        <label><span data-text="cooler"></span><input id="warmth" type="range" min="-100" max="100" step="5" data-label="warmth"><span data-text="warmer"></span></label>
+        <label><span data-text="duller"></span><input id="vividness" type="range" min="-100" max="100" step="5" data-label="vividness"><span data-text="livelier"></span></label>
+      </div>
+      <p id="adjust-message" role="status"></p>
+      <div id="adjust-history">
+        <button id="undo" type="button" data-text="undo"></button>
+        <button id="redo" type="button" data-text="redo"></button>
+        <button id="reset" type="button" data-text="reset"></button>
+      </div>
+    </div>
     <div class="layout">
     <div id="views"></div>
     <div>

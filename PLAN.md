@@ -126,7 +126,14 @@ The code is disposable.
 
 ## Next step
 
-To be agreed: what version 0.3.0 adds. Candidates are the eyedropper, palettes from images, adjusting a proposal, and PowerPoint export.
+Version 0.3.0: adjust a proposal.
+
+1. [x] Choose the main, accent or background color. A chosen color is kept exactly and the rest is rebuilt around it, always readable. A background that is too dark becomes the closest light one, because there is no dark theme yet.
+2. [x] General controls, cooler to warmer and duller to more vivid. They move only the colors that the person has not chosen.
+3. [x] Undo, redo and back to the original. Each proposal keeps its own adjustments until the starting color changes.
+4. [ ] The maintainer tries it and approves it
+
+Candidates for later versions: the eyedropper, palettes from images, PowerPoint export, and a color picker of our own.
 
 Experiment 2 is ready to run by hand in a real GNOME Wayland session, on the user's other PC, whenever convenient.
 
