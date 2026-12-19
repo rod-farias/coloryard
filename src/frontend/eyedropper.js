@@ -4,6 +4,7 @@
 import { formatHex } from './engine/color.js';
 import { averageColor } from './engine/palette.js';
 import { getLocale } from './language.js';
+import { pixelAt } from './pointer.js';
 
 const LENS = 220; // side of the magnifier, in CSS pixels
 const GAP = 24; // from the pointer to the magnifier
@@ -141,7 +142,9 @@ function choose(more) {
   redraw();
 }
 
-addEventListener('mousemove', (event) => { if (active) moveTo(event.clientX * dpr, event.clientY * dpr); });
+addEventListener('mousemove', (event) => {
+  if (active) moveTo(pixelAt(event.clientX, innerWidth, width), pixelAt(event.clientY, innerHeight, height));
+});
 addEventListener('click', (event) => choose(event.shiftKey));
 addEventListener('contextmenu', (event) => event.preventDefault());
 addEventListener('wheel', (event) => {

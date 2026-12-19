@@ -126,7 +126,7 @@ The code is disposable.
    To keep in mind for the app:
    - GNOME flashes the screen white at every screenshot, and apps cannot avoid it. The experiment takes an extra one at the start of each run, for the permission dialog, so there are two flashes; ask for it only when the permission is missing.
    - With fractional scaling the system reports a scale of 2. The true one is the width of the image divided by the width of the page.
-   - With fractional scaling the pointer cannot reach the last column and row, because the page gets whole positions. Using the center of each position (adding 0.5 before scaling) reaches them; the arrow keys reach every pixel. The app does the same calculation, so it probably happens on Windows too.
+   - With fractional scaling the pointer cannot reach the last column and row, because the page gets whole positions. The app had the same error, also on X11 with a scale of 2; fixed in `src/frontend/pointer.js`, and still to be checked on Windows. The arrow keys reach every pixel.
 
    Still pending: KDE Plasma, a physical PC (smoothness) and several monitors.
 3. **Windows:** the same, with the real app instead of disposable code.
