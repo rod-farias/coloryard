@@ -4,7 +4,7 @@
   "title": "Coloryard",
   "size": "1180x800",
   "id": "cl.ffr.coloryard",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "minTinyjsVersion": "0.83.1",
   "pageOrigin": "app"
 }

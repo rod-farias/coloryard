@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-19): version 0.5.0 works on Linux X11: from one to five colors to a saved palette. With the fixes made after it, it also works in a Windows 11 virtual machine. A physical Windows PC and Wayland are still to be tried. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-19): version 0.5.1 works on Linux X11 and in a Windows 11 virtual machine: from one to five colors to a saved palette. A physical Windows PC and Wayland are still to be tried. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -138,6 +138,11 @@ Proposed, not yet approved: build the Windows app with GitHub Actions, because t
 Candidates for later versions: palettes from images, PowerPoint export, and a color picker of our own.
 
 Experiment 2 is ready to run by hand in a real GNOME Wayland session, on the user's other PC, whenever convenient.
+
+## Done: Windows (0.5.1)
+
+1. [x] The eyedropper works on Windows as on Linux X11; see experiment 3
+2. [x] Tried and approved by the maintainer on 2026-12-19, in a virtual machine
 
 ## Done: palette library (0.5.0)
 
