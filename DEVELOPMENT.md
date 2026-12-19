@@ -25,6 +25,12 @@ next step are in [PLAN.md](PLAN.md).
 
 Check that everything works with `npm test` and `tinyjs dev`.
 
+On Windows 11, to run the app only tinyjs is needed, from PowerShell and without
+administrator rights. Open a new terminal afterwards, so that it finds the command:
+
+    $env:TINYJS_VERSION = 'v0.83.1'
+    irm https://tinyjs.app/install.ps1 | iex
+
 Saved palettes are not in the repository. To take them to another computer, copy
 `library.json` from the data folder of the app, on Linux
 `~/.local/share/cl.ffr.coloryard/`, while the app is closed.
@@ -58,5 +64,6 @@ The engine is inside `src/frontend` because the page can only read its own folde
 
 - Run the app from a normal terminal. Inside an editor installed as a Snap, such as
   VS Code, Wayland takes it for that editor.
-- The eyedropper button only appears where tinyjs can capture the screen: X11 today.
+- The eyedropper button only appears where tinyjs can capture the screen: Windows and
+  X11 today.
 - Two runs of the app from the same folder disturb each other: they share `.build`.

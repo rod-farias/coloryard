@@ -3,18 +3,30 @@
 // Picks colors from a frozen image of the screen:
 //   hide the main window -> capture -> the page loads the image -> show it fullscreen
 import { pixelInRegion, screenRegion } from './screen.js';
+import { isWindows, MAIN_WINDOW, OTHER_WINDOW, stopFading } from './windows.js';
 
-const WINDOW = 'eyedropper';
+const WINDOW = 'eyedropper', TITLE = 'Coloryard eyedropper';
 // For the desktop to finish hiding the main window, or it would be in the picture.
 // Xfce took between 16 and 33 ms.
 const HIDE_DELAY_MS = 80;
+// Only if Windows insists on fading the window out: 250 ms was not enough.
+const FADE_DELAY_MS = 600;
 // If the page cannot show the image by then, give the main window back.
 const FREEZE_TIMEOUT_MS = 10000;
 // The window takes about 100 MB, so it closes when nobody has used it for a while.
 const IDLE_MS = 60000;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export function createEyedropper(app, { idleMs = IDLE_MS, hideDelayMs = HIDE_DELAY_MS } = {}) {
+// Only the main window matters for the screenshot; the magnifier just looks better.
+async function stopFadingBoth() {
+  const [main] = await Promise.all([stopFading(MAIN_WINDOW, 'Coloryard'), stopFading(OTHER_WINDOW, TITLE)]);
+  return main;
+}
+
+export function createEyedropper(app, {
+  idleMs = IDLE_MS, hideDelayMs = HIDE_DELAY_MS, fadeDelayMs = FADE_DELAY_MS,
+  windows = isWindows(), hidesAtOnce = stopFadingBoth,
+} = {}) {
   let page = null; // the open window, as a promise that resolves when it has loaded
   let closing = null; // while it closes, a promise that resolves when it has closed
   let idleTimer;
@@ -33,8 +45,10 @@ export function createEyedropper(app, { idleMs = IDLE_MS, hideDelayMs = HIDE_DEL
     current = null;
     clearTimeout(pick.timer);
     // It stays fullscreen while hidden, so the next time opens without a transition.
-    if (page) app.window(WINDOW).hide({ app: false });
-    app.show();
+    const hideLens = () => { if (page) app.window(WINDOW).hide({ app: false }); };
+    // Windows gives the foreground to another program as soon as the magnifier hides,
+    // and then does not let the main window take it back. So there, the main one first.
+    if (windows) { app.show(); hideLens(); } else { hideLens(); app.show(); }
     closeWhenIdle();
     await discardShot(pick);
     if (error) pick.reject(new Error(error)); else pick.resolve(hexes);
@@ -56,19 +70,32 @@ export function createEyedropper(app, { idleMs = IDLE_MS, hideDelayMs = HIDE_DEL
     if (!page) {
       page = Promise.withResolvers();
       app.win.open(WINDOW, {
-        page: 'eyedropper.html', title: 'Coloryard eyedropper', size: '800x600', show: false,
-        chrome: { frame: false, menu: false, transparent: true },
+        page: 'eyedropper.html', title: TITLE, size: '800x600', show: false,
+        // Windows 11 would round the corners of a window that is not maximized.
+        chrome: { frame: false, menu: false, transparent: true, ...(windows && { squareCorners: true }) },
       });
     }
     if (!current) closeWhenIdle();
+  }
+
+  function coverScreen({ screen, region }) {
+    const lens = app.window(WINDOW);
+    if (!windows) return lens.setFullscreen(true, { screen: screen.id });
+    // There tinyjs only maximizes this window, which leaves the taskbar out.
+    // Position first: moving to a monitor with another scale changes the size.
+    lens.setPosition(0, 0, { screen: screen.id, units: 'px' });
+    lens.setSize(region.width, region.height, { units: 'px' });
+    lens.setLevel('overlay');
   }
 
   async function freeze(pick) {
     await prepare();
     await page.promise;
     if (pick !== current) return; // too late: it has already failed
+    const fades = windows && !await hidesAtOnce();
+    if (pick !== current) return;
     app.hide({ app: false });
-    await sleep(hideDelayMs);
+    await sleep(fades ? fadeDelayMs : hideDelayMs);
     pick.screen = (await app.mousePosition()).screen;
     pick.shot = await app.captureScreen(pick.screen.id);
     if (pick !== current) return discardShot(pick);
@@ -101,7 +128,7 @@ export function createEyedropper(app, { idleMs = IDLE_MS, hideDelayMs = HIDE_DEL
       clearTimeout(current.timer);
       await discardShot(current);
       // Fullscreen first: showing a normal window and then growing it flickers.
-      app.window(WINDOW).setFullscreen(true, { screen: current.screen.id });
+      coverScreen(current);
       app.window(WINDOW).show();
       return true;
     },

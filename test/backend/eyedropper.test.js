@@ -6,13 +6,15 @@ import { createEyedropper } from '../../src/backend/eyedropper.js';
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // A stand-in for tinyjs that writes down what happens.
-function setUp({ capture = async () => ({ path: '/shot.png', width: 100, height: 100 }), answer = { hexes: ['#123456'] } } = {}) {
-  const log = [];
+function setUp({ capture = async () => ({ path: '/shot.png', width: 100, height: 100 }), answer = { hexes: ['#123456'] }, windows = false, hidesAtOnce = async () => true, fadeDelayMs = 1 } = {}) {
+  const log = [], placed = [];
   const screen = { id: 7, x: 0, y: 0, width: 100, height: 100, scale: 1 };
   let eyedropper;
   globalThis.tjs = { remove: async (path) => { log.push('remove ' + path); } };
   const lens = {
-    hide: () => log.push('lens hide'), show: () => log.push('lens show'), setFullscreen: () => {},
+    hide: () => log.push('lens hide'), show: () => log.push('lens show'), setFullscreen: (...args) => placed.push(['setFullscreen', ...args]),
+    setPosition: (...args) => placed.push(['setPosition', ...args]), setSize: (...args) => placed.push(['setSize', ...args]),
+    setLevel: (...args) => placed.push(['setLevel', ...args]),
     close: () => { log.push('lens close'); setTimeout(() => eyedropper.closed(), 10); },
     // The page loads the image, and the person answers.
     push: async () => { await eyedropper.frozen(); if (answer) eyedropper.done(answer); },
@@ -23,8 +25,8 @@ function setUp({ capture = async () => ({ path: '/shot.png', width: 100, height:
     mousePosition: async () => ({ x: 5, y: 5, screen }), captureScreen: capture,
     files: { grant: async () => 'grant' },
   };
-  eyedropper = createEyedropper(app, { idleMs: 60, hideDelayMs: 1 });
-  return { eyedropper, log };
+  eyedropper = createEyedropper(app, { idleMs: 60, hideDelayMs: 1, fadeDelayMs, windows, hidesAtOnce });
+  return { eyedropper, log, placed };
 }
 
 test('gives the color, deletes the screenshot before showing it, and returns to the app', async () => {
@@ -76,4 +78,31 @@ test('closing the window while choosing cancels, and it does not close by itself
   eyedropper.closed();
   assert.equal(await picked, null);
   assert.equal(log.at(-1), 'show');
+});
+
+test('covers the monitor: fullscreen, or on Windows with its exact size in pixels and above the taskbar', async () => {
+  const linux = setUp();
+  await linux.eyedropper.pick();
+  assert.deepEqual(linux.placed, [['setFullscreen', true, { screen: 7 }]]);
+  const windows = setUp({ windows: true });
+  await windows.eyedropper.pick();
+  assert.deepEqual(windows.placed, [
+    ['setPosition', 0, 0, { screen: 7, units: 'px' }], ['setSize', 100, 100, { units: 'px' }], ['setLevel', 'overlay'],
+  ]);
+});
+
+test('on Windows the main window returns before the magnifier hides, to keep the foreground', async () => {
+  const { eyedropper, log } = setUp({ windows: true });
+  await eyedropper.pick();
+  assert.deepEqual(log.slice(-2), ['show', 'lens hide']);
+});
+
+test('if Windows insists on fading the main window, it waits for that', async () => {
+  const time = async (atOnce) => {
+    const start = performance.now();
+    await setUp({ windows: true, hidesAtOnce: async () => atOnce, fadeDelayMs: 200 }).eyedropper.pick();
+    return performance.now() - start;
+  };
+  assert.ok(await time(false) >= 190);
+  assert.ok(await time(true) < 190);
 });

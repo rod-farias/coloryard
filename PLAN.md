@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-18): version 0.5.0 works on Linux X11: from one to five colors to a saved palette. Windows and Wayland are still to be tried. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-19): version 0.5.0 works on Linux X11: from one to five colors to a saved palette. With the fixes made after it, it also works in a Windows 11 virtual machine. A physical Windows PC and Wayland are still to be tried. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -122,11 +122,18 @@ The code is disposable.
    Possible later improvement: shorten the fixed 0.2 s wait, and skip it when a global shortcut opens the eyedropper with the main window already hidden. See `experiments/eyedropper-x11/`.
 2. **Wayland on GNOME:** the same, through the portal. If only this fails, evaluate a helper program before changing framework.
    **Preliminary result (2026-12-18), in an invisible, isolated GNOME 50 session at 1920x1080 and 100 % scale:** the full flow works in plain JavaScript, without a helper program. 65,536 of 65,536 test pixels exact. GNOME asked for permission once and remembered it. The second opening took 0.9 s. Still pending: a real session (smoothness, flashes, fractional scaling, several monitors) and KDE Plasma. See `experiments/eyedropper-wayland/`.
-3. **Windows:** the same, built with GitHub Actions (proposed) and tested on a real Windows PC.
+3. **Windows:** the same, with the real app instead of disposable code.
+   **Result (2026-12-19), in a Windows 11 virtual machine with one monitor, run with `tinyjs dev`:** it works. The maintainer checked by eye that the eyedropper gives the exact colors of a test page and that the image and the magnifier are in place at 100, 125 and 150 %. The clipboard, the library and the looks are fine too. **Experiment passed** on this setup; a physical PC (real speed), several monitors and a built app are still untested.
+   Three things needed fixing, all only for Windows:
+   - Windows fades windows out, so Coloryard appeared as a ghost in the screenshot. Waiting 250 ms was not enough. tinyjs has no option for it, so `src/backend/windows.js` asks Windows directly to stop the fading, and waits 600 ms if it refuses.
+   - tinyjs maximizes secondary windows instead of making them fullscreen, which left the taskbar out. The magnifier now takes the exact size of the monitor, above everything.
+   - Another program got the foreground after picking. The main window now returns before the magnifier hides.
+
+   Known limits, accepted: the icon in the taskbar moves for a moment, and the window that gets the focus when Coloryard hides may gain a shadow, which darkens the colors around it, not inside it.
 
 ## Next step
 
-Proposed, not yet approved: experiment 3, Windows, before adding more features. It is the last big question about tinyjs, and changing framework only gets more expensive. Build the app with GitHub Actions, because tinyjs does not cross-compile, and try it on the maintainer's Windows PC: whether it opens, the eyedropper (exact colors, speed, scaled screens), the clipboard, and where the library is saved.
+Proposed, not yet approved: build the Windows app with GitHub Actions, because tinyjs does not cross-compile, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors.
 
 Candidates for later versions: palettes from images, PowerPoint export, and a color picker of our own.
 
