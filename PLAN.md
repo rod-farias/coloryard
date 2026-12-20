@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-19): version 0.5.1 works on Linux X11 and in a Windows 11 virtual machine: from one to five colors to a saved palette. The eyedropper is not in the app yet on Wayland, where an experiment shows that it works on GNOME and KDE Plasma. Physical PCs other than the development one are still to be tried. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-20): version 0.6.0 works on Linux, both X11 and Wayland (GNOME and KDE Plasma), and on Windows 11: from one to five colors to a saved palette. Windows and Wayland have only been tried in virtual machines with one monitor. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -18,7 +18,7 @@ Coloryard proposes a complete palette, already applied to a realistic preview. T
 - **Application ID:** `cl.ffr.coloryard`.
 - **Versions:** each one adds something to try; see the “Done” sections below.
 - **Distribution:** free and open source, under GPL-3.0-or-later. The GitHub repository starts private.
-- **Platforms:** Windows, Linux X11 and, ideally, Linux Wayland.
+- **Platforms:** Windows, Linux X11 and Linux Wayland.
 - **Size:** the app must be lightweight.
 - **Language:** English for code, file names, comments, commits and everything public. A Spanish version of the README is kept alongside the English one.
 - **Interface languages:** English and Spanish from the first version.
@@ -95,7 +95,7 @@ Take a screenshot, show it full screen, and let a magnifier work on that image. 
 |---|---|
 | Windows | tinyjs `captureScreen` |
 | Linux X11 | tinyjs `captureScreen` |
-| Linux Wayland | Not provided by tinyjs; must be requested from the desktop portal |
+| Linux Wayland | The desktop portal, in `src/backend/portal.js` |
 
 ### Risks
 
@@ -144,11 +144,20 @@ The code is disposable.
 
 ## Next step
 
-Proposed, not yet approved: bring the eyedropper to Wayland in the app, from what experiment 2 taught.
+To be decided with the maintainer, among the candidates below. Before that, a short check of 0.6.0 on Windows, where it has not been run: that the eyedropper still works, and that at 125 and 150 % it reaches the last row and column.
 
 Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
 
 Candidates for later versions: palettes from images, PowerPoint export, and a color picker of our own.
+
+## Done: Wayland (0.6.0)
+
+1. [x] The eyedropper works on Wayland through the desktop portal. It asks the desktop whether the permission is there, and then takes a single screenshot. The first time, GNOME needs our window in view to ask, so there are two; in Plasma one is enough.
+2. [x] After a no, a button to be asked again. It deletes only that answer, and only when the person presses it: GNOME has no place in its settings to change it.
+3. [x] It reaches the last row and column of a scaled screen
+4. [x] Tried and approved by the maintainer on 2026-12-20, in GNOME and KDE Plasma, in a virtual machine at 100 and 125 %
+
+Known limits: GNOME flashes the screen at each screenshot; with several monitors, Wayland does not tell where the pointer is, so it uses the main one.
 
 ## Done: Windows (0.5.1)
 
@@ -177,7 +186,7 @@ First on Linux X11.
 
 Left for later: contrast between two points of the screen.
 
-The button only shows where tinyjs can capture the screen, so not on Wayland for now.
+The button only shows where the screen can be captured. Wayland came in 0.6.0.
 
 ## Done: adjusting a proposal (0.3.0)
 
