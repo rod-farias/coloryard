@@ -249,7 +249,13 @@ function applyLanguage() {
 async function pickFromScreen(max, use) {
   try {
     const hexes = await tiny.api.call('pickColors', { max });
-    if (hexes) use(hexes.map(parseHex));
+    if (hexes === 'denied') {
+      const askAgain = async () => {
+        await tiny.api.call('forgetDenied').catch(console.error);
+        pickFromScreen(max, use);
+      };
+      notify(t.ui.eyedropperDenied, { action: { text: t.ui.eyedropperAskAgain, run: askAgain } });
+    } else if (hexes) use(hexes.map(parseHex));
   } catch (error) {
     console.error(error);
     notify(t.ui.eyedropperFailed);
@@ -261,10 +267,13 @@ for (const type of ['pointerover', 'focusin']) addEventListener(type, (event) =>
   if (event.target.closest?.('.eyedropper')) tiny.api.call('prepareEyedropper');
 });
 
+const canPick = async () => (tiny.capabilities.can('app.captureScreen') && tiny.capabilities.can('app.mousePosition'))
+  || tiny.api.call('canUsePortal');
+
 async function offerEyedropper() {
   if (!globalThis.tiny) return; // the page opened in a browser
   await tiny.capabilities.ready;
-  document.body.classList.toggle('can-pick', tiny.capabilities.can('app.captureScreen') && tiny.capabilities.can('app.mousePosition'));
+  document.body.classList.toggle('can-pick', await canPick());
 }
 
 // --- Events

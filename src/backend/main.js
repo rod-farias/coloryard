@@ -9,9 +9,14 @@ export const api = {
   writeLibrary: ({ text }) => library.write(text),
   setLibraryAside: () => library.setAside(),
 
+  // On Wayland, where tinyjs cannot capture the screen but the desktop may.
+  canUsePortal: () => eyedropper.canUsePortal(),
+  // After a 'denied', so that the next pickColors asks the person again.
+  forgetDenied: () => eyedropper.forgetNo(),
   // Optional: makes the next pickColors faster.
   prepareEyedropper: () => eyedropper.prepare(),
-  // Resolves to a list of one to `max` '#rrggbb', or to null when the person cancels.
+  // Resolves to a list of one to `max` '#rrggbb', to null when the person
+  // cancels, or to 'denied' when they do not allow screenshots.
   pickColors: ({ max }) => eyedropper.pick(max),
   // The rest is for the eyedropper page.
   eyedropperLoaded: () => eyedropper.loaded(),

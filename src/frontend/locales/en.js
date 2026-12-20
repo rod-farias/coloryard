@@ -37,6 +37,8 @@ export default {
     eyedropper: 'Pick colors from the screen',
     eyedropperFor: '{what}: pick a color from the screen',
     eyedropperFailed: 'Could not capture the screen.',
+    eyedropperDenied: 'Coloryard has no permission to capture the screen.',
+    eyedropperAskAgain: 'Ask again',
     eyedropperHelp: 'Click: choose · Esc: cancel\nWheel: zoom · Arrows: move\n1, 3, 5: average an area',
     add: 'Add a color',
     removeColor: 'Remove color {n}',

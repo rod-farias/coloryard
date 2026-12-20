@@ -10,6 +10,7 @@ const LENS = 220; // side of the magnifier, in CSS pixels
 const GAP = 24; // from the pointer to the magnifier
 const MIN_CELLS = 5, MAX_CELLS = 41; // image pixels across the magnifier: always odd
 const FULLSCREEN_FRAMES = 180; // how long to wait for the window to grow
+const POINTER_WAIT_MS = 500; // on Wayland, for the pointer to show where it is
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 const $ = (id) => document.getElementById(id);
@@ -23,6 +24,7 @@ let area = Number(localStorage.getItem('eyedropperArea')) || 1; // side of the a
 let max = 1; // how many colors can be picked
 let picked = []; // HEX values chosen so far, when there are several
 let active = false, scheduled = false;
+let pointerSeen = false;
 
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
@@ -91,13 +93,15 @@ function moveTo(newX, newY) {
   redraw();
 }
 
-async function freeze({ grant, region, max: most }) {
+async function freeze({ grant, region, viewWidth, max: most }) {
   max = most;
   picked = [];
   const file = await (await tiny.files.fromGrant(grant)).getFile();
   const bitmap = await createImageBitmap(file, region.x, region.y, region.width, region.height);
   ({ width, height } = region);
-  dpr = devicePixelRatio;
+  // With fractional scaling, devicePixelRatio is rounded up on Wayland.
+  const ratio = width / viewWidth;
+  dpr = Math.abs(ratio - devicePixelRatio) < .01 ? devicePixelRatio : ratio;
   Object.assign(image.canvas, { width, height });
   image.canvas.style.width = width / dpr + 'px';
   image.canvas.style.height = height / dpr + 'px';
@@ -110,8 +114,13 @@ async function freeze({ grant, region, max: most }) {
   // Placed before the window has its final size, the magnifier would jump.
   for (let i = 0; i < FULLSCREEN_FRAMES && innerWidth * dpr < width - 1; i++) await nextFrame();
   const pointer = await tiny.api.call('eyedropperPointer');
+  pointerSeen = !!pointer;
   active = true;
-  moveTo(pointer.x, pointer.y);
+  // Wayland only tells where the pointer is when it moves or enters the window. If it
+  // does not, start in the middle, so that the arrow keys are of use.
+  for (const start = performance.now(); active && !pointerSeen && performance.now() - start < POINTER_WAIT_MS;) await nextFrame();
+  if (!active) return;
+  if (pointer) moveTo(pointer.x, pointer.y); else if (!pointerSeen) moveTo(width / 2, height / 2);
   await nextFrame();
   await nextFrame();
   if (active) $('lens').style.visibility = 'visible';
@@ -142,10 +151,17 @@ function choose(more) {
   redraw();
 }
 
-addEventListener('mousemove', (event) => {
-  if (active) moveTo(pixelAt(event.clientX, innerWidth, width), pixelAt(event.clientY, innerHeight, height));
+function follow(event) {
+  if (!active) return;
+  pointerSeen = true;
+  moveTo(pixelAt(event.clientX, innerWidth, width), pixelAt(event.clientY, innerHeight, height));
+}
+addEventListener('mousemove', follow);
+addEventListener('mouseover', (event) => { if (!pointerSeen) follow(event); });
+addEventListener('click', (event) => {
+  if (!pointerSeen) follow(event);
+  choose(event.shiftKey);
 });
-addEventListener('click', (event) => choose(event.shiftKey));
 addEventListener('contextmenu', (event) => event.preventDefault());
 addEventListener('wheel', (event) => {
   event.preventDefault();

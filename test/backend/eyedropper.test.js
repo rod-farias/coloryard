@@ -2,31 +2,37 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createEyedropper } from '../../src/backend/eyedropper.js';
+import { Denied } from '../../src/backend/portal.js';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // A stand-in for tinyjs that writes down what happens.
-function setUp({ capture = async () => ({ path: '/shot.png', width: 100, height: 100 }), answer = { hexes: ['#123456'] }, windows = false, hidesAtOnce = async () => true, fadeDelayMs = 1 } = {}) {
-  const log = [], placed = [];
+function setUp({ capture = async () => ({ path: '/shot.png', width: 100, height: 100 }), answer = { hexes: ['#123456'] }, windows = false, hidesAtOnce = async () => true, fadeDelayMs = 1, portal = null } = {}) {
+  const log = [], placed = [], pushed = [];
   const screen = { id: 7, x: 0, y: 0, width: 100, height: 100, scale: 1 };
   let eyedropper;
-  globalThis.tjs = { remove: async (path) => { log.push('remove ' + path); } };
+  const png = new Uint8Array(24);
+  png.set([0, 0, 0, 125, 0, 0, 0, 125], 16); // 125x125
+  globalThis.tjs = {
+    remove: async (path) => { log.push('remove ' + path); }, stat: async () => ({ mtim: new Date() }),
+    open: async () => ({ read: async (bytes) => bytes.set(png), close: async () => {} }),
+  };
   const lens = {
     hide: () => log.push('lens hide'), show: () => log.push('lens show'), setFullscreen: (...args) => placed.push(['setFullscreen', ...args]),
     setPosition: (...args) => placed.push(['setPosition', ...args]), setSize: (...args) => placed.push(['setSize', ...args]),
     setLevel: (...args) => placed.push(['setLevel', ...args]),
     close: () => { log.push('lens close'); setTimeout(() => eyedropper.closed(), 10); },
     // The page loads the image, and the person answers.
-    push: async () => { await eyedropper.frozen(); if (answer) eyedropper.done(answer); },
+    push: async (name, message) => { pushed.push(message); await eyedropper.frozen(); if (answer) eyedropper.done(answer); },
   };
   const app = {
     win: { open: () => { log.push('lens open'); setTimeout(() => eyedropper.loaded(), 5); } },
     window: () => lens, hide: () => log.push('hide'), show: () => log.push('show'),
-    mousePosition: async () => ({ x: 5, y: 5, screen }), captureScreen: capture,
+    mousePosition: async () => ({ x: 5, y: 5, screen }), captureScreen: capture, screens: async () => [screen],
     files: { grant: async () => 'grant' },
   };
-  eyedropper = createEyedropper(app, { idleMs: 60, hideDelayMs: 1, fadeDelayMs, windows, hidesAtOnce });
-  return { eyedropper, log, placed };
+  eyedropper = createEyedropper(app, { idleMs: 60, hideDelayMs: 1, fadeDelayMs, windows, hidesAtOnce, wayland: !!portal, portal });
+  return { eyedropper, log, placed, pushed };
 }
 
 test('gives the color, deletes the screenshot before showing it, and returns to the app', async () => {
@@ -105,4 +111,20 @@ test('if Windows insists on fading the main window, it waits for that', async ()
   };
   assert.ok(await time(false) >= 190);
   assert.ok(await time(true) < 190);
+});
+
+test('on Wayland it uses the portal, and works out the scale', async () => {
+  const portal = { capture: async (hide) => { await hide(); return { path: '/shot.png', since: Date.now() }; } };
+  const { eyedropper, log, placed, pushed } = setUp({ portal });
+  assert.deepEqual(await eyedropper.pick(), ['#123456']);
+  assert.deepEqual(log, ['lens open', 'hide', 'remove /shot.png', 'lens show', 'lens hide', 'show']);
+  assert.deepEqual(placed, [['setFullscreen', true]]);
+  assert.deepEqual(pushed[0].region, { x: 0, y: 0, width: 125, height: 125 });
+  assert.equal(pushed[0].viewWidth, 100);
+});
+
+test('when screenshots are not allowed, it says so and gives the app back', async () => {
+  const { eyedropper, log } = setUp({ portal: { capture: async () => { throw new Denied('no'); } } });
+  assert.equal(await eyedropper.pick(), 'denied');
+  assert.equal(log.at(-1), 'show');
 });

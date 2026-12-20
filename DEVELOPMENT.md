@@ -43,9 +43,11 @@ Saved palettes are not in the repository. To take them to another computer, copy
 | `npm test` | Runs all the tests |
 | `npm run preview -- "#1f4e9e"` | Writes `dist/preview.html`, to judge the engine by eye |
 | `tools/offscreen.sh` | Uses the real app on an invisible X11 display and takes screenshots |
+| `tools/dev-wayland.sh` | `tinyjs dev` for Wayland, where the eyedropper needs the app to be in the applications menu |
 
 `tools/offscreen.sh` also runs your own scenario; its first lines explain how. On
 Debian and Ubuntu it needs `sudo apt install xvfb xfwm4 xdotool imagemagick dbus`.
+`tools/fake-portal.py` lets it try the eyedropper of Wayland too.
 
 ## Where things are
 
@@ -64,6 +66,7 @@ The engine is inside `src/frontend` because the page can only read its own folde
 
 - Run the app from a normal terminal. Inside an editor installed as a Snap, such as
   VS Code, Wayland takes it for that editor.
-- The eyedropper button only appears where tinyjs can capture the screen: Windows and
-  X11 today.
+- The eyedropper captures the screen with tinyjs on Windows and X11, and with the
+  desktop portal on Wayland (`src/backend/portal.js`). Its button only appears where
+  one of them works.
 - Two runs of the app from the same folder disturb each other: they share `.build`.

@@ -2,7 +2,8 @@
 //
 // Picks colors from a frozen image of the screen:
 //   hide the main window -> capture -> the page loads the image -> show it fullscreen
-import { pixelInRegion, screenRegion } from './screen.js';
+import { createPortal, Denied, discard, isWayland } from './portal.js';
+import { pixelInRegion, pngSize, portalRegion, screenRegion } from './screen.js';
 import { isWindows, MAIN_WINDOW, OTHER_WINDOW, stopFading } from './windows.js';
 
 const WINDOW = 'eyedropper', TITLE = 'Coloryard eyedropper';
@@ -13,6 +14,8 @@ const HIDE_DELAY_MS = 80;
 const FADE_DELAY_MS = 600;
 // If the page cannot show the image by then, give the main window back.
 const FREEZE_TIMEOUT_MS = 10000;
+// On Wayland the person may have to answer a dialog before.
+const PORTAL_TIMEOUT_MS = 250000;
 // The window takes about 100 MB, so it closes when nobody has used it for a while.
 const IDLE_MS = 60000;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -23,9 +26,19 @@ async function stopFadingBoth() {
   return main;
 }
 
+async function readStart(path) {
+  const file = await tjs.open(path, 'r');
+  try {
+    const bytes = new Uint8Array(24);
+    await file.read(bytes, 0);
+    return bytes;
+  } finally { await file.close(); }
+}
+
 export function createEyedropper(app, {
   idleMs = IDLE_MS, hideDelayMs = HIDE_DELAY_MS, fadeDelayMs = FADE_DELAY_MS,
   windows = isWindows(), hidesAtOnce = stopFadingBoth,
+  wayland = isWayland(), portal = wayland ? createPortal() : null,
 } = {}) {
   let page = null; // the open window, as a promise that resolves when it has loaded
   let closing = null; // while it closes, a promise that resolves when it has closed
@@ -36,10 +49,10 @@ export function createEyedropper(app, {
   async function discardShot(pick) {
     const { shot } = pick;
     pick.shot = null;
-    if (shot) await tjs.remove(shot.path).catch((error) => console.error('Could not delete the screenshot:', error));
+    if (shot) await (wayland ? discard(shot.path, shot.since) : tjs.remove(shot.path)).catch((error) => console.error('Could not delete the screenshot:', error));
   }
 
-  async function finish({ hexes = null, error = null }) {
+  async function finish({ hexes = null, error = null, denied = false }) {
     const pick = current;
     if (!pick) return;
     current = null;
@@ -51,7 +64,7 @@ export function createEyedropper(app, {
     if (windows) { app.show(); hideLens(); } else { hideLens(); app.show(); }
     closeWhenIdle();
     await discardShot(pick);
-    if (error) pick.reject(new Error(error)); else pick.resolve(hexes);
+    if (error) pick.reject(new Error(error)); else pick.resolve(denied ? 'denied' : hexes);
   }
 
   function closeWhenIdle() {
@@ -78,8 +91,9 @@ export function createEyedropper(app, {
     if (!current) closeWhenIdle();
   }
 
-  function coverScreen({ screen, region }) {
+  function coverScreen({ screen, region, onlyScreen }) {
     const lens = app.window(WINDOW);
+    if (onlyScreen) return lens.setFullscreen(true);
     if (!windows) return lens.setFullscreen(true, { screen: screen.id });
     // There tinyjs only maximizes this window, which leaves the taskbar out.
     // Position first: moving to a monitor with another scale changes the size.
@@ -88,24 +102,52 @@ export function createEyedropper(app, {
     lens.setLevel('overlay');
   }
 
-  async function freeze(pick) {
-    await prepare();
-    await page.promise;
-    if (pick !== current) return; // too late: it has already failed
+  function failAfter(pick, ms) {
+    clearTimeout(pick.timer);
+    pick.timer = setTimeout(() => finish({ error: 'The eyedropper took too long' }), ms);
+  }
+
+  async function capture(pick) {
     const fades = windows && !await hidesAtOnce();
     if (pick !== current) return;
     app.hide({ app: false });
     await sleep(fades ? fadeDelayMs : hideDelayMs);
     pick.screen = (await app.mousePosition()).screen;
     pick.shot = await app.captureScreen(pick.screen.id);
-    if (pick !== current) return discardShot(pick);
     pick.region = screenRegion(pick.shot, pick.screen);
+  }
+
+  async function captureWithPortal(pick) {
+    failAfter(pick, PORTAL_TIMEOUT_MS);
+    pick.shot = await portal.capture(async () => {
+      if (pick !== current) throw new Error('Cancelled');
+      app.hide({ app: false });
+      await sleep(hideDelayMs);
+    });
+    if (pick !== current) return;
+    failAfter(pick, FREEZE_TIMEOUT_MS);
+    const screens = await app.screens();
+    // Wayland does not tell where the pointer is, so it uses the main monitor.
+    pick.screen = screens.find((screen) => screen.primary) ?? screens[0];
+    pick.onlyScreen = screens.length === 1;
+    pick.region = portalRegion(pngSize(await readStart(pick.shot.path)), screens, pick.screen);
+  }
+
+  async function freeze(pick) {
+    await prepare();
+    await page.promise;
+    if (pick !== current) return; // too late: it has already failed
+    await (wayland ? captureWithPortal(pick) : capture(pick));
+    if (pick !== current) return discardShot(pick);
     // Access to this one file, instead of to the whole folder.
     const grant = await app.files.grant(WINDOW, pick.shot.path, { kind: 'file' });
-    app.window(WINDOW).push('freeze', { grant, region: pick.region, max: pick.max });
+    app.window(WINDOW).push('freeze', { grant, region: pick.region, viewWidth: pick.screen.width, max: pick.max });
   }
 
   return {
+    // Whether this desktop needs, and has, the portal. Elsewhere tinyjs knows.
+    canUsePortal: async () => wayland && portal.available(),
+    forgetNo: async () => portal?.forgetNo(),
     prepare,
     loaded: () => page?.resolve(),
     // The window has closed, on its own or because the person closed it.
@@ -118,8 +160,11 @@ export function createEyedropper(app, {
       if (current) return null;
       return new Promise((resolve, reject) => {
         const pick = current = { max, resolve, reject };
-        pick.timer = setTimeout(() => finish({ error: 'The eyedropper took too long' }), FREEZE_TIMEOUT_MS);
-        freeze(pick).catch((error) => finish({ error: String(error) }));
+        failAfter(pick, FREEZE_TIMEOUT_MS);
+        freeze(pick).catch((error) => {
+          if (pick !== current) return discardShot(pick);
+          return finish(error instanceof Denied ? { denied: true } : { error: String(error) });
+        });
       });
     },
     // The page has the image.
@@ -132,7 +177,13 @@ export function createEyedropper(app, {
       app.window(WINDOW).show();
       return true;
     },
+    // Null where the system does not tell.
     async pointer() {
+      if (wayland) {
+        // Plasma takes its bouncing icon away when a visible window asks for the focus.
+        if (current && portal.plasma) app.window(WINDOW).show();
+        return null;
+      }
       return current && pixelInRegion(await app.mousePosition(), current.screen, current.region);
     },
     done: (result) => finish(result),

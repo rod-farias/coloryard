@@ -37,6 +37,8 @@ export default {
     eyedropper: 'Tomar colores de la pantalla',
     eyedropperFor: '{what}: tomar un color de la pantalla',
     eyedropperFailed: 'No se pudo capturar la pantalla.',
+    eyedropperDenied: 'Coloryard no tiene permiso para capturar la pantalla.',
+    eyedropperAskAgain: 'Pedirlo de nuevo',
     eyedropperHelp: 'Clic: elegir · Esc: cancelar\nRueda: zoom · Flechas: mover\n1, 3, 5: promediar un área',
     add: 'Agregar un color',
     removeColor: 'Quitar el color {n}',
