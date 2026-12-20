@@ -144,7 +144,13 @@ The code is disposable.
 
 ## Next step
 
-To be decided with the maintainer, among the candidates below.
+PowerPoint export, for version 0.7.0. Chosen format: a `.pptx` file whose theme holds the palette. It opens with a double click in PowerPoint (Windows, Mac and web), LibreOffice, Google Slides and Keynote, and PowerPoint can apply its colors to another presentation (Design › Themes › Browse for Themes). A colors-only `.xml` must be copied into a hidden Office folder, and a `.thmx` theme cannot be opened directly, so both were left out.
+
+1. [ ] Experiment: a minimal `.pptx` written in plain JavaScript. See `experiments/pptx-theme/`.
+   **Result in LibreOffice 26.2 (2026-12-20), headless:** it opens, the theme colors match, and the theme is kept with its name and its 12 colors. To check by hand: PowerPoint and Google Slides.
+   To decide in the design: PowerPoint writes Light 1 on every accent fill, and that text is hard to read on some chart colors (contrast 2.8 on the light ones).
+2. [ ] Export module, with tests.
+3. [ ] Button **Export to PowerPoint** in the open proposal, with a save dialog.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen.
 
@@ -152,7 +158,7 @@ Not from Coloryard: in the Windows virtual machine the pointer disappears near t
 
 Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
 
-Candidates for later versions: palettes from images, PowerPoint export, and a color picker of our own.
+Candidates for later versions: palettes from images and a color picker of our own.
 
 ## Done: corners on Windows (0.6.1)
 
