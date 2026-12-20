@@ -90,6 +90,18 @@ export default {
     warning: 'Advertencia',
     error: 'Error',
   },
+  pptx: {
+    subtitle: 'Colores de tema hechos con Coloryard',
+    guideTitle: 'Los colores de esta paleta',
+    titles: 'Títulos',
+    chart: 'Gráficos y formas {n}',
+    visitedLinks: 'Enlaces visitados',
+    howTo: 'Para usar estos colores en otra presentación de PowerPoint: Diseño › Temas › Examinar temas, y elige este archivo.',
+    shapesTitle: 'Formas listas para copiar',
+    shapesHint: 'Su texto se lee bien. Cópialas y pégalas en tus diapositivas.',
+    strong: 'Intenso',
+    soft: 'Suave',
+  },
   sample: {
     articles: 'Artículos',
     guides: 'Guías',

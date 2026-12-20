@@ -90,6 +90,18 @@ export default {
     warning: 'Warning',
     error: 'Error',
   },
+  pptx: {
+    subtitle: 'Theme colors made with Coloryard',
+    guideTitle: 'The colors of this palette',
+    titles: 'Titles',
+    chart: 'Charts and shapes {n}',
+    visitedLinks: 'Visited links',
+    howTo: 'To use these colors in another PowerPoint presentation: Design › Themes › Browse for Themes, and choose this file.',
+    shapesTitle: 'Shapes ready to copy',
+    shapesHint: 'Their text is easy to read. Copy and paste them into your slides.',
+    strong: 'Strong',
+    soft: 'Soft',
+  },
   sample: {
     articles: 'Articles',
     guides: 'Guides',

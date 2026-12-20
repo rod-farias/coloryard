@@ -149,7 +149,7 @@ PowerPoint export, for version 0.7.0. Chosen format: a `.pptx` file whose theme 
 1. [x] Experiment: a minimal `.pptx` written in plain JavaScript. See `experiments/pptx-theme/`.
    **Result in LibreOffice 26.2 (2026-12-20), headless:** it opens, the theme colors match, and the theme is kept with its name and its 12 colors. **Result in PowerPoint version 2611, 64 bits, on Windows 11 (2026-12-20), by hand:** it opens without repairs, the colors match, the color menus and a new chart use them, and Browse for Themes applies them to another presentation. **Result in Google Slides (2026-12-20), by hand:** the same. **Experiment passed**; Keynote and PowerPoint for Mac are untested.
    To decide in the design: PowerPoint writes Light 1 on every accent fill, and that text is hard to read on some chart colors (contrast 2.8 on the light ones).
-2. [ ] Export module, with tests.
+2. [x] Export module, with tests: `src/frontend/engine/pptx.js` and `zip.js`. The file has a cover, a guide to the 12 colors and shapes ready to copy, whose text reads on every fill. Its texts are in the language of the interface.
 3. [ ] Button **Export to PowerPoint** in the open proposal, with a save dialog.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen.
