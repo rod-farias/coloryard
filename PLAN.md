@@ -151,7 +151,8 @@ PowerPoint export, for version 0.7.0. Chosen format: a `.pptx` file whose theme 
    To decide in the design: PowerPoint writes Light 1 on every accent fill, and that text is hard to read on some chart colors (contrast 2.8 on the light ones).
 2. [x] Export module, with tests: `src/frontend/engine/pptx.js` and `zip.js`. The file has a cover, a guide to the 12 colors and shapes ready to copy, whose text reads on every fill. Its texts are in the language of the interface.
 3. [x] Button **Export to PowerPoint** beside **Copy all as CSS**, with a save dialog that suggests the name of the palette. The backend writes the file (`src/backend/files.js`); in a browser, while developing, it is a download. Checked in the real app with `tools/offscreen.sh`.
-4. [ ] The maintainer tries it, then version 0.7.0.
+4. [x] The maintainer tried the exported file (2026-12-20) in LibreOffice and Google Slides on Linux, and with the app on Windows in PowerPoint: everything works.
+5. [ ] Version 0.7.0.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen.
 
