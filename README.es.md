@@ -6,11 +6,12 @@ Una aplicación de escritorio liviana, para Linux y Windows, que convierte un co
 inicial, una imagen o una paleta ya hecha en un sistema de colores completo y
 utilizable para sitios web, aplicaciones y presentaciones.
 
-> **Etapa inicial:** todavía no hay nada para descargar. En la versión 0.6.1
+> **Etapa inicial:** todavía no hay nada para descargar. En la versión 0.7.0
 > partes de uno a cinco colores, escritos o tomados de la pantalla, comparas seis
 > sistemas de colores completos, con textos legibles y colores para gráficos que las
-> personas daltónicas pueden distinguir, ajustas el que más te guste, lo guardas y lo
-> copias. El [plan](PLAN.md) está en inglés.
+> personas daltónicas pueden distinguir, ajustas el que más te guste, lo guardas, lo
+> copias o lo exportas a PowerPoint como colores del tema. El [plan](PLAN.md) está en
+> inglés.
 
 ## Probar el motor
 

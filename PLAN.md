@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-20): version 0.6.1 works on Linux, both X11 and Wayland (GNOME and KDE Plasma), and on Windows 11: from one to five colors to a saved palette. Windows and Wayland have only been tried in virtual machines with one monitor. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-20): version 0.7.0 works on Linux, both X11 and Wayland (GNOME and KDE Plasma), and on Windows 11: from one to five colors to a saved palette, exported to PowerPoint. Windows and Wayland have only been tried in virtual machines with one monitor. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -144,15 +144,7 @@ The code is disposable.
 
 ## Next step
 
-PowerPoint export, for version 0.7.0. Chosen format: a `.pptx` file whose theme holds the palette. It opens with a double click in PowerPoint (Windows, Mac and web), LibreOffice, Google Slides and Keynote, and PowerPoint can apply its colors to another presentation (Design › Themes › Browse for Themes). A colors-only `.xml` must be copied into a hidden Office folder, and a `.thmx` theme cannot be opened directly, so both were left out.
-
-1. [x] Experiment: a minimal `.pptx` written in plain JavaScript. See `experiments/pptx-theme/`.
-   **Result in LibreOffice 26.2 (2026-12-20), headless:** it opens, the theme colors match, and the theme is kept with its name and its 12 colors. **Result in PowerPoint version 2611, 64 bits, on Windows 11 (2026-12-20), by hand:** it opens without repairs, the colors match, the color menus and a new chart use them, and Browse for Themes applies them to another presentation. **Result in Google Slides (2026-12-20), by hand:** the same. **Experiment passed**; Keynote and PowerPoint for Mac are untested.
-   To decide in the design: PowerPoint writes Light 1 on every accent fill, and that text is hard to read on some chart colors (contrast 2.8 on the light ones).
-2. [x] Export module, with tests: `src/frontend/engine/pptx.js` and `zip.js`. The file has a cover, a guide to the 12 colors and shapes ready to copy, whose text reads on every fill. Its texts are in the language of the interface.
-3. [x] Button **Export to PowerPoint** beside **Copy all as CSS**, with a save dialog that suggests the name of the palette. The backend writes the file (`src/backend/files.js`); in a browser, while developing, it is a download. Checked in the real app with `tools/offscreen.sh`.
-4. [x] The maintainer tried the exported file (2026-12-20) in LibreOffice and Google Slides on Linux, and with the app on Windows in PowerPoint: everything works.
-5. [ ] Version 0.7.0.
+To be decided with the maintainer, among the candidates below.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen.
 
@@ -161,6 +153,17 @@ Not from Coloryard: in the Windows virtual machine the pointer disappears near t
 Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
 
 Candidates for later versions: palettes from images and a color picker of our own.
+
+## Done: PowerPoint export (0.7.0)
+
+Chosen format: a `.pptx` file whose theme holds the palette. It opens with a double click in PowerPoint, LibreOffice and Google Slides, and PowerPoint can apply its colors to another presentation (Design › Themes › Browse for Themes). A colors-only `.xml` must be copied into a hidden Office folder, and a `.thmx` theme cannot be opened directly, so both were left out.
+
+1. [x] Experiment: a minimal `.pptx` written in plain JavaScript. See `experiments/pptx-theme/`.
+   **Result in LibreOffice 26.2 (2026-12-20), headless:** it opens, the theme colors match, and the theme is kept with its name and its 12 colors. **Result in PowerPoint version 2611, 64 bits, on Windows 11 (2026-12-20), by hand:** it opens without repairs, the colors match, the color menus and a new chart use them, and Browse for Themes applies them to another presentation. **Result in Google Slides (2026-12-20), by hand:** the same. **Experiment passed**; Keynote and PowerPoint for Mac are untested.
+   PowerPoint writes Light 1 on every accent fill, and that text is hard to read on some chart colors (contrast 2.8 on the light ones). Hence the shapes ready to copy below.
+2. [x] Export module, with tests: `src/frontend/engine/pptx.js` and `zip.js`. The file has a cover, a guide to the 12 colors and shapes ready to copy, whose text reads on every fill. Its texts are in the language of the interface.
+3. [x] Button **Export to PowerPoint** beside **Copy all as CSS**, with a save dialog that suggests the name of the palette. The backend writes the file (`src/backend/files.js`); in a browser, while developing, it is a download. Checked in the real app with `tools/offscreen.sh`.
+4. [x] The maintainer tried the exported file (2026-12-20) in LibreOffice and Google Slides on Linux, and with the app on Windows in PowerPoint: everything works.
 
 ## Done: corners on Windows (0.6.1)
 
