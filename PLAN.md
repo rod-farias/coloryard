@@ -147,7 +147,7 @@ The code is disposable.
 PowerPoint export, for version 0.7.0. Chosen format: a `.pptx` file whose theme holds the palette. It opens with a double click in PowerPoint (Windows, Mac and web), LibreOffice, Google Slides and Keynote, and PowerPoint can apply its colors to another presentation (Design › Themes › Browse for Themes). A colors-only `.xml` must be copied into a hidden Office folder, and a `.thmx` theme cannot be opened directly, so both were left out.
 
 1. [ ] Experiment: a minimal `.pptx` written in plain JavaScript. See `experiments/pptx-theme/`.
-   **Result in LibreOffice 26.2 (2026-12-20), headless:** it opens, the theme colors match, and the theme is kept with its name and its 12 colors. **Result in PowerPoint on Windows 11 (2026-12-20), by hand:** it opens without repairs, the colors match, the color menus and a new chart use them, and Browse for Themes applies them to another presentation. To check by hand: Google Slides.
+   **Result in LibreOffice 26.2 (2026-12-20), headless:** it opens, the theme colors match, and the theme is kept with its name and its 12 colors. **Result in PowerPoint version 2611, 64 bits, on Windows 11 (2026-12-20), by hand:** it opens without repairs, the colors match, the color menus and a new chart use them, and Browse for Themes applies them to another presentation. To check by hand: Google Slides.
    To decide in the design: PowerPoint writes Light 1 on every accent fill, and that text is hard to read on some chart colors (contrast 2.8 on the light ones).
 2. [ ] Export module, with tests.
 3. [ ] Button **Export to PowerPoint** in the open proposal, with a save dialog.
