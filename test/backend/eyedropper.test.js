@@ -8,7 +8,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // A stand-in for tinyjs that writes down what happens.
 function setUp({ capture = async () => ({ path: '/shot.png', width: 100, height: 100 }), answer = { hexes: ['#123456'] }, windows = false, hidesAtOnce = async () => true, fadeDelayMs = 1, portal = null } = {}) {
-  const log = [], placed = [], pushed = [];
+  const log = [], placed = [], pushed = [], opened = [];
   const screen = { id: 7, x: 0, y: 0, width: 100, height: 100, scale: 1 };
   let eyedropper;
   const png = new Uint8Array(24);
@@ -26,13 +26,13 @@ function setUp({ capture = async () => ({ path: '/shot.png', width: 100, height:
     push: async (name, message) => { pushed.push(message); await eyedropper.frozen(); if (answer) eyedropper.done(answer); },
   };
   const app = {
-    win: { open: () => { log.push('lens open'); setTimeout(() => eyedropper.loaded(), 5); } },
+    win: { open: (name, options) => { log.push('lens open'); opened.push(options); setTimeout(() => eyedropper.loaded(), 5); } },
     window: () => lens, hide: () => log.push('hide'), show: () => log.push('show'),
     mousePosition: async () => ({ x: 5, y: 5, screen }), captureScreen: capture, screens: async () => [screen],
     files: { grant: async () => 'grant' },
   };
   eyedropper = createEyedropper(app, { idleMs: 60, hideDelayMs: 1, fadeDelayMs, windows, hidesAtOnce, wayland: !!portal, portal });
-  return { eyedropper, log, placed, pushed };
+  return { eyedropper, log, placed, pushed, opened };
 }
 
 test('gives the color, deletes the screenshot before showing it, and returns to the app', async () => {
@@ -127,4 +127,11 @@ test('when screenshots are not allowed, it says so and gives the app back', asyn
   const { eyedropper, log } = setUp({ portal: { capture: async () => { throw new Denied('no'); } } });
   assert.equal(await eyedropper.pick(), 'denied');
   assert.equal(log.at(-1), 'show');
+});
+
+test('on Windows nothing covers the corners of the image', async () => {
+  const { eyedropper, opened } = setUp({ windows: true });
+  await eyedropper.pick();
+  assert.equal(opened[0].chrome.windowControls, false);
+  assert.equal(opened[0].chrome.squareCorners, true);
 });

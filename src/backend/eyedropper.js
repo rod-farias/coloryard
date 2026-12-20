@@ -84,8 +84,9 @@ export function createEyedropper(app, {
       page = Promise.withResolvers();
       app.win.open(WINDOW, {
         page: 'eyedropper.html', title: TITLE, size: '800x600', show: false,
-        // Windows 11 would round the corners of a window that is not maximized.
-        chrome: { frame: false, menu: false, transparent: true, ...(windows && { squareCorners: true }) },
+        // Windows 11 would round the corners of a window that is not maximized, and tinyjs
+        // would put there the buttons to minimize, maximize and close, over the image.
+        chrome: { frame: false, menu: false, transparent: true, ...(windows && { squareCorners: true, windowControls: false }) },
       });
     }
     if (!current) closeWhenIdle();
