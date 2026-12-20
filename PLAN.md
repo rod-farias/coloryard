@@ -146,10 +146,9 @@ The code is disposable.
 
 To be decided with the maintainer, among the candidates below.
 
-To look at on Windows, both seen by the maintainer in the virtual machine and not explained yet. They may come from it, so they should be tried on a physical PC too:
+To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen.
 
-- Sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen.
-- The cross of the pointer disappears near the left edge, at any scale. The magnifier goes on working.
+Not from Coloryard: in the Windows virtual machine the pointer disappears near the left edge of the screen, at any scale. It happens in Notepad too, so it comes from the virtual machine. In Coloryard the magnifier goes on working.
 
 Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
 
