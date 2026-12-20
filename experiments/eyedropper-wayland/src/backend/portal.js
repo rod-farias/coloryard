@@ -16,6 +16,17 @@ export async function portalVersion(bus) {
     (w) => { w.string(SCREENSHOT); w.string('version'); }))[0];
 }
 
+// Whether the desktop already remembers that the user allowed it. Asking does not
+// open any dialog. Any doubt counts as a no.
+export async function hasPermission(bus, appId) {
+  try {
+    const [answer] = await bus.call('org.freedesktop.impl.portal.PermissionStore', '/org/freedesktop/impl/portal/PermissionStore',
+      'org.freedesktop.impl.portal.PermissionStore', 'GetPermission', 'sss',
+      (w) => { w.string('screenshot'); w.string('screenshot'); w.string(appId); });
+    return answer.includes('yes');
+  } catch { return false; }
+}
+
 // Returns the path of a PNG that the portal created for us. The caller deletes it.
 export async function portalScreenshot(bus) {
   const responses = new Map(); let wanted = null, done, timer;

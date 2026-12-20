@@ -34,4 +34,7 @@ session. It needs `gnome-shell` and `python3-dbus`, and works from any session.
 - The app must register its own ID with the portal before any other call.
 - GNOME only shows the permission dialog to the focused app, and only if its
   `.desktop` file is installed. So ask first, and hide our window afterwards.
+- The desktop remembers the permission, in its permission store. Asking there first
+  avoids a second screenshot: GNOME flashes at each one, and Plasma leaves a bouncing
+  icon that would appear in the next.
 - GNOME takes about 5 s to notice a newly installed `.desktop` file.

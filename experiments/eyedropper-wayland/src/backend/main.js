@@ -1,6 +1,6 @@
 // Wayland: the screenshot comes from the desktop portal, over D-Bus.
 import { Bus } from './dbus.js';
-import { portalScreenshot, portalVersion, registerApp } from './portal.js';
+import { hasPermission, portalScreenshot, portalVersion, registerApp } from './portal.js';
 const APP_ID = 'cl.ffr.coloryard.experiment.eyedropper-wayland'; // same as tinyjs.json
 const HIDE_DELAY_MS = 200;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -46,9 +46,12 @@ async function start(app) {
     run.registered = await registerApp(bus, APP_ID).then(() => true, String);
     run.portalVersion = await portalVersion(bus);
     // GNOME can only show its permission dialog over a focused window, so the
-    // first request of each run happens before hiding ours; that image is dropped.
+    // first request happens before hiding ours; that image is dropped. Not when the
+    // permission is there: GNOME would flash twice, and Plasma leaves a bouncing icon
+    // for 5 s after each screenshot, which would appear in the next one.
     run.firstRequestMs = null;
-    if (!permitted) {
+    run.remembered = await hasPermission(bus, APP_ID);
+    if (!permitted && !run.remembered) {
       const asked = Date.now();
       await discard(await portalScreenshot(bus), asked);
       run.firstRequestMs = Date.now() - asked; // long if a dialog had to be answered
@@ -82,6 +85,8 @@ export const api = {
   },
   async overlayVisible(info, app) {
     mark('visible');
+    // Plasma removes its bouncing icon when a visible window asks for the focus.
+    app.window('overlay').show();
     run.view = info;
     await save(app);
     app.push('timings', run.timings);

@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-19): version 0.5.1 works on Linux X11 and in a Windows 11 virtual machine: from one to five colors to a saved palette. A physical Windows PC and Wayland are still to be tried. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-19): version 0.5.1 works on Linux X11 and in a Windows 11 virtual machine: from one to five colors to a saved palette. The eyedropper is not in the app yet on Wayland, where an experiment shows that it works on GNOME and KDE Plasma. Physical PCs other than the development one are still to be tried. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -124,11 +124,15 @@ The code is disposable.
    **Preliminary result (2026-12-18), in an invisible, isolated GNOME 50 session at 1920x1080 and 100 % scale:** the full flow works in plain JavaScript, without a helper program. 65,536 of 65,536 test pixels exact. GNOME asked for permission once and remembered it. The second opening took 0.9 s. See `experiments/eyedropper-wayland/`.
    **Result (2026-12-19), by hand in an Ubuntu 26.04 virtual machine, GNOME 50, one monitor of 1280x800:** it works. At 100 %, 65,536 of 65,536 test pixels exact in 14 openings, 0.7 to 0.9 s each except the first. At 125 and 133 % the image and the magnifier are in place and the background color stays the same; the test pattern cannot be recognized there. GNOME asks for permission only once. **Experiment passed** on GNOME.
    To keep in mind for the app:
-   - GNOME flashes the screen white at every screenshot, and apps cannot avoid it. The experiment takes an extra one at the start of each run, for the permission dialog, so there are two flashes; ask for it only when the permission is missing.
+   - GNOME flashes the screen white at every screenshot, and apps cannot avoid it. The experiment took an extra one at the start of each run, for the permission dialog, so there were two flashes. Now it first asks the desktop whether the permission is there, without opening any dialog.
    - With fractional scaling the system reports a scale of 2. The true one is the width of the image divided by the width of the page.
    - With fractional scaling the pointer cannot reach the last column and row, because the page gets whole positions. The app had the same error, also on X11 with a scale of 2; fixed in `src/frontend/pointer.js`, and still to be checked on Windows. The arrow keys reach every pixel.
 
-   Still pending: KDE Plasma, a physical PC (smoothness) and several monitors.
+   **Result (2026-12-20), by hand in the same virtual machine, KDE Plasma 6.6:** it works, with no flash. At 100 %, every test pixel exact, in about 0.6 s; at 125 % the image and the magnifier are in place. Plasma asks for permission only once. **Experiment passed** on Plasma.
+   - Plasma shows a bouncing icon beside the pointer after each screenshot, because its portal prepares a dialog that it does not use. It does not matter, unless there is a second screenshot at once: the icon appears in that one. It still happens the first time, when the permission is asked. Perhaps Plasma, unlike GNOME, can ask with our window already hidden, and then a single screenshot is enough; to be tried in the app.
+   - In a virtual machine, scaling Plasma misplaces the pointer. It is not the app: stopping `spice-vdagentd` fixes it.
+
+   Still pending: a physical PC (smoothness) and several monitors.
 3. **Windows:** the same, with the real app instead of disposable code.
    **Result (2026-12-19), in a Windows 11 virtual machine with one monitor, run with `tinyjs dev`:** it works. The maintainer checked by eye that the eyedropper gives the exact colors of a test page and that the image and the magnifier are in place at 100, 125 and 150 %. The clipboard, the library and the looks are fine too. **Experiment passed** on this setup; a physical PC (real speed), several monitors and a built app are still untested.
    Three things needed fixing, all only for Windows:
@@ -140,11 +144,11 @@ The code is disposable.
 
 ## Next step
 
-Proposed, not yet approved: build the Windows app with GitHub Actions, because tinyjs does not cross-compile, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors.
+Proposed, not yet approved: bring the eyedropper to Wayland in the app, from what experiment 2 taught.
+
+Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
 
 Candidates for later versions: palettes from images, PowerPoint export, and a color picker of our own.
-
-Experiment 2 is ready to run by hand in a real GNOME Wayland session, on the user's other PC, whenever convenient.
 
 ## Done: Windows (0.5.1)
 
