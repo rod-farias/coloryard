@@ -62,3 +62,8 @@ Themes applies the colors to another presentation. Design › Variants › Color
 the theme colors in its button and in Customize Colors, but not in the list: that
 list holds only Office's own colors and those saved in its Theme Colors folder,
 which is expected.
+
+**Google Slides (2026-12-20), by hand in the browser:** the file opens, every pair
+of squares matches, the color menus and a new chart use the theme colors, and the
+theme colors of the file appear in its theme. **Experiment passed** in LibreOffice,
+PowerPoint and Google Slides; Keynote and PowerPoint for Mac are untested.
