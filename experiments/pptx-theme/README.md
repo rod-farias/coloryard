@@ -53,3 +53,11 @@ LibreOffice can convert the files without a window, with a profile of its own:
 **LibreOffice 26.2 (2026-12-20), headless on Linux:** both files open and convert.
 On slide 2 every pair of squares matches. Converted to `.odp`, the file keeps the
 theme with its name and its 12 colors, not only the colors already used.
+
+**PowerPoint on Windows 11 (2026-12-20), by hand in the virtual machine:** both files
+open without a repair message, and on slide 2 every pair of squares matches. The
+color menus show the theme colors, and a new chart uses them in order. Browse for
+Themes applies the colors to another presentation. Design › Variants › Colors shows
+the theme colors in its button and in Customize Colors, but not in the list: that
+list holds only Office's own colors and those saved in its Theme Colors folder,
+which is expected.
