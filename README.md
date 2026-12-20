@@ -6,7 +6,7 @@ A lightweight desktop app for Linux and Windows that turns a starting color, an
 image or a ready-made palette into a complete, usable color system for websites,
 applications and presentations.
 
-> **Early stage:** there is nothing to download yet. In version 0.6.0 you
+> **Early stage:** there is nothing to download yet. In version 0.6.1 you
 > start from one to five colors, typed or picked from the screen, compare six
 > complete color systems, with readable text and chart colors that color-blind
 > people can tell apart, adjust the one you like, save it and copy it.

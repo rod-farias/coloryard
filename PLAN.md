@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-20): version 0.6.0 works on Linux, both X11 and Wayland (GNOME and KDE Plasma), and on Windows 11: from one to five colors to a saved palette. Windows and Wayland have only been tried in virtual machines with one monitor. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-20): version 0.6.1 works on Linux, both X11 and Wayland (GNOME and KDE Plasma), and on Windows 11: from one to five colors to a saved palette. Windows and Wayland have only been tried in virtual machines with one monitor. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -144,11 +144,21 @@ The code is disposable.
 
 ## Next step
 
-To be decided with the maintainer, among the candidates below. Before that, a short check of 0.6.0 on Windows, where it has not been run: that the eyedropper still works, and that at 125 and 150 % it reaches the last row and column.
+To be decided with the maintainer, among the candidates below.
+
+To look at on Windows, both seen by the maintainer in the virtual machine and not explained yet. They may come from it, so they should be tried on a physical PC too:
+
+- Sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen.
+- The cross of the pointer disappears near the left edge, at any scale. The magnifier goes on working.
 
 Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
 
 Candidates for later versions: palettes from images, PowerPoint export, and a color picker of our own.
+
+## Done: corners on Windows (0.6.1)
+
+1. [x] tinyjs put the buttons to minimize, maximize and close over the magnifier, in the top right corner of the screen, so the colors there could not be picked
+2. [x] Tried by the maintainer on 2026-12-20, in the Windows 11 virtual machine: everything from 0.6.0 works there too, and the magnifier reaches the last row and column of a scaled screen
 
 ## Done: Wayland (0.6.0)
 
