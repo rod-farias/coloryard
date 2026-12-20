@@ -6,8 +6,10 @@ import { formatHex, parseHex } from './engine/color.js';
 import { exportCss } from './engine/css.js';
 import { colorName, uniqueName } from './engine/names.js';
 import { formatPalette, MAX_COLORS, parsePalette } from './engine/palette.js';
+import { exportPptx } from './engine/pptx.js';
 import { buildProposals } from './engine/proposals.js';
 import { randomColor } from './engine/random.js';
+import { saveFile } from './files.js';
 import { createHistory } from './history.js';
 import { drawEyedropper } from './icons.js';
 import { getLanguage, getLocale, saveLanguage } from './language.js';
@@ -123,6 +125,27 @@ async function copy(text, what = text) {
   } catch (error) {
     console.error(error);
     notify(t.ui.copyFailed);
+  }
+}
+
+// --- Exporting
+
+// The name of the palette or, for a proposal not saved, its color and kind.
+function openName() {
+  const { palette, result, base } = open;
+  return palette?.name ?? `${t.colorNames[colorName(result.roles.primary)]} · ${t.proposals[base.id]?.name ?? base.id}`;
+}
+
+async function exportPowerPoint() {
+  const code = getLanguage(), name = openName();
+  // For spelling in PowerPoint: the region of the system, if it speaks this language.
+  const language = navigator.language.startsWith(code) ? navigator.language : { en: 'en-US', es: 'es-ES' }[code];
+  try {
+    const saved = await saveFile({ name, type: 'pptx', bytes: exportPptx(open.result, { name, t, language }) });
+    if (saved) notify(fill('exported', saved));
+  } catch (error) {
+    console.error(error);
+    notify(t.ui.exportFailed);
   }
 }
 
@@ -296,6 +319,7 @@ $('save').addEventListener('click', () => { addToLibrary(open, { automatic: fals
 $('palette-name').addEventListener('change', renamePalette);
 $('palette-name').addEventListener('keydown', (event) => { if (event.key === 'Enter') $('palette-name').blur(); });
 $('copy-css').addEventListener('click', () => copy(exportCss(open.result), t.ui.allColors));
+$('export-pptx').addEventListener('click', exportPowerPoint);
 $('language').addEventListener('change', () => {
   saveLanguage($('language').value);
   applyLanguage();

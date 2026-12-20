@@ -93,8 +93,10 @@ button[aria-disabled="true"] { opacity: .45; cursor: default; border-color: var(
 #adjust-message { flex: 1 1 340px; margin: 0; color: var(--ui-muted); }
 figure { margin: 0; }
 figcaption { margin-bottom: 4px; color: var(--ui-muted); }
-.colors-head { display: flex; align-items: baseline; gap: 14px; }
-.colors-head p { flex: 1; margin: 0; color: var(--ui-muted); }
+/* Heading and buttons on one line, the hint below. */
+.colors-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.colors-head h3 { flex: 1; }
+.colors-head p { order: 1; flex-basis: 100%; margin: 0; color: var(--ui-muted); }
 #colors, #charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin: 10px 0 20px; }
 .color { height: 100%; align-content: center; display: grid; grid-template-columns: 40px 1fr; align-items: center; gap: 0 10px; width: 100%; padding: 8px; text-align: left; }
 .color i { grid-row: span 2; height: 40px; border-radius: 4px; border: 1px solid var(--ui-line); }

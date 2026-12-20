@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { createEyedropper } from './eyedropper.js';
+import { saveFile } from './files.js';
 import { createLibrary } from './library.js';
 
 let eyedropper, library;
@@ -8,6 +9,8 @@ export const api = {
   readLibrary: () => library.read(),
   writeLibrary: ({ text }) => library.write(text),
   setLibraryAside: () => library.setAside(),
+  // { name, type, base64 } -> the name of the saved file, or null if cancelled.
+  saveFile: (file, app) => saveFile(app.dialog, file),
 
   // On Wayland, where tinyjs cannot capture the screen but the desktop may.
   canUsePortal: () => eyedropper.canUsePortal(),
