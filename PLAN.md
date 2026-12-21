@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-21): version 0.8.0 goes from one to five colors, or an image, to a saved palette, exported to PowerPoint. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; the images of 0.8.0 have not been tried there yet. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-21): version 0.9.0 goes from one to five colors, or an image, to a saved palette, exported to PowerPoint, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; the images of 0.8.0 and the picker of 0.9.0 have not been tried there yet. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -144,7 +144,22 @@ The code is disposable.
 
 ## Next step
 
-**A color picker of our own, for 0.9.0.** Design approved by the maintainer on 2026-12-21. One picker in two places: a new tab, **Color**, which is a tool on its own, and a panel instead of the system picker, for the starting colors and those of **Adjust**, with only what is needed to choose and a link to the whole tool.
+To be chosen with the maintainer.
+
+Pending:
+
+- Try the ways to bring an image in (0.8.0) and the color picker (0.9.0) on Wayland and on Windows, where the sliders have a style of their own.
+- **Edges of logos in the examples**, seen by the maintainer on 2026-12-21: the image inside the mockups, when it is a logo, has edges that are too sharp, which makes the example look a little clumsy. Perhaps they can be softened. It may be an exaggeration: decide after trying more images. To look at first: how the image is made smaller, in `src/frontend/image-reader.js` and in `copyPicture` of `src/frontend/dom.js`, where the browser then scales the canvas again.
+
+To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen.
+
+Not from Coloryard: in the Windows virtual machine the pointer disappears near the left edge of the screen, at any scale. It happens in Notepad too, so it comes from the virtual machine. In Coloryard the magnifier goes on working.
+
+Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
+
+## Done: a color picker of our own (0.9.0)
+
+Design approved by the maintainer on 2026-12-21. One picker in two places: a new tab, **Color**, which is a tool on its own, and a panel instead of the system picker, for the starting colors and those of **Adjust**, with only what is needed to choose and a link to the whole tool.
 
 - **Choose:** area and hue, numeric fields, eyedropper, recent colors, keyboard.
 - **Codes:** write or paste any and copy the one you need: HEX, RGB, HSL, OKLCH, C# (`Color.FromArgb`), XAML, Win32 (blue first) and CMYK, marked as approximate because the exact value depends on the printer.
@@ -157,22 +172,11 @@ One commit per step; the maintainer looks at the app after steps 2, 3 and 4:
 
 1. [x] Engine, with tests: `codes.js`, `named-colors.js`, `harmonies.js`, and the levels in `contrast.js`. The names were generated from the CSS specification and the source of .NET, which agree in all of their 141 common names. An eight digit code such as `#FF1F4E9E` is read as XAML, with a solid alpha first; it is CSS only when just the end is `FF`.
 2. [x] The tab **Color**: picker, codes and names. `color-picker.js` has only the controls, to use them again in step 4. A gray keeps the last hue, so going through gray or black does not lose the color. Recent colors are those written, picked from the screen, chosen by name, copied or taken to **Create**, not each one the picker goes through. Tried by the maintainer on 2026-12-21: it works perfectly.
-3. [x] Combinations and contrast, below the picker, in tabs beside the colors by name. In the contrast, one of the two colors is that of the picker and the other has its own code and eyedropper; a click on its swatch takes it to the picker. The opposite of a dark color is dark too, so that of a dark blue is brown and not orange unless **Brighter** is checked, approved by the maintainer on 2026-12-21: then the suggested colors are as vivid as their hue can be. Checked with `tools/offscreen.sh` on X11; the maintainer has not looked at it yet.
-4. [x] The panel instead of the system picker: `color-popover.js`, the same for **Create** and **Adjust**. Each drag undoes in one go, as before. Esc or a click outside closes it and keeps the color. **Choose with the full tool** goes on in the tab **Color**, with a bar that stays in sight: **Use this color** and **Cancel**, or Esc, go back to the same place. Asked for by the maintainer, because there was no way back. Checked with `tools/offscreen.sh` on X11; the maintainer has not looked at it yet.
-5. [ ] The maintainer tries it. Then the READMEs and the version.
+3. [x] Combinations and contrast, below the picker, in tabs beside the colors by name. In the contrast, one of the two colors is that of the picker and the other has its own code and eyedropper; a click on its swatch takes it to the picker. The opposite of a dark color is dark too, so that of a dark blue is brown and not orange unless **Brighter** is checked, approved by the maintainer on 2026-12-21: then the suggested colors are as vivid as their hue can be. Checked with `tools/offscreen.sh` on X11.
+4. [x] The panel instead of the system picker: `color-popover.js`, the same for **Create** and **Adjust**. Each drag undoes in one go, as before. Esc or a click outside closes it and keeps the color. **Choose with the full tool** goes on in the tab **Color**, with a bar that stays in sight: **Use this color** and **Cancel**, or Esc, go back to the same place. Asked for by the maintainer, because there was no way back. Checked with `tools/offscreen.sh` on X11.
+5. [x] The maintainer tried it on 2026-12-21 and closed the version.
 
 A palette created by adjusting took its name from the first color that the drag went through, so a blue one could be called Gray. Now the name follows the color until the person lets go.
-
-Pending from 0.8.0, palettes from images:
-
-- Try the three ways in on Wayland and on Windows.
-- **Edges of logos in the examples**, seen by the maintainer on 2026-12-21: the image inside the mockups, when it is a logo, has edges that are too sharp, which makes the example look a little clumsy. Perhaps they can be softened. It may be an exaggeration: decide after trying more images. To look at first: how the image is made smaller, in `src/frontend/image-reader.js` and in `copyPicture` of `src/frontend/dom.js`, where the browser then scales the canvas again.
-
-To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen.
-
-Not from Coloryard: in the Windows virtual machine the pointer disappears near the left edge of the screen, at any scale. It happens in Notepad too, so it comes from the virtual machine. In Coloryard the magnifier goes on working.
-
-Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
 
 ## Done: palettes from images (0.8.0)
 

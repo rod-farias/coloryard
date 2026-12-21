@@ -6,12 +6,14 @@ Una aplicación de escritorio liviana, para Linux y Windows, que convierte un co
 inicial, una imagen o una paleta ya hecha en un sistema de colores completo y
 utilizable para sitios web, aplicaciones y presentaciones.
 
-> **Etapa inicial:** todavía no hay nada para descargar. En la versión 0.8.0 partes
+> **Etapa inicial:** todavía no hay nada para descargar. En la versión 0.9.0 partes
 > de uno a cinco colores, escritos, tomados de la pantalla o encontrados en una
 > imagen, como tu logo, comparas seis sistemas de colores completos, con textos
 > legibles y colores para gráficos que las personas daltónicas pueden distinguir,
 > ajustas el que más te guste, lo guardas, lo copias o lo exportas a PowerPoint como
-> colores del tema. El [plan](PLAN.md) está en inglés.
+> colores del tema. Una herramienta de color convierte códigos entre programas,
+> encuentra colores por nombre y combinaciones, y revisa el contraste. El
+> [plan](PLAN.md) está en inglés.
 
 ## Probar el motor
 
