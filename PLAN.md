@@ -144,15 +144,37 @@ The code is disposable.
 
 ## Next step
 
-To be decided with the maintainer, among the candidates below.
+**Palettes from images**, chosen by the maintainer on 2026-12-20. Researched and proposed; the maintainer has not approved the experiment yet. They will continue on another computer, which has real logos and photos to try: ask for the folder where they are. Those images are only for the experiment and never go into the repository.
+
+Proposed flow: the image is one more starting point, beside typing colors and the eyedropper. Coloryard finds up to five colors, puts them in the color fields, and the proposals update as they do today.
+
+- A button **From an image** beside the eyedropper; also dragging an image onto the window, and pasting one with Ctrl+V, such as a logo copied from a web page.
+- Below the fields, a thumbnail with numbered dots where each color was found. Clicking the image replaces the selected color, because on logos the algorithm may miss the important detail.
+- Only the colors are kept, never the image.
+- Formats: PNG, JPEG, WebP, GIF, BMP and SVG; many logos are SVG.
+
+Proposed algorithm, plain JavaScript in `src/frontend/engine/`, with tests:
+
+1. Shrink the image to about 256 px a side, and ignore transparent pixels.
+2. k-means in OKLab, as Material Color Utilities and okolors do, but seeded from a histogram instead of at random, so the same image always gives the same colors (Material does not: material-color-utilities issue 130).
+3. Drop anti-aliasing blends: small groups that lie between two large ones.
+4. Choose up to five: area counts, but a vivid color weighs more than its area (a small red in a logo matters more than a large gray); near duplicates go. A white background stays as a candidate, since the engine already chooses background and text.
+5. On a logo of flat colors the result must be the exact HEX of the brand; tests can check it.
+
+Unknowns: whether the page receives a dropped file or a pasted image directly (if not, tinyjs has `tiny.win.onDrop`, which gives paths, and `tiny.clipboard.read()`, which gives a temporary PNG); whether WebView2 on Windows decodes SVG this way; whether the colors from photos convince people who are not designers.
+
+Proposed experiment, in `experiments/image-palette/`:
+
+1. The algorithm, in Node: logos with known colors made with ImageMagick (anti-aliased text, transparent background, a small colored detail), checked for exact HEX values, plus the maintainer's real images. It writes an HTML page with each image and its colors, to judge by eye.
+2. The ways in, in a tinyjs window: button, drag and drop, paste, with several formats. Claude tries Linux X11 with `tools/offscreen.sh`; the maintainer tries Wayland and Windows.
+
+Later candidate: a color picker of our own.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen.
 
 Not from Coloryard: in the Windows virtual machine the pointer disappears near the left edge of the screen, at any scale. It happens in Notepad too, so it comes from the virtual machine. In Coloryard the magnifier goes on working.
 
 Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
-
-Candidates for later versions: palettes from images and a color picker of our own.
 
 ## Done: PowerPoint export (0.7.0)
 

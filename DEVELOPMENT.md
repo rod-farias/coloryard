@@ -25,6 +25,11 @@ next step are in [PLAN.md](PLAN.md).
 
 Check that everything works with `npm test` and `tinyjs dev`.
 
+Optional, for checks: `xvfb xfwm4 xdotool imagemagick dbus` for `tools/offscreen.sh`,
+and LibreOffice to look at an exported PowerPoint file without opening a window:
+
+    soffice -env:UserInstallation=file:///tmp/lo-profile --headless --convert-to pdf file.pptx
+
 On Windows 11, to run the app only tinyjs is needed, from PowerShell and without
 administrator rights. Open a new terminal afterwards, so that it finds the command:
 
