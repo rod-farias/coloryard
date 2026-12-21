@@ -5,9 +5,9 @@ in a logo or a photo, well enough to start a palette from them?
 
     node make.js [folder with images]
 
-It checks `extract.js` on eight logos made with ImageMagick, whose colors are known,
+It checks `extract.js` on ten images made with ImageMagick, whose colors are known,
 and writes `out/index.html`: each image, where its colors were found, and the six
-proposals that the app would make from them. SVG files need Inkscape here; in the app
+proposals that the app would make from them, with the image inside each one. SVG files need Inkscape here; in the app
 the page would draw them. Real images stay out of the repository.
 
 ## How it works
@@ -21,10 +21,14 @@ the page would draw them. Real images stay out of the repository.
 5. Up to five are chosen by area, vividness and distance to those already chosen. If
    one color covers more than half, the others are measured without it. An image with
    two colors gives two.
+6. A near white that covers 2 % or more enters even if it was not chosen, because it
+   catches the eye and makes a good page background. With five colors already, it takes
+   the place of one of two similar ones; if all are clearly different, it stays out.
+   The maintainer missed the bright snow of a photo, which had lost to a third green.
 
 ## Results
 
-**2026-12-21, on Linux, in Node.** The seven lossless logos give exactly their colors:
+**2026-12-21, on Linux, in Node.** The nine lossless images give exactly their colors:
 transparent background, a small red detail, thin text, a cropped edge, five colors.
 The compressed JPEG gives them nearly exact (`#234c96` for `#1f4e9e`).
 

@@ -166,7 +166,7 @@ Unknowns: whether the page receives a dropped file or a pasted image directly (i
 Experiment, in `experiments/image-palette/`:
 
 1. The algorithm, in Node: logos with known colors made with ImageMagick (anti-aliased text, transparent background, a small colored detail), checked for exact HEX values, plus the maintainer's real images. It writes an HTML page with each image and its colors, to judge by eye.
-   **Result (2026-12-21), in Node:** exact HEX values in the seven lossless logos, nearly exact in the JPEG, and at most 0.4 s per image. The maintainer still has to judge the real images by eye.
+   **Result (2026-12-21), in Node:** exact HEX values in the nine lossless test images, nearly exact in the JPEG, and at most 0.4 s per image. The maintainer still has to judge the real images by eye.
 2. Not approved yet. The ways in, in a tinyjs window: button, drag and drop, paste, with several formats. Claude tries Linux X11 with `tools/offscreen.sh`; the maintainer tries Wayland and Windows.
 
 Later candidate: a color picker of our own.

@@ -17,6 +17,9 @@ const BLEND_WIDTH = 0.05;
 const MIN_SHARE = 0.005; // of the content, without the background
 const MIN_WEIGHT = 12; // in pixels, so that a speck of dirt is not a color
 const MIN_SCORE = 0.09; // against the best color
+const NEAR_WHITE = { l: 0.93, c: 0.04 }; // what the engine takes as a page background
+const NEAR_WHITE_SHARE = 0.02;
+const ALIKE = 0.15; // of two chosen colors closer than this, one can give up its place
 
 const distance = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
 const toRgb = (code) => ({ r: (code >> 16) / 255, g: (code >> 8 & 255) / 255, b: (code & 255) / 255 });
@@ -125,6 +128,24 @@ function isBlend(color, others) {
 // Area counts, but a vivid color weighs more than its area.
 const importance = ({ content, lab }) => content ** 0.4 * (0.35 + Math.min(chroma(lab), 0.2) / 0.2);
 
+// A bright white catches the eye by contrast, not by area or vividness, and it makes
+// a good page background. It enters if there is room, or in place of one of two
+// similar colors; five clearly different ones are left alone.
+function addNearWhite(chosen, pool) {
+  const isNearWhite = ({ lab }) => lab[0] >= NEAR_WHITE.l && chroma(lab) <= NEAR_WHITE.c;
+  if (chosen.some(isNearWhite)) return chosen;
+  const white = pool.filter((color) => isNearWhite(color) && color.share >= NEAR_WHITE_SHARE
+    && chosen.every((c) => distance(c.lab, color.lab) >= MIN_DISTANCE)).sort((a, b) => b.share - a.share)[0];
+  if (!white) return chosen;
+  if (chosen.length < MAX_COLORS) return [...chosen, white];
+  let closest = ALIKE, out = null;
+  chosen.forEach((a, i) => chosen.slice(i + 1).forEach((b) => {
+    const gap = distance(a.lab, b.lab);
+    if (gap < closest) { closest = gap; out = importance(a) < importance(b) ? a : b; }
+  }));
+  return out ? [...chosen.filter((c) => c !== out), white] : chosen;
+}
+
 export function extractPalette(image) {
   const { colors, total } = sample(image);
   if (!colors.length) return [];
@@ -147,5 +168,5 @@ export function extractPalette(image) {
     if (!best || (chosen.length && bestScore < MIN_SCORE * importance(chosen[0]))) break;
     chosen.push(best);
   }
-  return chosen;
+  return addNearWhite(chosen, pool);
 }
