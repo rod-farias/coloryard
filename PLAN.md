@@ -167,7 +167,10 @@ Experiment, in `experiments/image-palette/`:
 
 1. The algorithm, in Node: logos with known colors made with ImageMagick (anti-aliased text, transparent background, a small colored detail), checked for exact HEX values, plus the maintainer's real images. It writes an HTML page with each image and its colors, to judge by eye.
    **Result (2026-12-21), in Node:** exact HEX values in the nine lossless test images, nearly exact in the JPEG, and at most 0.4 s per image. The maintainer still has to judge the real images by eye.
-2. Not approved yet. The ways in, in a tinyjs window: button, drag and drop, paste, with several formats. Claude tries Linux X11 with `tools/offscreen.sh`; the maintainer tries Wayland and Windows.
+2. Approved on 2026-12-21. The ways in, in a tinyjs window: button, drag and drop, paste, with several formats. Claude tries Linux X11 with `tools/offscreen.sh`; the maintainer tries Wayland and Windows.
+   **Result (2026-12-21), Linux X11, on an invisible display:** the three work. The page gets the file only from the button; dropped and pasted images need tinyjs. Wayland and Windows are pending. See the README of the experiment.
+
+Also approved on 2026-12-21, for the app: the image inside the previews, framed when it has a plain background and the page has another color, and a checkbox to make that background transparent. The colors are taken before, so the palette does not change.
 
 Later candidate: a color picker of our own.
 

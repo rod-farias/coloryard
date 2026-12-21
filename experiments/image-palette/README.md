@@ -48,6 +48,27 @@ transparent copy of one logo.
   around a compressed or shaded one, a logo made for a dark background loses contrast,
   and white that belongs to the drawing goes too.
 
+## The ways in
+
+    cd window
+    tinyjs dev
+
+A window that takes an image from a button, dropped or pasted, and shows its colors and
+the proposals. A logo with a plain background is framed where the page has another
+color, and **Remove the background** makes it transparent instead. Node is not needed.
+A list tells which route each image took, also in the terminal: the page itself, or
+tinyjs when the page did not get the file.
+
+To try on each system: the button; a file dropped from the file manager; an image copied
+in the browser and pasted; a file copied in the file manager and pasted; an SVG.
+
+**Linux X11, 2026-12-21, on an invisible display with simulated input:** the button works
+in the page. Dropped files and everything pasted come only through tinyjs: the page sees
+no file. PNG, JPEG, GIF, WebP, BMP and SVG work, also an SVG without a size; a broken file
+gives a message. A 4K photo takes 0.9 s, and the first SVG 1 s. In the first run one drop
+and one paste did not show, before the list was written to the terminal; in the two
+following runs all of them did, so the cause is unknown. Wayland and Windows are pending.
+
 Known limits:
 
 - With more than five colors, one is left out; in one logo it was the black of the text.
