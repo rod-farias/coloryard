@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-20): version 0.7.0 works on Linux, both X11 and Wayland (GNOME and KDE Plasma), and on Windows 11: from one to five colors to a saved palette, exported to PowerPoint. Windows and Wayland have only been tried in virtual machines with one monitor. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-21): version 0.8.0 goes from one to five colors, or an image, to a saved palette, exported to PowerPoint. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; the images of 0.8.0 have not been tried there yet. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -144,6 +144,25 @@ The code is disposable.
 
 ## Next step
 
+To be chosen with the maintainer.
+
+Pending from 0.8.0, palettes from images:
+
+- Try the three ways in on Wayland and on Windows.
+- Paste an image copied from a real browser; only made up clipboards have been tried.
+- See by eye whether the image blinks while the adjustment sliders move. It is drawn on a canvas to avoid it.
+- **Edges of logos in the examples**, seen by the maintainer on 2026-12-21: the image inside the mockups, when it is a logo, has edges that are too sharp, which makes the example look a little clumsy. Perhaps they can be softened. It may be an exaggeration: decide after trying more images. To look at first: how the image is made smaller, in `src/frontend/image-reader.js` and in `copyPicture` of `src/frontend/dom.js`, where the browser then scales the canvas again.
+
+Later candidate: a color picker of our own.
+
+To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen.
+
+Not from Coloryard: in the Windows virtual machine the pointer disappears near the left edge of the screen, at any scale. It happens in Notepad too, so it comes from the virtual machine. In Coloryard the magnifier goes on working.
+
+Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
+
+## Done: palettes from images (0.8.0)
+
 **Palettes from images**, chosen by the maintainer on 2026-12-20. The maintainer approved the first half of the experiment, the algorithm, on 2026-12-21. The real logos and photos are in `../coloryard-pruebas`, only on that computer; they never go into the repository.
 
 Proposed flow: the image is one more starting point, beside typing colors and the eyedropper. Coloryard finds up to five colors, puts them in the color fields, and the proposals update as they do today.
@@ -166,7 +185,7 @@ Unknowns: whether the page receives a dropped file or a pasted image directly (i
 Experiment, in `experiments/image-palette/`:
 
 1. The algorithm, in Node: logos with known colors made with ImageMagick (anti-aliased text, transparent background, a small colored detail), checked for exact HEX values, plus the maintainer's real images. It writes an HTML page with each image and its colors, to judge by eye.
-   **Result (2026-12-21), in Node:** exact HEX values in the nine lossless test images, nearly exact in the JPEG, and at most 0.4 s per image. The maintainer still has to judge the real images by eye.
+   **Result (2026-12-21), in Node:** exact HEX values in the nine lossless test images, nearly exact in the JPEG, and at most 0.4 s per image. The maintainer approved the colors of the real images by eye.
 2. Approved on 2026-12-21. The ways in, in a tinyjs window: button, drag and drop, paste, with several formats. Claude tries Linux X11 with `tools/offscreen.sh`; the maintainer tries Wayland and Windows.
    **Result (2026-12-21), Linux X11, on an invisible display:** the three work. The page gets the file only from the button; dropped and pasted images need tinyjs. Wayland and Windows are pending. See the README of the experiment.
 
@@ -175,19 +194,11 @@ Also approved on 2026-12-21, for the app: the image inside the previews, framed 
 **In the app, for 0.8.0.** Design approved by the maintainer on 2026-12-21, who cannot try Wayland and Windows for now: go on, and check both before calling the version tried there. Dropped and pasted images need the tinyjs route, as in the experiment. One commit per step, and the maintainer looks at the app after steps 2 and 3:
 
 1. [x] Engine: `image.js` finds the colors and where they are; `background.js` finds a plain background and makes it transparent. With tests, and the same colors as the experiment on the real images.
-2. [x] Ways in: button, drop and paste. Thumbnail with numbered dots; choosing a color and clicking the image replaces it. **Find its colors again** undoes those changes. A click near a contour takes the clean color beside it. Checked with `tools/offscreen.sh` on X11; the maintainer has not looked at it yet.
-3. [x] The image inside the previews, framed or with the checkbox **Remove the background in the examples**, and a button to take it out. The previews grow only while there is an image. The thumbnail always keeps the background, to pick colors from it. Palettes opened from the library show no image, because they do not keep it. Checked with `tools/offscreen.sh` on X11; the maintainer has not looked at it yet.
-4. [ ] The maintainer tries it, also pasting an image copied from a real browser. Then the READMEs and the version.
+2. [x] Ways in: button, drop and paste. Thumbnail with numbered dots; choosing a color and clicking the image replaces it. **Find its colors again** undoes those changes. A click near a contour takes the clean color beside it. Checked with `tools/offscreen.sh` on X11.
+3. [x] The image inside the previews, framed or with the checkbox **Remove the background in the examples**, and a button to take it out. The previews grow only while there is an image. The thumbnail always keeps the background, to pick colors from it. Palettes opened from the library show no image, because they do not keep it. Checked with `tools/offscreen.sh` on X11.
+4. [x] The maintainer looked at the app on 2026-12-21 and closed the version.
 
 The image is never saved.
-
-Later candidate: a color picker of our own.
-
-To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen.
-
-Not from Coloryard: in the Windows virtual machine the pointer disappears near the left edge of the screen, at any scale. It happens in Notepad too, so it comes from the virtual machine. In Coloryard the magnifier goes on working.
-
-Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
 
 ## Done: PowerPoint export (0.7.0)
 
