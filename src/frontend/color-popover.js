@@ -18,10 +18,11 @@ export function colorButton() {
   return { node, set(rgb) { swatch.style.background = rgb ? formatHex(rgb) : ''; } };
 }
 
-// `pickFromScreen(use)` passes a color taken with the eyedropper, and `openTool(rgb)`
-// goes to the Color tab. Returns { toggle, refresh, close, translate }.
+// `pickFromScreen(use)` passes a color taken with the eyedropper, and `openTool`
+// goes on choosing in the Color tab: it receives { anchor, what, rgb, use }, where
+// `use(rgb)` changes the color. Returns { toggle, refresh, close, translate }.
 export function createColorPopover({ pickFromScreen, openTool }) {
-  let opened = null; // { anchor, color, onInput, onDone }; see `toggle`
+  let opened = null; // { anchor, what, color, onInput, onDone }; see `toggle`
   let busy = false; // a change is under way, so the picker is ahead of the app
   let changed = false;
   let t = null;
@@ -40,9 +41,9 @@ export function createColorPopover({ pickFromScreen, openTool }) {
   const eyedropper = button('', () => pickFromScreen(choose), { className: 'eyedropper' });
   const recent = element('ul', { className: 'recent' });
   const more = button('', () => {
-    const rgb = opened.color();
+    const { anchor, what, color, onInput, onDone } = opened;
     close();
-    openTool(rgb);
+    openTool({ anchor, what, rgb: color(), use(rgb) { onInput(rgb); onDone(); } });
   }, { className: 'more' });
   drawEyedropper(eyedropper);
   panel.append(picker.box, element('div', { className: 'popover-code' }, code, eyedropper), recent, more);
@@ -130,12 +131,12 @@ export function createColorPopover({ pickFromScreen, openTool }) {
   return {
     // Opens the panel beside `anchor`, or closes it if it was there. `color()` returns
     // the color now in the app, `onInput(rgb)` receives each change and `onDone()` tells
-    // when the person lets go. `label` says which color it is.
-    toggle({ anchor, label, color, onInput, onDone = () => {} }) {
+    // when the person lets go. `label` names the panel, and `what()` just the color.
+    toggle({ anchor, label, what, color, onInput, onDone = () => {} }) {
       const again = opened?.anchor === anchor;
       close({ focus: again });
       if (again) return;
-      opened = { anchor, color, onInput, onDone };
+      opened = { anchor, what, color, onInput, onDone };
       changed = false;
       anchor.ariaExpanded = 'true';
       panel.ariaLabel = label;

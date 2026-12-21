@@ -22,7 +22,8 @@ const swatch = (rgb) => {
 };
 
 // `copy(text)` copies and tells it. `pickFromScreen(use)` passes a color taken with the
-// eyedropper, and `create(colors)` starts a palette. Returns { draw, open }.
+// eyedropper, and `create(colors)` starts a palette. Returns
+// { draw, open, choose }.
 export function createColorTool({ copy, pickFromScreen, create }) {
   let t = null;
   let rgb = parseHex(localStorage.getItem('color') ?? '') ?? parseHex('#1f4e9e');
@@ -30,6 +31,7 @@ export function createColorTool({ copy, pickFromScreen, create }) {
   let start = rgb; // the color when the change under way began
   let message = null; // { key, what }, or null for the hint
   let typing = false;
+  let choice = null; // see `choose`
 
   const picker = createColorPicker(
     (color) => { message = null; show(color); },
@@ -161,11 +163,36 @@ export function createColorTool({ copy, pickFromScreen, create }) {
       note.textContent = t.formatNotes[id] ?? '';
       node.ariaLabel = `${t.ui.copyCode.replace('{what}', LABELS[id])}: ${code.textContent}`;
     }
+    drawChoice();
     drawView();
   }
 
+  // --- Choosing a color for another view
+
+  function drawChoice() {
+    $('choice').hidden = !choice;
+    $('color').classList.toggle('choosing', choice !== null);
+    if (!choice) return;
+    $('choice-what').textContent = t.ui.choosing.replace('{what}', choice.what());
+    $('choice-before').style.background = formatHex(choice.rgb);
+    $('choice-now').style.background = $('choice-code').textContent = formatHex(rgb);
+  }
+  $('choice-use').addEventListener('click', () => {
+    const { finish } = choice;
+    remember();
+    finish(rgb);
+  });
+  $('choice-cancel').addEventListener('click', () => choice.finish(null));
+
   return {
     open,
+    // Shows a bar to take the color back to where it is needed. `newChoice` is
+    // { what, rgb, finish }: what() says which color it is, `rgb` is the one it has, and
+    // finish() receives the new one, or null when the person cancels. Null ends it.
+    choose(newChoice) {
+      choice = newChoice;
+      if (choice) open(choice.rgb, { keep: false }); else drawChoice();
+    },
     draw(locale) {
       const translated = locale !== t;
       t = locale;

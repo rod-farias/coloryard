@@ -62,6 +62,7 @@ export function createAdjustPanel(getHistory, { onChange, onDone }, pickFromScre
     picker.node.addEventListener('click', () => popover.toggle({
       anchor: picker.node,
       label: picker.node.ariaLabel,
+      what: () => texts.roles[role],
       color: () => getHistory().now[role] ?? shown[role],
       onInput: (rgb) => chooseColor(role, rgb, role),
       onDone: endGroup,

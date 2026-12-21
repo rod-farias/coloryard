@@ -258,6 +258,7 @@ function openItem(item, from) {
 
 function show(name) {
   popover.close();
+  endChoice();
   if (document.activeElement === $('palette-name')) document.activeElement.blur(); // accepts the name
   view = name;
   open = null;
@@ -277,6 +278,35 @@ function goBack() {
 function drawStart() {
   paletteInput.draw(start, t);
   imagePanel.draw(start, t);
+}
+
+// While a color is chosen in the Color tab for another view: how to go back to it.
+let choosing = null; // { view, open, scroll }
+
+function endChoice() {
+  if (!choosing) return;
+  choosing = null;
+  colorTool.choose(null);
+}
+
+// See `openTool` in color-popover.js.
+function chooseInTool({ anchor, what, rgb, use }) {
+  const from = { view, open, scroll: scrollY }, owner = open && openName();
+  show('color');
+  choosing = from;
+  colorTool.choose({
+    rgb,
+    what: () => (owner ? `${what()} · ${owner}` : what()),
+    finish(chosen) {
+      endChoice();
+      ({ view, open } = from);
+      draw();
+      scrollTo(0, from.scroll);
+      anchor.focus({ preventScroll: true });
+      if (chosen && formatHex(chosen) !== formatHex(rgb)) use(chosen);
+    },
+  });
+  $('tool-code').focus({ preventScroll: true });
 }
 
 function setStart(colors) {
@@ -353,7 +383,7 @@ async function offerEyedropper() {
 const pickOne = (use) => pickFromScreen(1, ([rgb]) => use(rgb));
 const popover = createColorPopover({
   pickFromScreen: pickOne,
-  openTool(rgb) { show('color'); colorTool.open(rgb); },
+  openTool: chooseInTool,
 });
 const paletteInput = createPaletteInput(setStart, popover);
 const imagePanel = createImagePanel(setStart, drawProposals);
@@ -392,6 +422,11 @@ $('language').addEventListener('change', () => {
   applyLanguage();
 });
 addEventListener('keydown', (event) => {
+  // In the search field, Esc clears it first.
+  if (choosing && event.key === 'Escape' && !(event.target.type === 'search' && event.target.value)) {
+    event.preventDefault();
+    return $('choice-cancel').click();
+  }
   if (view !== 'detail') return;
   if (event.key === 'Escape') return goBack();
   // Text fields have their own undo.
