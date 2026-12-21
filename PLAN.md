@@ -144,7 +144,7 @@ The code is disposable.
 
 ## Next step
 
-**Palettes from images**, chosen by the maintainer on 2026-12-20. Researched and proposed; the maintainer has not approved the experiment yet. They will continue on another computer, which has real logos and photos to try: ask for the folder where they are. Those images are only for the experiment and never go into the repository.
+**Palettes from images**, chosen by the maintainer on 2026-12-20. The maintainer approved the first half of the experiment, the algorithm, on 2026-12-21. The real logos and photos are in `../coloryard-pruebas`, only on that computer; they never go into the repository.
 
 Proposed flow: the image is one more starting point, beside typing colors and the eyedropper. Coloryard finds up to five colors, puts them in the color fields, and the proposals update as they do today.
 
@@ -153,7 +153,7 @@ Proposed flow: the image is one more starting point, beside typing colors and th
 - Only the colors are kept, never the image.
 - Formats: PNG, JPEG, WebP, GIF, BMP and SVG; many logos are SVG.
 
-Proposed algorithm, plain JavaScript in `src/frontend/engine/`, with tests:
+Algorithm as first proposed; the experiment changed some points, see its README. In the app it will be plain JavaScript in `src/frontend/engine/`, with tests:
 
 1. Shrink the image to about 256 px a side, and ignore transparent pixels.
 2. k-means in OKLab, as Material Color Utilities and okolors do, but seeded from a histogram instead of at random, so the same image always gives the same colors (Material does not: material-color-utilities issue 130).
@@ -163,10 +163,11 @@ Proposed algorithm, plain JavaScript in `src/frontend/engine/`, with tests:
 
 Unknowns: whether the page receives a dropped file or a pasted image directly (if not, tinyjs has `tiny.win.onDrop`, which gives paths, and `tiny.clipboard.read()`, which gives a temporary PNG); whether WebView2 on Windows decodes SVG this way; whether the colors from photos convince people who are not designers.
 
-Proposed experiment, in `experiments/image-palette/`:
+Experiment, in `experiments/image-palette/`:
 
 1. The algorithm, in Node: logos with known colors made with ImageMagick (anti-aliased text, transparent background, a small colored detail), checked for exact HEX values, plus the maintainer's real images. It writes an HTML page with each image and its colors, to judge by eye.
-2. The ways in, in a tinyjs window: button, drag and drop, paste, with several formats. Claude tries Linux X11 with `tools/offscreen.sh`; the maintainer tries Wayland and Windows.
+   **Result (2026-12-21), in Node:** exact HEX values in the seven lossless logos, nearly exact in the JPEG, and at most 0.4 s per image. The maintainer still has to judge the real images by eye.
+2. Not approved yet. The ways in, in a tinyjs window: button, drag and drop, paste, with several formats. Claude tries Linux X11 with `tools/offscreen.sh`; the maintainer tries Wayland and Windows.
 
 Later candidate: a color picker of our own.
 
