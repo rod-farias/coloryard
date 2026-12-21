@@ -106,6 +106,8 @@ export default {
     toolMore: 'Más sobre el color',
     harmony: 'Combinaciones',
     harmonyHint: 'Haz clic en un color para elegirlo.',
+    harmonyVivid: 'Más vivos',
+    popoverMore: 'Más opciones en la pestaña Color',
     harmonyGray: 'Un gris va bien con cualquier color, así que no hay combinaciones que sugerir. Elige un color más vivo.',
     harmonyCreate: 'Crear paletas con estos',
     tones: 'Más claros y más oscuros',

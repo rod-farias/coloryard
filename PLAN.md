@@ -157,8 +157,11 @@ One commit per step; the maintainer looks at the app after steps 2, 3 and 4:
 
 1. [x] Engine, with tests: `codes.js`, `named-colors.js`, `harmonies.js`, and the levels in `contrast.js`. The names were generated from the CSS specification and the source of .NET, which agree in all of their 141 common names. An eight digit code such as `#FF1F4E9E` is read as XAML, with a solid alpha first; it is CSS only when just the end is `FF`.
 2. [x] The tab **Color**: picker, codes and names. `color-picker.js` has only the controls, to use them again in step 4. A gray keeps the last hue, so going through gray or black does not lose the color. Recent colors are those written, picked from the screen, chosen by name, copied or taken to **Create**, not each one the picker goes through. Tried by the maintainer on 2026-12-21: it works perfectly.
-3. [x] Combinations and contrast, below the picker, in tabs beside the colors by name. In the contrast, one of the two colors is that of the picker and the other has its own code and eyedropper; a click on its swatch takes it to the picker. The opposite of a dark color is dark too, so that of a dark blue is brown and not orange: to decide with the maintainer whether to offer a more vivid one as well. Checked with `tools/offscreen.sh` on X11; the maintainer has not looked at it yet.
-4. [ ] The panel instead of the system picker.
+3. [x] Combinations and contrast, below the picker, in tabs beside the colors by name. In the contrast, one of the two colors is that of the picker and the other has its own code and eyedropper; a click on its swatch takes it to the picker. The opposite of a dark color is dark too, so that of a dark blue is brown and not orange unless **Brighter** is checked, approved by the maintainer on 2026-12-21: then the suggested colors are as vivid as their hue can be. Checked with `tools/offscreen.sh` on X11; the maintainer has not looked at it yet.
+4. [x] The panel instead of the system picker: `color-popover.js`, the same for **Create** and **Adjust**. Each drag undoes in one go, as before. Esc or a click outside closes it and keeps the color. Checked with `tools/offscreen.sh` on X11; the maintainer has not looked at it yet.
+5. [ ] The maintainer tries it. Then the READMEs and the version.
+
+To decide: a palette created by adjusting takes its name from the first color that the drag goes through, so a blue one can be called Gray. It was already so with the system picker. Proposal: name it when the person lets go.
 
 Pending from 0.8.0, palettes from images:
 

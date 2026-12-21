@@ -17,11 +17,26 @@ export const HARMONIES = {
 // With less color than this, in OKLCH chroma, the hue cannot be seen.
 const GRAY = 0.01;
 
-// The given color and those that go with it, all as light and, where the screen can
-// show it, as vivid. Null for a gray, which has no place in the wheel.
-export function harmony(rgb, name) {
+// The most vivid color of a hue that the screen can show. Each hue has it at another
+// lightness: high for yellow, low for blue.
+function mostVivid(h) {
+  let best = null;
+  for (let l = 0.4; l < 0.98; l += 0.01) {
+    const color = fitToGamut({ l, c: 0.4, h });
+    if (!best || color.c > best.c) best = color;
+  }
+  return best;
+}
+
+// The given color and those that go with it: all as light and, where the screen can
+// show it, as vivid as it is; or, with `vivid`, the others as vivid as they can be.
+// Null for a gray, which has no place in the wheel.
+export function harmony(rgb, name, { vivid = false } = {}) {
   const { l, c, h } = rgbToOklch(rgb);
   if (c < GRAY) return null;
-  const turned = (degrees) => parseHex(formatHex(oklchToRgb(fitToGamut({ l, c, h: (h + degrees + 360) % 360 }))));
+  const turned = (degrees) => {
+    const hue = (h + degrees + 360) % 360;
+    return parseHex(formatHex(oklchToRgb(vivid ? mostVivid(hue) : fitToGamut({ l, c, h: hue }))));
+  };
   return [rgb, ...HARMONIES[name].map(turned)];
 }

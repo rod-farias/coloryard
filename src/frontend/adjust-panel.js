@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The controls that adjust the chosen proposal.
+import { colorButton } from './color-popover.js';
 import { $ } from './dom.js';
 import { asBackground, isAdjusted, UNADJUSTED } from './engine/adjust.js';
 import { fitToGamut, formatHex, oklchToRgb, parseColor, parseHex, rgbToOklch } from './engine/color.js';
@@ -13,8 +14,9 @@ const PERCENT = 100;
 function colorControl() {
   const box = document.createElement('div');
   box.className = 'own-color';
-  box.innerHTML = '<span></span><input type="color"><input type="text" spellcheck="false" autocomplete="off"><button type="button" class="own-button">↺</button>';
-  const [name, picker, code, restore] = box.children;
+  box.innerHTML = '<span></span><input type="text" spellcheck="false" autocomplete="off"><button type="button" class="own-button">↺</button>';
+  const [name, code, restore] = box.children, picker = colorButton();
+  code.before(picker.node);
   const eyedropper = document.createElement('button');
   eyedropper.type = 'button';
   eyedropper.className = 'eyedropper own-button';
@@ -24,10 +26,12 @@ function colorControl() {
 
 // `getHistory` returns the history (see history.js) of the adjustments on show, and
 // `onChange` is called after each change to it. `pickFromScreen` passes the color
-// taken with the eyedropper to the function it receives. Returns { draw, undo, redo }.
-export function createAdjustPanel(getHistory, onChange, pickFromScreen) {
+// taken with the eyedropper to the function it receives, and `popover` is that of
+// color-popover.js. Returns { draw, undo, redo }.
+export function createAdjustPanel(getHistory, onChange, pickFromScreen, popover) {
   const controls = Object.fromEntries(COLORS.map((role) => [role, colorControl()]));
   $('adjust-colors').append(...COLORS.map((role) => controls[role].box));
+  let shown = {}; // the colors on show, by role
   let message = null; // key of a text in `ui`, or null for the usual hint
 
   function change(changes, group) {
@@ -51,8 +55,13 @@ export function createAdjustPanel(getHistory, onChange, pickFromScreen) {
     const { picker, code, eyedropper, restore } = controls[role];
     drawEyedropper(eyedropper);
     eyedropper.addEventListener('click', () => pickFromScreen((rgb) => chooseColor(role, rgb)));
-    picker.addEventListener('input', () => chooseColor(role, parseHex(picker.value), role));
-    picker.addEventListener('change', () => getHistory().endGroup());
+    picker.node.addEventListener('click', () => popover.toggle({
+      anchor: picker.node,
+      label: picker.node.ariaLabel,
+      color: () => getHistory().now[role] ?? shown[role],
+      onInput: (rgb) => chooseColor(role, rgb, role),
+      onDone: () => getHistory().endGroup(),
+    }));
     code.addEventListener('change', () => {
       const rgb = parseColor(code.value);
       if (rgb) return chooseColor(role, parseHex(formatHex(oklchToRgb(fitToGamut(rgbToOklch(rgb))))));
@@ -87,17 +96,19 @@ export function createAdjustPanel(getHistory, onChange, pickFromScreen) {
   function draw(system, t, { fresh = false } = {}) {
     texts = t;
     if (fresh) message = null;
+    shown = system.roles;
     const history = getHistory(), { now } = history;
     const enable = (button, enabled) => { button.ariaDisabled = String(!enabled); };
     for (const role of COLORS) {
       const { name, picker, code, eyedropper, restore } = controls[role];
       const label = (key) => t.ui[key].replace('{what}', t.roles[role]);
       name.textContent = t.roles[role];
-      picker.ariaLabel = label('pick');
+      picker.node.ariaLabel = picker.node.title = label('pick');
       code.ariaLabel = label('code');
       eyedropper.ariaLabel = eyedropper.title = label('eyedropperFor');
       restore.ariaLabel = restore.title = label('restore');
-      picker.value = code.value = formatHex(system.roles[role]);
+      picker.set(system.roles[role]);
+      code.value = formatHex(system.roles[role]);
       code.ariaInvalid = 'false';
       enable(restore, now[role] !== null);
     }
@@ -106,6 +117,7 @@ export function createAdjustPanel(getHistory, onChange, pickFromScreen) {
     enable($('redo'), history.canRedo);
     enable($('reset'), isAdjusted(now));
     showMessage();
+    popover.refresh();
   }
   return { draw, undo, redo };
 }

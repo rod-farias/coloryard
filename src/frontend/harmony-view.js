@@ -35,9 +35,14 @@ export function createHarmonyView({ open, create }) {
   const tones = STEPS.map(() => sample(open));
   $('tones').append(...tones.map(({ node }) => node));
 
-  return {
+  let now = null; // what is on show: { rgb, t }
+  $('harmony-vivid').addEventListener('change', () => view.draw(now.rgb, now.t));
+
+  const view = {
     draw(rgb, t) {
-      shown = Object.fromEntries(groups.map(({ id }) => [id, harmony(rgb, id)]));
+      now = { rgb, t };
+      const vivid = $('harmony-vivid').checked;
+      shown = Object.fromEntries(groups.map(({ id }) => [id, harmony(rgb, id, { vivid })]));
       const gray = Object.values(shown).includes(null);
       $('harmonies').hidden = gray;
       $('harmonies-gray').hidden = !gray;
@@ -52,4 +57,5 @@ export function createHarmonyView({ open, create }) {
       steps.forEach(({ step, rgb: tone }, i) => tones[i].set(tone, step === base));
     },
   };
+  return view;
 }

@@ -10,7 +10,7 @@ import { formatHex, parseHex } from './engine/color.js';
 import { nearestNamed, searchNamed } from './engine/named-colors.js';
 import { colorName } from './engine/names.js';
 import { createHarmonyView } from './harmony-view.js';
-import { addRecent, parseRecent } from './recent.js';
+import { readRecent, rememberColor } from './recent.js';
 
 const LABELS = { hex: 'HEX', rgb: 'RGB', hsl: 'HSL', oklch: 'OKLCH', csharp: 'C#', xaml: 'XAML', win32: 'Win32', cmyk: 'CMYK' };
 const LISTS = { css: () => true, dotnet: ({ dotnet }) => dotnet !== null, classic: ({ classic }) => classic };
@@ -22,13 +22,12 @@ const swatch = (rgb) => {
 };
 
 // `copy(text)` copies and tells it. `pickFromScreen(use)` passes a color taken with the
-// eyedropper, and `create(colors)` starts a palette. Returns { draw }.
+// eyedropper, and `create(colors)` starts a palette. Returns { draw, open }.
 export function createColorTool({ copy, pickFromScreen, create }) {
   let t = null;
   let rgb = parseHex(localStorage.getItem('color') ?? '') ?? parseHex('#1f4e9e');
   let before = rgb; // the color before the last change, to compare and to go back
   let start = rgb; // the color when the change under way began
-  let recent = parseRecent(localStorage.getItem('recentColors'));
   let message = null; // { key, what }, or null for the hint
   let typing = false;
 
@@ -54,8 +53,7 @@ export function createColorTool({ copy, pickFromScreen, create }) {
   }
 
   function remember() {
-    recent = addRecent(recent, formatHex(rgb));
-    localStorage.setItem('recentColors', recent.join(' '));
+    rememberColor(formatHex(rgb));
     drawRecent();
   }
 
@@ -134,6 +132,7 @@ export function createColorTool({ copy, pickFromScreen, create }) {
   // --- Drawing
 
   function drawRecent() {
+    const recent = readRecent();
     $('tool-recent').hidden = recent.length === 0;
     $('recent').replaceChildren(...recent.map((hex) => {
       const node = button('', () => open(parseHex(hex), { keep: false }), { ariaLabel: hex, title: hex });
@@ -166,6 +165,7 @@ export function createColorTool({ copy, pickFromScreen, create }) {
   }
 
   return {
+    open,
     draw(locale) {
       const translated = locale !== t;
       t = locale;

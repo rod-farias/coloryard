@@ -2,30 +2,34 @@
 //
 // The colors to start from: one swatch for each, a place to add one, and a text field
 // with all the codes.
-import { $, oncePerFrame } from './dom.js';
-import { formatHex, parseHex } from './engine/color.js';
+import { colorButton } from './color-popover.js';
+import { $, button, element } from './dom.js';
 import { formatPalette, MAX_COLORS, parsePalette } from './engine/palette.js';
 
 const TYPING_PAUSE_MS = 150;
 
-// `onChange` receives the new colors. Returns { draw }.
-export function createPaletteInput(onChange) {
+// `onChange` receives the new colors, and `popover` is that of color-popover.js.
+// Returns { draw }.
+export function createPaletteInput(onChange, popover) {
   let colors = [], t = null;
   let message = null; // key of a text in `ui`, or null for the hint
   let typing = false;
 
-  // Always the same elements: replacing one would close its color dialog.
+  // Always the same elements: the panel to change a color is tied to one.
   const swatches = Array.from({ length: MAX_COLORS }, (_, index) => {
-    const box = document.createElement('div');
-    box.className = 'swatch';
-    box.innerHTML = '<input type="color"><button type="button">×</button>';
-    const [picker, remove] = box.children;
-    picker.addEventListener('input', oncePerFrame(() => change(colors.toSpliced(index, 1, parseHex(picker.value)))));
+    const swatch = colorButton(), picker = swatch.node, remove = button('×', null, { className: 'remove' });
+    const box = element('div', { className: 'swatch' }, picker, remove);
+    picker.addEventListener('click', () => popover.toggle({
+      anchor: picker,
+      label: picker.ariaLabel,
+      color: () => colors[index] ?? colors.at(-1), // a new one starts from the last
+      onInput: (rgb) => change(colors.toSpliced(index, 1, rgb)),
+    }));
     remove.addEventListener('click', () => {
       change(colors.toSpliced(index, 1));
       swatches[Math.min(index, colors.length - 1)].picker.focus(); // the button may be gone
     });
-    return { box, picker, remove };
+    return { box, swatch, picker, remove };
   });
   $('palette').append(...swatches.map(({ box }) => box));
 
@@ -67,11 +71,11 @@ export function createPaletteInput(onChange) {
       if (newColors !== colors) message = null;
       colors = newColors;
       t = locale;
-      swatches.forEach(({ box, picker, remove }, index) => {
+      swatches.forEach(({ box, swatch, picker, remove }, index) => {
         const isColor = index < colors.length, numbered = (key) => t.ui[key].replace('{n}', index + 1);
         box.hidden = index > colors.length;
         box.classList.toggle('add', !isColor);
-        picker.value = isColor ? formatHex(colors[index]) : '#808080';
+        swatch.set(colors[index]);
         picker.ariaLabel = picker.title = isColor ? numbered('picker') : t.ui.add;
         remove.ariaLabel = remove.title = numbered('removeColor');
       });
@@ -79,6 +83,7 @@ export function createPaletteInput(onChange) {
       // An invalid text stays, to be corrected.
       if (!typing && !message) $('code').value = formatPalette(colors);
       showMessage();
+      popover.refresh();
     },
   };
 }

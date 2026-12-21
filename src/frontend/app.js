@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { createAdjustPanel } from './adjust-panel.js';
+import { createColorPopover } from './color-popover.js';
 import { createColorTool } from './color-tool.js';
 import { $, button, element, mockup, oncePerFrame } from './dom.js';
 import { isAdjusted, UNADJUSTED } from './engine/adjust.js';
@@ -234,6 +235,7 @@ function draw(options) {
 let returnTo = { view: 'start', scroll: 0, index: 0 };
 
 function openItem(item, from) {
+  popover.close();
   const cards = [...document.querySelectorAll(`#${view} .card`)];
   returnTo = { view, scroll: scrollY, index: cards.indexOf(from.closest('.card')) };
   open = item;
@@ -244,6 +246,7 @@ function openItem(item, from) {
 }
 
 function show(name) {
+  popover.close();
   if (document.activeElement === $('palette-name')) document.activeElement.blur(); // accepts the name
   view = name;
   open = null;
@@ -275,6 +278,7 @@ function setStart(colors) {
 
 function applyLanguage() {
   t = getLocale();
+  popover.translate(t);
   document.documentElement.lang = $('language').value = getLanguage();
   draw();
 }
@@ -335,11 +339,16 @@ async function offerEyedropper() {
 
 // --- Events
 
-const paletteInput = createPaletteInput(setStart);
+const pickOne = (use) => pickFromScreen(1, ([rgb]) => use(rgb));
+const popover = createColorPopover({
+  pickFromScreen: pickOne,
+  openTool(rgb) { show('color'); colorTool.open(rgb); },
+});
+const paletteInput = createPaletteInput(setStart, popover);
 const imagePanel = createImagePanel(setStart, drawProposals);
 const colorTool = createColorTool({
   copy,
-  pickFromScreen: (use) => pickFromScreen(1, ([rgb]) => use(rgb)),
+  pickFromScreen: pickOne,
   create(colors) { show('start'); setStart(colors); },
 });
 createImageInput(useImage, (key) => notify(t.ui[key], { long: true }));
@@ -348,7 +357,7 @@ const drawChange = oncePerFrame(() => {
   applyAdjustments(changed);
   if (view === 'start') drawLibraryCount(); else draw();
 });
-const panel = createAdjustPanel(() => open.history, () => { changed = open; drawChange(); }, (use) => pickFromScreen(1, ([rgb]) => use(rgb)));
+const panel = createAdjustPanel(() => open.history, () => { changed = open; drawChange(); }, pickOne, popover);
 
 drawEyedropper($('eyedropper'));
 drawEyedropper($('tool-eyedropper'));

@@ -2,7 +2,7 @@
 //
 // The controls to choose a color by eye or by numbers: an area for saturation and
 // brightness, the hue, and one slider for each value of RGB, HSL or OKLCH.
-import { button, element, oncePerFrame } from './dom.js';
+import { button, element } from './dom.js';
 import { fitToGamut, formatHex, hslToRgb, hsvToRgb, oklchToRgb, parseHex, rgbToHsl, rgbToHsv, rgbToOklch } from './engine/color.js';
 
 // For each mode, its values: name (a key of `channels` in the locales), maximum and step.
@@ -33,7 +33,7 @@ const exact = (rgb) => parseHex(formatHex(rgb));
 const range = (max, step) => element('input', { type: 'range', min: 0, max, step });
 
 // `onInput(rgb)` is called while the color changes, and `onDone(rgb)` when the person lets
-// go of the control. Returns { box, set, translate }; `set` does not call them.
+// go of the control. Returns { box, set, focus, translate }; `set` does not call them.
 export function createColorPicker(onInput, onDone) {
   let rgb = parseHex('#000000'), t = null, mode = 'rgb';
   // What the controls show. A gray has no hue, and black no saturation either, so they
@@ -61,7 +61,17 @@ export function createColorPicker(onInput, onDone) {
   const box = element('div', { className: 'picker' }, area, hue,
     element('div', { className: 'picker-modes', role: 'group' }, ...modes), ...rows.map(({ row }) => row));
 
-  const announce = oncePerFrame(() => onInput(rgb));
+  // At most once per frame, and always before `onDone`.
+  let pending = false;
+  function tell() {
+    if (!pending) return;
+    pending = false;
+    onInput(rgb);
+  }
+  function announce() {
+    if (!pending) requestAnimationFrame(tell);
+    pending = true;
+  }
 
   function moveHsv(changes) {
     hsv = { ...hsv, ...changes };
@@ -94,6 +104,7 @@ export function createColorPicker(onInput, onDone) {
   function finish() {
     readValues();
     draw();
+    tell();
     onDone(rgb);
   }
 
@@ -169,6 +180,7 @@ export function createColorPicker(onInput, onDone) {
       readValues();
       draw();
     },
+    focus() { area.focus({ preventScroll: true }); },
     translate(locale) {
       t = locale;
       area.ariaLabel = t.ui.pickerArea;

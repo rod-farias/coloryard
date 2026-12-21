@@ -20,3 +20,14 @@ test('each harmony turns the hue and keeps the lightness', () => {
 test('a gray has no harmonies', () => {
   for (const hex of ['#000000', '#808080', '#ffffff']) assert.equal(harmony(parseHex(hex), 'triad'), null);
 });
+
+test('the brighter ones keep the hue and are at least as vivid', () => {
+  for (const hex of ['#1f4e9e', '#c03030', '#4a2110']) for (const [name, turns] of Object.entries(HARMONIES)) {
+    const base = parseHex(hex), from = rgbToOklch(base), usual = harmony(base, name), [first, ...others] = harmony(base, name, { vivid: true });
+    assert.equal(first, base);
+    others.forEach((rgb, i) => {
+      const to = rgbToOklch(rgb), off = ((to.h - from.h - turns[i]) % 360 + 540) % 360 - 180;
+      assert.ok(Math.abs(off) < 3 && to.c > rgbToOklch(usual[i + 1]).c - 0.002, `${hex} ${name} ${formatHex(rgb)} ${off}`);
+    });
+  }
+});
