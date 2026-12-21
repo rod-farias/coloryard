@@ -10,8 +10,9 @@ import { MAX_COLORS } from './engine/palette.js';
 const WIDTH = 380, HEIGHT = 220;
 const AIM = 2; // how far from the click, on the screen, to look for a clean color
 
-// `onChange` receives the new colors. Returns { open, draw }.
-export function createImagePanel(onChange) {
+// `onChange` receives the new colors, and `onPicture` is called when what the mockups
+// show has changed. Returns { open, draw, picture }.
+export function createImagePanel(onChange, onPicture) {
   let image = null; // see image-reader.js
   let colors = [], t = null;
   let spots = new Map(); // where each color taken from the image is, by its HEX code
@@ -79,8 +80,10 @@ export function createImagePanel(onChange) {
     image = null;
     $('image').removeAttribute('src');
     drawAll();
+    onPicture();
     $('from-image').focus();
   });
+  $('image-cut').addEventListener('change', onPicture);
 
   function drawAll() {
     $('image-panel').hidden = !image;
@@ -110,11 +113,18 @@ export function createImagePanel(onChange) {
   }
 
   return {
+    // What the mockups show, as mockup() in dom.js wants it, or null without an image.
+    picture() {
+      if (!image) return null;
+      return $('image-cut').checked ? { canvas: image.cut, background: null } : image;
+    },
     // Shows a new image. The caller sets its colors next.
     open(newImage) {
       image = newImage;
       resetSpots();
       message = null;
+      $('image-cut').checked = false;
+      $('image-cut-label').hidden = !image.cut;
       chosen = image.colors.length; // to add one, if there is room
       const { width, height } = image.pixels, scale = Math.min(WIDTH / width, HEIGHT / height);
       $('image').src = image.url;

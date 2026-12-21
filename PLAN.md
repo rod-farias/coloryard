@@ -176,7 +176,8 @@ Also approved on 2026-12-21, for the app: the image inside the previews, framed 
 
 1. [x] Engine: `image.js` finds the colors and where they are; `background.js` finds a plain background and makes it transparent. With tests, and the same colors as the experiment on the real images.
 2. [x] Ways in: button, drop and paste. Thumbnail with numbered dots; choosing a color and clicking the image replaces it. **Find its colors again** undoes those changes. A click near a contour takes the clean color beside it. Checked with `tools/offscreen.sh` on X11; the maintainer has not looked at it yet.
-3. [ ] The image inside the previews, framed or with the checkbox **Remove the background**, and a button to take it out. The previews grow only while there is an image.
+3. [x] The image inside the previews, framed or with the checkbox **Remove the background in the examples**, and a button to take it out. The previews grow only while there is an image. The thumbnail always keeps the background, to pick colors from it. Palettes opened from the library show no image, because they do not keep it. Checked with `tools/offscreen.sh` on X11; the maintainer has not looked at it yet.
+4. [ ] The maintainer tries it, also pasting an image copied from a real browser. Then the READMEs and the version.
 
 The image is never saved.
 

@@ -63,6 +63,8 @@ nav [aria-current] { font-weight: 600; background: var(--ui-page); }
 /* Keeps its place, so that nothing jumps when the pointer comes and goes. */
 #image-pointer { display: flex; align-items: center; gap: 8px; min-height: 22px; }
 #image-pointer:not(.shown) { visibility: hidden; }
+#image-cut-label { align-self: start; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+#image-cut { width: 17px; height: 17px; margin: 0; accent-color: var(--ui-muted); }
 .image-buttons { margin-top: auto; }
 .dropping main { outline: 3px dashed var(--ui-line); outline-offset: -8px; }
 

@@ -30,9 +30,10 @@ let start = parsePalette(localStorage.getItem('palette') ?? '#1f4e9e'); // color
 let proposals = [];
 let library = []; // saved palettes; see library.js
 let view = 'start'; // or 'library' or 'detail'
-// What the detail view shows: { base, start, history, result, palette, automatic, name }.
+// What the detail view shows: { base, start, history, result, palette, automatic, name, picture }.
 // `palette` is its entry in the library, or null for a proposal that is not saved.
-// `automatic` means that it was saved just because of the adjustments.
+// `automatic` means that it was saved just because of the adjustments. `picture` is the
+// image inside the mockups, or null; the library does not keep it.
 let open = null;
 
 const fill = (key, what) => t.ui[key].replace('{what}', what);
@@ -155,27 +156,29 @@ async function exportPowerPoint() {
 // --- Drawing
 
 // The name is the button, and its area covers the whole card.
-const card = (name, about, system, onclick, ...extra) => element('li', { className: 'card' },
-  button(name, onclick, { className: 'choose' }), element('p', { textContent: about }), mockup(summary(t.sample), system), ...extra);
+const card = (name, about, { system, picture = null, onclick }, ...extra) => element('li', { className: 'card' },
+  button(name, onclick, { className: 'choose' }), element('p', { textContent: about }), mockup(summary(t.sample, picture !== null), system, picture), ...extra);
 
 function drawProposals() {
+  const picture = imagePanel.picture();
   $('proposals').replaceChildren(...proposals.map((base) => {
     const { name, about } = t.proposals[base.id];
-    return card(name, about, base.system, (event) => openItem({ base, start, history: createHistory(UNADJUSTED), result: base.system, palette: null }, event.target));
+    const onclick = (event) => openItem({ base, start, history: createHistory(UNADJUSTED), result: base.system, palette: null, picture }, event.target);
+    return card(name, about, { system: base.system, picture, onclick });
   }));
 }
 
 const drawLibraryCount = () => { $('library-count').textContent = library.length || ''; };
 
 function openPalette(palette, card) {
-  openItem({ base: palette.base, start: palette.start, history: createHistory(palette.adjustments), result: palette.result, palette }, card);
+  openItem({ base: palette.base, start: palette.start, history: createHistory(palette.adjustments), result: palette.result, palette, picture: null }, card);
 }
 
 function drawLibrary() {
   const date = new Intl.DateTimeFormat(getLanguage(), { dateStyle: 'medium' });
   $('library-empty').hidden = library.length > 0;
   $('palettes').replaceChildren(...library.toSorted((a, b) => b.modified - a.modified).map((palette) => card(
-    palette.name, date.format(palette.modified), palette.result, (event) => openPalette(palette, event.target),
+    palette.name, date.format(palette.modified), { system: palette.result, onclick: (event) => openPalette(palette, event.target) },
     element('div', { className: 'actions' }, ...[
       ['rename', (event) => { openPalette(palette, event.target); $('palette-name').select(); }],
       ['duplicate', () => duplicatePalette(palette)],
@@ -192,7 +195,7 @@ function colorItem(name, rgb) {
 }
 
 function drawDetail(options) {
-  const { palette, result, base } = open, proposal = t.proposals[base.id];
+  const { palette, result, base, picture } = open, proposal = t.proposals[base.id];
   $('detail-name').hidden = $('save').hidden = palette !== null;
   $('palette-name').hidden = palette === null;
   $('detail-name').textContent = proposal?.name;
@@ -201,7 +204,7 @@ function drawDetail(options) {
   $('back-text').textContent = t.ui[returnTo.view === 'library' ? 'backToLibrary' : 'back'];
   panel.draw(result, t, options);
   $('views').replaceChildren(...Object.entries({ website, application, slide }).map(([name, html]) =>
-    element('figure', {}, element('figcaption', { textContent: t.ui[name] }), mockup(html(t.sample), result))));
+    element('figure', {}, element('figcaption', { textContent: t.ui[name] }), mockup(html(t.sample, picture !== null), result, picture))));
   $('colors').replaceChildren(...SHOWN_ROLES.map((role) => colorItem(t.roles[role], result.roles[role])));
   $('charts').replaceChildren(...result.charts.map((rgb, i) => colorItem(String(i + 1), rgb)));
 }
@@ -331,7 +334,7 @@ async function offerEyedropper() {
 // --- Events
 
 const paletteInput = createPaletteInput(setStart);
-const imagePanel = createImagePanel(setStart);
+const imagePanel = createImagePanel(setStart, drawProposals);
 createImageInput(useImage, (key) => notify(t.ui[key], { long: true }));
 let changed = null; // the item just adjusted, which may no longer be open
 const drawChange = oncePerFrame(() => {

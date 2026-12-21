@@ -23,8 +23,17 @@ test('every text that the page asks for exists', () => {
 
 test('mockups have all their texts and use only known color variables', () => {
   for (const { sample } of [en, es]) for (const draw of Object.values(mockups)) assert.doesNotMatch(draw(sample), /undefined/);
+  for (const draw of Object.values(mockups)) {
+    assert.doesNotMatch(draw(en.sample), /picture/);
+    assert.equal(draw(en.sample, true).match(/class="m-picture"/g).length, 1);
+  }
   const known = new Set(cssVariables(buildSystem([parseHex('#1f4e9e')])).map(([name]) => name));
   for (const [, name] of read('src/frontend/mockups.css').matchAll(/var\((--[\w-]+)/g)) assert.ok(known.has(name), name);
+});
+
+test('images go on a color of the system', () => {
+  const { roles } = buildSystem([parseHex('#1f4e9e')]);
+  for (const draw of Object.values(mockups)) assert.ok(roles[/data-on="(\w+)"/.exec(draw(en.sample, true))[1]]);
 });
 
 test('the roles shown to people exist in the system', () => {

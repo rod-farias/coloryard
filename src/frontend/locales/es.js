@@ -55,6 +55,7 @@ export default {
     imageRepeated: 'Ese color ya es el número {n}.',
     imageClear: 'Ahí la imagen es transparente.',
     imageAgain: 'Volver a buscar sus colores',
+    imageCut: 'Quitar el fondo en los ejemplos',
     imageRemove: 'Quitar la imagen',
     imageReading: 'Buscando los colores de la imagen…',
     imageFailed: 'No se pudo leer eso como imagen.',

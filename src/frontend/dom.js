@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { formatHex } from './engine/color.js';
 import { cssVariables } from './engine/css.js';
+import { colorDistance } from './engine/vision.js';
+
+const VISIBLE = 0.01; // from this distance the background of an image shows on the page
 
 export const $ = (id) => document.getElementById(id);
 
@@ -12,10 +15,26 @@ export function element(tag, properties = {}, ...children) {
 
 export const button = (text, onclick, properties) => element('button', { type: 'button', textContent: text, onclick, ...properties });
 
-// A layout of mockups.js, painted with a color system.
-export function mockup(html, system) {
+// A copy of the picture. It is a canvas because it shows at once, while an image would
+// blink when the mockups are drawn again and again.
+function copyPicture({ canvas, background }, behind, maxWidth) {
+  const scale = Math.min(1, maxWidth / canvas.width), [width, height] = [canvas.width, canvas.height].map((side) => Math.max(1, Math.round(side * scale)));
+  const copy = element('canvas', { width, height }), context = copy.getContext('2d');
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(canvas, 0, 0, width, height);
+  if (background && colorDistance(background, behind) > VISIBLE) {
+    copy.className = 'framed';
+    copy.style.background = formatHex(background);
+  }
+  return copy;
+}
+
+// A layout of mockups.js, painted with a color system. `picture` is { canvas, background }
+// for a layout with a place for it; `background` is null when it has no plain one.
+export function mockup(html, system, picture) {
   const box = element('div', { innerHTML: html, inert: true });
   for (const [name, rgb] of cssVariables(system)) box.style.setProperty(name, formatHex(rgb));
+  for (const place of box.querySelectorAll('.m-picture')) place.append(copyPicture(picture, system.roles[place.dataset.on], Number(place.dataset.width)));
   return box;
 }
 
