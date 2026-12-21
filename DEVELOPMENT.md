@@ -58,7 +58,7 @@ Debian and Ubuntu it needs `sudo apt install xvfb xfwm4 xdotool imagemagick dbus
 
 | Folder | Content |
 |---|---|
-| `src/frontend/engine/` | Colors only, with no interface: conversions, contrast, scales, color systems, proposals, adjustments, export (CSS, PowerPoint) |
+| `src/frontend/engine/` | Colors only, with no interface: conversions, contrast, scales, color systems, proposals, adjustments, colors from an image, export (CSS, PowerPoint) |
 | `src/frontend/` | The interface. `app.js` joins the pieces; `eyedropper.*` is the magnifier, a window of its own |
 | `src/frontend/locales/` | All the texts, in English and Spanish |
 | `src/backend/` | What a page cannot do: capture the screen and write the library file |

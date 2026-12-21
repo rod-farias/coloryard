@@ -172,6 +172,14 @@ Experiment, in `experiments/image-palette/`:
 
 Also approved on 2026-12-21, for the app: the image inside the previews, framed when it has a plain background and the page has another color, and a checkbox to make that background transparent. The colors are taken before, so the palette does not change.
 
+**In the app, for 0.8.0.** Design approved by the maintainer on 2026-12-21, who cannot try Wayland and Windows for now: go on, and check both before calling the version tried there. Dropped and pasted images need the tinyjs route, as in the experiment. One commit per step, and the maintainer looks at the app after steps 2 and 3:
+
+1. [x] Engine: `image.js` finds the colors and where they are; `background.js` finds a plain background and makes it transparent. With tests, and the same colors as the experiment on the real images.
+2. [ ] Ways in: button, drop and paste. Thumbnail with numbered dots; choosing a color and clicking the image replaces it.
+3. [ ] The image inside the previews, framed or with the checkbox **Remove the background**, and a button to take it out. The previews grow only while there is an image.
+
+The image is never saved.
+
 Later candidate: a color picker of our own.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen.
