@@ -36,6 +36,18 @@ Ten real images, seven logos and three photos, take between 2 and 400 ms. The sa
 logo as GIF and as JPEG gives nearly the same brown. To be judged by eye by the
 maintainer.
 
+**A logo with a background of its own, 2026-12-21.** On a page of another color its
+rectangle looks out of place. For each real logo with a plain background, the page
+compares three ways: as it is, framed with its own background, and with the background
+made transparent (`background.js`). The colors are taken before, so the background
+still counts for the palette. `node transparent.js logo.gif copy.png` writes the
+transparent copy of one logo.
+
+- The frame works with every logo tried and never alters it.
+- Transparency looks best on clean logos over a light background. It leaves specks
+  around a compressed or shaded one, a logo made for a dark background loses contrast,
+  and white that belongs to the drawing goes too.
+
 Known limits:
 
 - With more than five colors, one is left out; in one logo it was the black of the text.

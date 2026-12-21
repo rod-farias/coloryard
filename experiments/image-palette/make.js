@@ -3,21 +3,17 @@
 // Checks extract.js on logos with known colors and writes out/index.html with the
 // result for every image. Needs ImageMagick, and Inkscape for SVG files.
 //   node make.js [folder with images]
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { formatHex, parseHex, rgbToOklch } from '../../src/frontend/engine/color.js';
 import { cssVariables } from '../../src/frontend/engine/css.js';
 import { buildProposals } from '../../src/frontend/engine/proposals.js';
 import { colorDistance } from '../../src/frontend/engine/vision.js';
 import texts from '../../src/frontend/locales/en.js';
 import { summary } from '../../src/frontend/mockups.js';
+import { findBackground, removeBackground } from './background.js';
 import { extractPalette } from './extract.js';
-
-const out = fileURLToPath(new URL('./out/', import.meta.url));
-mkdirSync(join(out, 'made'), { recursive: true });
-const run = (command, args) => execFileSync(command, args, { maxBuffer: 2 ** 30, stdio: ['ignore', 'pipe', 'pipe'] });
+import { decode, encode, out, run } from './images.js';
 
 // --- Logos with known colors: name -> [expected colors, ImageMagick arguments]
 const text = (color, at, words, size = 60) => ['-fill', color, '-pointsize', String(size), '-annotate', at, words];
@@ -35,17 +31,6 @@ const LOGOS = {
   'white-among-distinct.png': [['#222831', '#00adb5', '#ff5722', '#f5b700', '#7b2cbf'], [...canvas('#222831'), '-fill', '#00adb5', '-draw', 'rectangle 0,0 150,150', '-fill', '#ff5722', '-draw', 'rectangle 151,0 300,150', '-fill', '#f5b700', '-draw', 'rectangle 301,0 450,150', '-fill', '#7b2cbf', '-draw', 'rectangle 451,0 599,150', '-fill', '#ffffff', '-draw', 'rectangle 300,200 390,260']],
   'compressed.jpg': [['#ffffff', '#1f4e9e', '#f5b700'], [...canvas('#ffffff'), '-fill', '#f5b700', '-draw', 'circle 110,150 110,90', ...text('#1f4e9e', '+190+170', 'Coloryard'), '-quality', '70']],
 };
-
-function decode(file) {
-  let source = file;
-  if (/\.svg$/i.test(file)) {
-    source = join(out, 'svg-' + basename(file) + '.png');
-    run('inkscape', [file, '--export-type=png', '--export-filename=' + source]);
-  }
-  const pixels = [source + '[0]', '-auto-orient', '-depth', '8'];
-  const [width, height] = run('convert', [...pixels, '-format', '%w %h', 'info:']).toString().split(' ').map(Number);
-  return { width, height, data: run('convert', [...pixels, 'rgba:-']) };
-}
 
 function read(file) {
   const image = decode(file), start = performance.now();
@@ -79,21 +64,33 @@ const variables = (system) => cssVariables(system).map(([name, rgb]) => `${name}
 // The image goes inside every sample too, to see whether the palette suits it. It sits
 // on the page background, as a logo would. The data is written once, in the style.
 const sample = summary(texts.sample).replace('<div class="m-cards">', '<div class="m-picture"><img alt=""></div><div class="m-cards">');
+// Three ways to place a logo that has a background on a page of another color.
+function backgrounds(image, id, system) {
+  const color = findBackground(image);
+  if (!color) return '';
+  const cut = encode(removeBackground(image, color), 'png:-', ['-resize', '420x300>']).toString('base64');
+  const ways = { 'As it is': '', 'Framed, with its own background': 'framed', 'Background made transparent': 'cut' };
+  return `<style>#${id} .cut img{content:url(data:image/png;base64,${cut})}#${id} .framed img{background:rgb(${color.join(' ')})}</style>
+<h3>Its background, rgb(${color.join(' ')}), on a page of another color</h3><div class="grid">${Object.entries(ways).map(([name, kind]) =>
+    `<figure class="${kind}" style="${variables(system)}"><figcaption>${name}</figcaption>${sample}</figure>`).join('')}</div>`;
+}
 function section({ file, image, colors, ms, note }, index) {
   const source = /\.svg$/i.test(file) ? join(out, 'svg-' + basename(file) + '.png') : file;
   const small = run('convert', [source + '[0]', '-auto-orient', '-resize', '420x300>', 'png:-']).toString('base64');
   const dots = colors.map(({ at, hex, rgb }, i) => `<b style="left:${at[0] / image.width * 100}%;top:${at[1] / image.height * 100}%;background:${hex};color:${rgbToOklch(rgb).l > 0.65 ? '#000' : '#fff'}">${i + 1}</b>`).join('');
   const swatches = colors.map(({ hex, share }, i) => `<li><i style="background:${hex}"></i>${i + 1}. <code>${hex}</code> ${(share * 100).toFixed(1)} %</li>`).join('');
-  const proposals = !colors.length ? '' : buildProposals(colors.map(({ rgb }) => rgb)).map(({ id, system }) =>
+  const id = `${note ? 'made' : 'given'}-${index}`, systems = colors.length ? buildProposals(colors.map(({ rgb }) => rgb)) : [];
+  const proposals = systems.map(({ id, system }) =>
     `<figure style="${variables(system)}"><figcaption>${texts.proposals[id].name}</figcaption>${sample}</figure>`).join('');
-  return `<section id="${note ? 'made' : 'given'}-${index}"><style>#${note ? 'made' : 'given'}-${index} img{content:url(data:image/png;base64,${small})}</style><h2>${escape(basename(file))}</h2><p>${note ? escape(note) + '. ' : ''}${image.width} × ${image.height}, ${ms} ms</p>
-<div class="top"><div class="image"><img alt="">${dots}</div><ul>${swatches}</ul></div><div class="grid">${proposals}</div></section>`;
+  return `<section id="${id}"><style>#${id} img{content:url(data:image/png;base64,${small})}</style><h2>${escape(basename(file))}</h2><p>${note ? escape(note) + '. ' : ''}${image.width} × ${image.height}, ${ms} ms</p>
+<div class="top"><div class="image"><img alt="">${dots}</div><ul>${swatches}</ul></div><div class="grid">${proposals}</div>${note || !systems.length ? '' : backgrounds(image, id, systems.at(-1).system)}</section>`;
 }
 const css = `body{font:14px/1.45 system-ui,sans-serif;background:#ddd;color:#222;margin:0 auto;padding:24px;width:1280px}section{margin-bottom:44px}h2{margin:0;font-size:18px}p{margin:0 0 8px}
 .top{display:flex;gap:28px;align-items:center;margin-bottom:12px}.image{position:relative;background:repeating-conic-gradient(#bbb 0 25%,#eee 0 50%) 0/16px 16px}.image img{display:block}
 .image b{position:absolute;width:20px;height:20px;margin:-11px;border:1px solid #fff;outline:1px solid #000;border-radius:50%;text-align:center;font-size:12px;line-height:20px}
 ul{list-style:none;padding:0;margin:0}li{display:flex;gap:10px;align-items:center}li i{width:90px;height:40px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}figure{margin:0}
-.grid .mockup{height:480px}.m-picture{height:160px;margin:0 18px 14px;display:flex}.m-picture img{max-width:100%;max-height:100%;margin:auto}`;
+.grid .mockup{height:480px}.m-picture{height:160px;margin:0 18px 14px;display:flex}.m-picture img{max-width:100%;max-height:100%;margin:auto}
+h3{margin:18px 0 6px}.grid h3{margin:0}.framed .m-picture img{padding:10px;border:1px solid var(--color-border-strong);border-radius:8px}`;
 const mockups = readFileSync(new URL('../../src/frontend/mockups.css', import.meta.url), 'utf8');
 writeFileSync(join(out, 'index.html'), `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Palettes from images</title><style>${mockups}${css}</style></head><body>
 ${given.map(section).join('\n')}<hr><h1>Made for the test</h1>${made.map(section).join('\n')}</body></html>`);
