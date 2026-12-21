@@ -11,6 +11,7 @@
   <h1>Coloryard</h1>
   <nav>
     <button id="show-start" type="button" data-text="start"></button>
+    <button id="show-color" type="button" data-text="tool"></button>
     <button id="show-library" type="button"><span data-text="library"></span> <span id="library-count"></span></button>
   </nav>
   <label class="language"><span data-text="language"></span>
@@ -46,6 +47,39 @@
     </div>
     <h2 data-text="choose"></h2>
     <ul id="proposals"></ul>
+  </section>
+  <section id="color" hidden>
+    <h2 data-text="toolTitle"></h2>
+    <div class="tool">
+      <div class="tool-side">
+        <div id="tool-picker"></div>
+        <div id="tool-recent"><h3 data-text="recent"></h3><ul id="recent"></ul></div>
+      </div>
+      <div class="tool-side">
+        <div class="inputs">
+          <input id="tool-code" type="text" spellcheck="false" autocomplete="off" data-label="toolCode" aria-describedby="tool-message">
+          <button id="tool-eyedropper" class="eyedropper" type="button" data-label="toolEyedropper"></button>
+        </div>
+        <p id="tool-message" role="status"></p>
+        <div id="tool-show">
+          <div id="tool-pair"><button id="tool-before" type="button"></button><div id="tool-now"></div></div>
+          <div><h3 id="tool-family"></h3><p id="tool-name"></p></div>
+        </div>
+        <ul id="tool-codes"></ul>
+        <button id="tool-create" type="button" data-text="toolCreate"></button>
+      </div>
+    </div>
+    <div class="names-head">
+      <h2 data-text="names"></h2>
+      <input id="names-search" type="search" autocomplete="off" data-label="namesSearch">
+      <select id="names-list" data-label="namesList">
+        <option value="css" data-text="namesCss"></option>
+        <option value="dotnet" data-text="namesDotnet"></option>
+        <option value="classic" data-text="namesClassic"></option>
+      </select>
+    </div>
+    <p id="names-empty" data-text="namesEmpty"></p>
+    <ul id="names"></ul>
   </section>
   <section id="library" hidden>
     <h2 data-text="library"></h2>

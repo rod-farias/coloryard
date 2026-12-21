@@ -109,3 +109,13 @@ test('writes compact text without odd values', () => {
   assert.equal(color.formatOklch({ l: 0.5, c: 0.1, h: 359.999 }), 'oklch(0.5 0.1 0)');
   assert.equal(color.formatHex({ r: 1.2, g: -0.3, b: 0.5 }), '#ff0080');
 });
+
+test('HSV comes back to the same color', () => {
+  assert.deepEqual(color.rgbToHsv(color.parseHex('#ff0000')), { h: 0, s: 1, v: 1 });
+  assert.deepEqual(color.rgbToHsv(color.parseHex('#000000')), { h: 0, s: 0, v: 0 });
+  assert.equal(color.formatHex(color.hsvToRgb({ h: 120, s: 1, v: 0.5 })), '#008000');
+  for (let i = 0; i < 3000; i++) {
+    const hex = '#' + (i * 5591.3 & 0xffffff).toString(16).padStart(6, '0');
+    assert.equal(color.formatHex(color.hsvToRgb(color.rgbToHsv(color.parseHex(hex)))), hex);
+  }
+});

@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The Color tab: one color, its codes in other programs and the colors with a name.
+import { createColorPicker } from './color-picker.js';
+import { $, button, element } from './dom.js';
+import { FORMATS, readCode } from './engine/codes.js';
+import { formatHex, parseHex } from './engine/color.js';
+import { nearestNamed, searchNamed } from './engine/named-colors.js';
+import { colorName } from './engine/names.js';
+import { addRecent, parseRecent } from './recent.js';
+
+const LABELS = { hex: 'HEX', rgb: 'RGB', hsl: 'HSL', oklch: 'OKLCH', csharp: 'C#', xaml: 'XAML', win32: 'Win32', cmyk: 'CMYK' };
+const LISTS = { css: () => true, dotnet: ({ dotnet }) => dotnet !== null, classic: ({ classic }) => classic };
+
+const swatch = (rgb) => {
+  const node = element('i');
+  node.style.background = formatHex(rgb);
+  return node;
+};
+
+// `copy(text)` copies and tells it. `pickFromScreen(use)` passes a color taken with the
+// eyedropper, and `create(colors)` starts a palette. Returns { draw }.
+export function createColorTool({ copy, pickFromScreen, create }) {
+  let t = null;
+  let rgb = parseHex(localStorage.getItem('color') ?? '') ?? parseHex('#1f4e9e');
+  let before = rgb; // the color before the last change, to compare and to go back
+  let start = rgb; // the color when the change under way began
+  let recent = parseRecent(localStorage.getItem('recentColors'));
+  let message = null; // { key, what }, or null for the hint
+  let typing = false;
+
+  const picker = createColorPicker(
+    (color) => { message = null; show(color); },
+    (color) => { message = null; show(color); done(); },
+  );
+  $('tool-picker').append(picker.box);
+  picker.set(rgb);
+
+  function show(color) {
+    rgb = color;
+    picker.set(rgb);
+    drawColor();
+  }
+
+  // A change ends: what was there before it can be compared and brought back.
+  function done() {
+    if (formatHex(rgb) !== formatHex(start)) before = start;
+    start = rgb;
+    localStorage.setItem('color', formatHex(rgb));
+    drawColor();
+  }
+
+  function remember() {
+    recent = addRecent(recent, formatHex(rgb));
+    localStorage.setItem('recentColors', recent.join(' '));
+    drawRecent();
+  }
+
+  // Goes to a color in one step. The recent ones keep their order.
+  function open(color, { keep = true } = {}) {
+    message = null;
+    show(color);
+    done();
+    if (keep) remember();
+  }
+
+  // --- Code
+
+  function read(final) {
+    const found = readCode($('tool-code').value);
+    message = found ? { key: 'readAs', what: found.format === 'name' ? t.ui.colorNameFormat : LABELS[found.format] }
+      : final ? { key: 'notRead' } : null;
+    typing = !final || !found; // leave the text as the person wrote it
+    if (found) show(found.rgb); else drawColor();
+    typing = false;
+    if (final && found) { done(); remember(); }
+  }
+  $('tool-code').addEventListener('input', () => read(false));
+  $('tool-code').addEventListener('change', () => read(true));
+  $('tool-eyedropper').addEventListener('click', () => pickFromScreen(open));
+  $('tool-before').addEventListener('click', () => open(before, { keep: false }));
+  $('tool-create').addEventListener('click', () => { remember(); create([rgb]); });
+
+  // --- Codes
+
+  const codes = FORMATS.map(({ id, write }) => {
+    const code = element('code'), note = element('span', { className: 'note' });
+    const node = button('', () => { copy(write(rgb)); remember(); });
+    node.append(element('b', { textContent: LABELS[id] }), code, note);
+    return { id, write, node, code, note };
+  });
+  $('tool-codes').append(...codes.map(({ node }) => element('li', {}, node)));
+
+  // --- Names
+
+  const search = () => drawNames();
+  $('names-search').addEventListener('input', search);
+  $('names-list').addEventListener('change', search);
+
+  function drawNames() {
+    const list = $('names-list').value;
+    const colors = searchNamed($('names-search').value, t.colorNames).filter(LISTS[list]);
+    $('names-empty').hidden = colors.length > 0;
+    $('names').replaceChildren(...colors.map((color) => {
+      const name = list === 'css' ? color.css : color.dotnet;
+      const node = button('', () => { open(color.rgb); scrollTo(0, 0); }, { className: 'color' });
+      node.append(swatch(color.rgb), element('span', { textContent: name }), element('code', { textContent: color.hex }));
+      return element('li', {}, node);
+    }));
+  }
+
+  // --- Drawing
+
+  function drawRecent() {
+    $('tool-recent').hidden = recent.length === 0;
+    $('recent').replaceChildren(...recent.map((hex) => {
+      const node = button('', () => open(parseHex(hex), { keep: false }), { ariaLabel: hex, title: hex });
+      node.style.background = hex;
+      return element('li', {}, node);
+    }));
+  }
+
+  function drawColor() {
+    const hex = formatHex(rgb), { names, exact } = nearestNamed(rgb);
+    if (!typing && message?.key !== 'notRead') $('tool-code').value = message?.key === 'readAs' ? $('tool-code').value : hex;
+    $('tool-code').ariaInvalid = String(message?.key === 'notRead');
+    $('tool-message').classList.toggle('error', message?.key === 'notRead');
+    $('tool-message').textContent = t.ui[message?.key ?? 'toolHint'].replace('{what}', message?.what);
+    $('tool-now').style.background = hex;
+    $('tool-before').style.background = formatHex(before);
+    $('tool-before').ariaLabel = $('tool-before').title = `${t.ui.toolBefore}: ${formatHex(before)}`;
+    $('tool-family').textContent = t.colorNames[colorName(rgb)];
+    $('tool-name').replaceChildren(`${t.ui[exact ? 'nameExact' : 'nameNearest']} `, ...names.flatMap((color, i) => {
+      const link = button(color.css, () => (exact ? copy(color.css) : open(color.rgb)), { className: 'name' });
+      if (!exact) link.prepend(swatch(color.rgb));
+      return i ? [' / ', link] : [link];
+    }));
+    for (const { id, write, code, node, note } of codes) {
+      code.textContent = write(rgb);
+      note.textContent = t.formatNotes[id] ?? '';
+      node.ariaLabel = `${t.ui.copyCode.replace('{what}', LABELS[id])}: ${code.textContent}`;
+    }
+  }
+
+  return {
+    draw(locale) {
+      const translated = locale !== t;
+      t = locale;
+      if (translated) {
+        picker.translate(t);
+        $('names-search').placeholder = t.ui.namesSearchHint;
+        $('tool-eyedropper').title = t.ui.toolEyedropper;
+        drawNames();
+      }
+      drawColor();
+      drawRecent();
+    },
+  };
+}

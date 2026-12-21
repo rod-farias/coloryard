@@ -156,7 +156,7 @@ The code is disposable.
 One commit per step; the maintainer looks at the app after steps 2, 3 and 4:
 
 1. [x] Engine, with tests: `codes.js`, `named-colors.js`, `harmonies.js`, and the levels in `contrast.js`. The names were generated from the CSS specification and the source of .NET, which agree in all of their 141 common names. An eight digit code such as `#FF1F4E9E` is read as XAML, with a solid alpha first; it is CSS only when just the end is `FF`.
-2. [ ] The tab **Color**: picker, codes and names.
+2. [x] The tab **Color**: picker, codes and names. `color-picker.js` has only the controls, to use them again in step 4. A gray keeps the last hue, so going through gray or black does not lose the color. Recent colors are those written, picked from the screen, chosen by name, copied or taken to **Create**, not each one the picker goes through. Checked with `tools/offscreen.sh` on X11; the maintainer has not looked at it yet.
 3. [ ] Combinations and contrast.
 4. [ ] The panel instead of the system picker.
 

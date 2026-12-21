@@ -37,6 +37,17 @@ export function hslToRgb({ h, s, l }) {
   return { r: channel(0), g: channel(8), b: channel(4) };
 }
 
+// As in most color pickers: { h, s, v }, with v as brightness from 0 (black) to 1.
+export function rgbToHsv(rgb) {
+  const v = Math.max(rgb.r, rgb.g, rgb.b), range = v - Math.min(rgb.r, rgb.g, rgb.b);
+  return { h: rgbToHsl(rgb).h, s: v === 0 ? 0 : range / v, v };
+}
+
+export function hsvToRgb({ h, s, v }) {
+  const l = v * (1 - s / 2), side = Math.min(l, 1 - l);
+  return hslToRgb({ h, s: side === 0 ? 0 : (v - l) / side, l });
+}
+
 // --- RGB and OKLCH (Björn Ottosson's Oklab, https://bottosson.github.io/posts/oklab/)
 
 // sRGB transfer function, mirrored for negative values so that colors outside

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { createAdjustPanel } from './adjust-panel.js';
+import { createColorTool } from './color-tool.js';
 import { $, button, element, mockup, oncePerFrame } from './dom.js';
 import { isAdjusted, UNADJUSTED } from './engine/adjust.js';
 import { formatHex, parseHex } from './engine/color.js';
@@ -29,7 +30,7 @@ let t = en;
 let start = parsePalette(localStorage.getItem('palette') ?? '#1f4e9e'); // colors to begin with
 let proposals = [];
 let library = []; // saved palettes; see library.js
-let view = 'start'; // or 'library' or 'detail'
+let view = 'start'; // or 'color', 'library' or 'detail'
 // What the detail view shows: { base, start, history, result, palette, automatic, name, picture }.
 // `palette` is its entry in the library, or null for a proposal that is not saved.
 // `automatic` means that it was saved just because of the adjustments. `picture` is the
@@ -216,6 +217,7 @@ function draw(options) {
   drawLibraryCount();
   const draws = {
     start() { drawStart(); drawProposals(); },
+    color: () => colorTool.draw(t),
     library: drawLibrary,
     detail: () => drawDetail(options),
   };
@@ -224,7 +226,7 @@ function draw(options) {
     if (name === view) drawView();
   }
   const section = view === 'detail' ? returnTo.view : view;
-  for (const name of ['start', 'library']) $(`show-${name}`).ariaCurrent = section === name ? 'page' : null;
+  for (const name of ['start', 'color', 'library']) $(`show-${name}`).ariaCurrent = section === name ? 'page' : null;
 }
 
 // --- Moving around
@@ -335,6 +337,11 @@ async function offerEyedropper() {
 
 const paletteInput = createPaletteInput(setStart);
 const imagePanel = createImagePanel(setStart, drawProposals);
+const colorTool = createColorTool({
+  copy,
+  pickFromScreen: (use) => pickFromScreen(1, ([rgb]) => use(rgb)),
+  create(colors) { show('start'); setStart(colors); },
+});
 createImageInput(useImage, (key) => notify(t.ui[key], { long: true }));
 let changed = null; // the item just adjusted, which may no longer be open
 const drawChange = oncePerFrame(() => {
@@ -344,9 +351,11 @@ const drawChange = oncePerFrame(() => {
 const panel = createAdjustPanel(() => open.history, () => { changed = open; drawChange(); }, (use) => pickFromScreen(1, ([rgb]) => use(rgb)));
 
 drawEyedropper($('eyedropper'));
+drawEyedropper($('tool-eyedropper'));
 $('eyedropper').addEventListener('click', () => pickFromScreen(MAX_COLORS, setStart));
 $('surprise').addEventListener('click', () => setStart([randomColor()]));
 $('show-start').addEventListener('click', () => show('start'));
+$('show-color').addEventListener('click', () => show('color'));
 $('show-library').addEventListener('click', () => show('library'));
 $('back').addEventListener('click', goBack);
 $('save').addEventListener('click', () => { addToLibrary(open, { automatic: false }); draw(); $('back').focus(); });

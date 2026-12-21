@@ -18,7 +18,7 @@ export function toFile({ name, base64 }) {
 // Text that is dragged or pasted, not a file nor a link to one.
 export const isText = (types) => types.includes('text/plain') && !types.includes('Files') && !types.includes('text/uri-list');
 
-const isTextField = (node) => node.matches?.('input[type="text"]') ?? false;
+const isTextField = (node) => node.matches?.('input:is([type="text"], [type="search"], [type="number"])') ?? false;
 
 // `onImage` receives a File, which may turn out not to be an image. `onProblem`
 // receives the key of a text in `ui`.
