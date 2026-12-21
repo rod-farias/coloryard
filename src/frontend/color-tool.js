@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The Color tab: one color, its codes in other programs and the colors with a name.
+// The Color tab: one color, its codes in other programs and, below, one of three tools:
+// the colors that combine with it, its contrast with another, and colors by name.
 import { createColorPicker } from './color-picker.js';
+import { createContrastView } from './contrast-view.js';
 import { $, button, element } from './dom.js';
 import { FORMATS, readCode } from './engine/codes.js';
 import { formatHex, parseHex } from './engine/color.js';
 import { nearestNamed, searchNamed } from './engine/named-colors.js';
 import { colorName } from './engine/names.js';
+import { createHarmonyView } from './harmony-view.js';
 import { addRecent, parseRecent } from './recent.js';
 
 const LABELS = { hex: 'HEX', rgb: 'RGB', hsl: 'HSL', oklch: 'OKLCH', csharp: 'C#', xaml: 'XAML', win32: 'Win32', cmyk: 'CMYK' };
@@ -91,6 +94,25 @@ export function createColorTool({ copy, pickFromScreen, create }) {
   });
   $('tool-codes').append(...codes.map(({ node }) => element('li', {}, node)));
 
+  // --- Tools below
+
+  const views = {
+    harmony: createHarmonyView({ open: (color) => open(color), create(colors) { remember(); create(colors); } }),
+    contrast: createContrastView({ open: (color) => open(color), pickFromScreen }),
+    names: { draw() {} }, // the list does not depend on the color
+  };
+  let view = 'harmony';
+  const tabs = [...$('tool-tabs').children];
+  for (const tab of tabs) tab.addEventListener('click', () => { view = tab.value; drawView(); });
+
+  function drawView() {
+    for (const tab of tabs) {
+      tab.ariaPressed = String(tab.value === view);
+      $(`tool-${tab.value}`).hidden = tab.value !== view;
+    }
+    views[view].draw(rgb, t);
+  }
+
   // --- Names
 
   const search = () => drawNames();
@@ -140,6 +162,7 @@ export function createColorTool({ copy, pickFromScreen, create }) {
       note.textContent = t.formatNotes[id] ?? '';
       node.ariaLabel = `${t.ui.copyCode.replace('{what}', LABELS[id])}: ${code.textContent}`;
     }
+    drawView();
   }
 
   return {

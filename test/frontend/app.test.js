@@ -4,7 +4,9 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parseHex } from '../../src/frontend/engine/color.js';
 import { cssVariables } from '../../src/frontend/engine/css.js';
+import { HARMONIES } from '../../src/frontend/engine/harmonies.js';
 import { buildSystem } from '../../src/frontend/engine/system.js';
+import { DEFICIENCIES } from '../../src/frontend/engine/vision.js';
 import en from '../../src/frontend/locales/en.js';
 import es from '../../src/frontend/locales/es.js';
 import * as mockups from '../../src/frontend/mockups.js';
@@ -34,6 +36,11 @@ test('mockups have all their texts and use only known color variables', () => {
 test('images go on a color of the system', () => {
   const { roles } = buildSystem([parseHex('#1f4e9e')]);
   for (const draw of Object.values(mockups)) assert.ok(roles[/data-on="(\w+)"/.exec(draw(en.sample, true))[1]]);
+});
+
+test('every combination and kind of vision has its texts', () => {
+  assert.deepEqual(Object.keys(en.harmonies), Object.keys(HARMONIES));
+  assert.deepEqual(Object.keys(en.vision).sort(), [...DEFICIENCIES].sort());
 });
 
 test('the roles shown to people exist in the system', () => {

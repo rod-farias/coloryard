@@ -69,8 +69,34 @@
         <button id="tool-create" type="button" data-text="toolCreate"></button>
       </div>
     </div>
+    <div id="tool-tabs" class="tool-tabs" role="group" data-label="toolMore">
+      <button type="button" value="harmony" data-text="harmony"></button>
+      <button type="button" value="contrast" data-text="contrast"></button>
+      <button type="button" value="names" data-text="names"></button>
+    </div>
+    <div id="tool-harmony">
+      <p class="hint" data-text="harmonyHint"></p>
+      <p id="harmonies-gray" data-text="harmonyGray"></p>
+      <ul id="harmonies"></ul>
+      <h3 data-text="tones"></h3>
+      <div id="tones"></div>
+    </div>
+    <div id="tool-contrast" hidden>
+      <div id="contrast-fields"></div>
+      <div class="contrast-result">
+        <div id="contrast-example"><h3 id="contrast-headline"></h3><p id="contrast-lead"></p><span id="contrast-button"></span></div>
+        <div>
+          <p id="contrast-ratio" role="status"></p>
+          <ul id="contrast-levels"></ul>
+          <p id="contrast-fix-hint" class="hint"></p>
+          <div id="contrast-fixes"></div>
+        </div>
+      </div>
+      <h3 data-text="visionTitle"></h3>
+      <ul id="contrast-vision"></ul>
+    </div>
+    <div id="tool-names" hidden>
     <div class="names-head">
-      <h2 data-text="names"></h2>
       <input id="names-search" type="search" autocomplete="off" data-label="namesSearch">
       <select id="names-list" data-label="namesList">
         <option value="css" data-text="namesCss"></option>
@@ -80,6 +106,7 @@
     </div>
     <p id="names-empty" data-text="namesEmpty"></p>
     <ul id="names"></ul>
+    </div>
   </section>
   <section id="library" hidden>
     <h2 data-text="library"></h2>
