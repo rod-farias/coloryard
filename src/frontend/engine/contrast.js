@@ -4,7 +4,7 @@
 import { fitToGamut, formatHex, oklchToRgb, parseHex, rgbToOklch, toLinear } from './color.js';
 
 // Minimum ratios. Large text is 24 px, or 18.66 px bold, and up.
-export const CONTRAST = { text: 4.5, largeText: 3, graphics: 3, enhancedText: 7 };
+export const CONTRAST = { text: 4.5, largeText: 3, graphics: 3, enhancedText: 7, enhancedLargeText: 4.5 };
 
 const LIGHTNESS_STEP = 0.0025;
 
@@ -18,6 +18,21 @@ export function contrastRatio(a, b) {
   const la = luminance(a), lb = luminance(b);
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
+
+// What two colors are good for: 'AAA', 'AA' or null for text and for large text, and
+// whether they are enough for icons and borders.
+export function contrastLevels(a, b) {
+  const ratio = contrastRatio(a, b), level = (enhanced, minimum) => (ratio >= enhanced ? 'AAA' : ratio >= minimum ? 'AA' : null);
+  return {
+    ratio,
+    text: level(CONTRAST.enhancedText, CONTRAST.text),
+    largeText: level(CONTRAST.enhancedLargeText, CONTRAST.largeText),
+    graphics: ratio >= CONTRAST.graphics,
+  };
+}
+
+// Never rounds up: 4.499 is not enough, so it must not read as 4.5.
+export const formatRatio = (ratio) => String(Math.floor(ratio * 100 + 1e-9) / 100);
 
 // Returns the color itself if it already reaches the ratio against the background.
 // Otherwise, the closest lighter or darker one that does, with the same hue. The

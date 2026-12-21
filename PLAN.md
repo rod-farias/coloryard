@@ -144,16 +144,26 @@ The code is disposable.
 
 ## Next step
 
-To be chosen with the maintainer.
+**A color picker of our own, for 0.9.0.** Design approved by the maintainer on 2026-12-21. One picker in two places: a new tab, **Color**, which is a tool on its own, and a panel instead of the system picker, for the starting colors and those of **Adjust**, with only what is needed to choose and a link to the whole tool.
+
+- **Choose:** area and hue, numeric fields, eyedropper, recent colors, keyboard.
+- **Codes:** write or paste any and copy the one you need: HEX, RGB, HSL, OKLCH, C# (`Color.FromArgb`), XAML, Win32 (blue first) and CMYK, marked as approximate because the exact value depends on the printer.
+- **Combinations:** complementary, split, neighbors, triad and four colors, and lighter and darker tones. They turn the hue in OKLCH, so they may differ from programs that use HSL. A click opens a color; a button takes the set to **Create**.
+- **Contrast:** text and background with a real example, AA and AAA, a button for the closest readable color, and how color-blind people see it.
+- **Names:** search in the 148 of CSS, those of .NET and the 16 classic ones of Windows; says whether a name is exact or the closest.
+- **Left out:** transparency, since Coloryard works with solid colors; Pantone, a commercial catalog; and the system colors of Windows, which depend on the theme.
+
+One commit per step; the maintainer looks at the app after steps 2, 3 and 4:
+
+1. [x] Engine, with tests: `codes.js`, `named-colors.js`, `harmonies.js`, and the levels in `contrast.js`. The names were generated from the CSS specification and the source of .NET, which agree in all of their 141 common names. An eight digit code such as `#FF1F4E9E` is read as XAML, with a solid alpha first; it is CSS only when just the end is `FF`.
+2. [ ] The tab **Color**: picker, codes and names.
+3. [ ] Combinations and contrast.
+4. [ ] The panel instead of the system picker.
 
 Pending from 0.8.0, palettes from images:
 
 - Try the three ways in on Wayland and on Windows.
-- Paste an image copied from a real browser; only made up clipboards have been tried.
-- See by eye whether the image blinks while the adjustment sliders move. It is drawn on a canvas to avoid it.
 - **Edges of logos in the examples**, seen by the maintainer on 2026-12-21: the image inside the mockups, when it is a logo, has edges that are too sharp, which makes the example look a little clumsy. Perhaps they can be softened. It may be an exaggeration: decide after trying more images. To look at first: how the image is made smaller, in `src/frontend/image-reader.js` and in `copyPicture` of `src/frontend/dom.js`, where the browser then scales the canvas again.
-
-Later candidate: a color picker of our own.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen.
 
@@ -196,7 +206,7 @@ Also approved on 2026-12-21, for the app: the image inside the previews, framed 
 1. [x] Engine: `image.js` finds the colors and where they are; `background.js` finds a plain background and makes it transparent. With tests, and the same colors as the experiment on the real images.
 2. [x] Ways in: button, drop and paste. Thumbnail with numbered dots; choosing a color and clicking the image replaces it. **Find its colors again** undoes those changes. A click near a contour takes the clean color beside it. Checked with `tools/offscreen.sh` on X11.
 3. [x] The image inside the previews, framed or with the checkbox **Remove the background in the examples**, and a button to take it out. The previews grow only while there is an image. The thumbnail always keeps the background, to pick colors from it. Palettes opened from the library show no image, because they do not keep it. Checked with `tools/offscreen.sh` on X11.
-4. [x] The maintainer looked at the app on 2026-12-21 and closed the version.
+4. [x] The maintainer looked at the app on 2026-12-21 and closed the version, and later tried pasting an image copied from a browser and moving the adjustment sliders with an image, with no problem reported.
 
 The image is never saved.
 

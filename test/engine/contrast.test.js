@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { formatHex, parseHex, rgbToOklch } from '../../src/frontend/engine/color.js';
-import { CONTRAST, contrastRatio, ensureContrast } from '../../src/frontend/engine/contrast.js';
+import { CONTRAST, contrastRatio, ensureContrast, contrastLevels, formatRatio } from '../../src/frontend/engine/contrast.js';
 
 const ratio = (a, b) => contrastRatio(parseHex(a), parseHex(b));
 const fix = (a, b, r) => { const c = ensureContrast(parseHex(a), parseHex(b), r); return c && formatHex(c); };
@@ -41,4 +41,13 @@ test('ensureContrast reaches the ratio on the final HEX color and keeps the hue'
 test('ensureContrast reports when no color is enough', () => {
   assert.equal(fix('#808080', '#808080', CONTRAST.enhancedText), null);
   assert.notEqual(fix('#808080', '#808080', CONTRAST.text), null);
+});
+
+test('tells what a pair is good for, and never rounds a ratio up', () => {
+  const levels = (a, b) => { const { text, largeText, graphics } = contrastLevels(parseHex(a), parseHex(b)); return [text, largeText, graphics]; };
+  assert.deepEqual(levels('#000000', '#ffffff'), ['AAA', 'AAA', true]);
+  assert.deepEqual(levels('#767676', '#ffffff'), ['AA', 'AAA', true]);
+  assert.deepEqual(levels('#777777', '#ffffff'), [null, 'AA', true]); // 4.478
+  assert.deepEqual(levels('#ffff00', '#ffffff'), [null, null, false]);
+  assert.deepEqual([21, 4.499, 4.5, 1].map(formatRatio), ['21', '4.49', '4.5', '1']);
 });
