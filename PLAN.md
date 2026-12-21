@@ -161,7 +161,7 @@ One commit per step; the maintainer looks at the app after steps 2, 3 and 4:
 4. [x] The panel instead of the system picker: `color-popover.js`, the same for **Create** and **Adjust**. Each drag undoes in one go, as before. Esc or a click outside closes it and keeps the color. Checked with `tools/offscreen.sh` on X11; the maintainer has not looked at it yet.
 5. [ ] The maintainer tries it. Then the READMEs and the version.
 
-To decide: a palette created by adjusting takes its name from the first color that the drag goes through, so a blue one can be called Gray. It was already so with the system picker. Proposal: name it when the person lets go.
+A palette created by adjusting took its name from the first color that the drag went through, so a blue one could be called Gray. Now the name follows the color until the person lets go.
 
 Pending from 0.8.0, palettes from images:
 

@@ -25,10 +25,10 @@ function colorControl() {
 }
 
 // `getHistory` returns the history (see history.js) of the adjustments on show, and
-// `onChange` is called after each change to it. `pickFromScreen` passes the color
+// `onChange` is called after each change to it, and `onDone` when a drag ends. `pickFromScreen` passes the color
 // taken with the eyedropper to the function it receives, and `popover` is that of
 // color-popover.js. Returns { draw, undo, redo }.
-export function createAdjustPanel(getHistory, onChange, pickFromScreen, popover) {
+export function createAdjustPanel(getHistory, { onChange, onDone }, pickFromScreen, popover) {
   const controls = Object.fromEntries(COLORS.map((role) => [role, colorControl()]));
   $('adjust-colors').append(...COLORS.map((role) => controls[role].box));
   let shown = {}; // the colors on show, by role
@@ -39,6 +39,10 @@ export function createAdjustPanel(getHistory, onChange, pickFromScreen, popover)
     history.set({ ...history.now, ...changes }, group);
     onChange();
   }
+  const endGroup = () => {
+    getHistory().endGroup();
+    onDone();
+  };
   const move = (action) => () => {
     message = null;
     getHistory()[action]();
@@ -60,7 +64,7 @@ export function createAdjustPanel(getHistory, onChange, pickFromScreen, popover)
       label: picker.node.ariaLabel,
       color: () => getHistory().now[role] ?? shown[role],
       onInput: (rgb) => chooseColor(role, rgb, role),
-      onDone: () => getHistory().endGroup(),
+      onDone: endGroup,
     }));
     code.addEventListener('change', () => {
       const rgb = parseColor(code.value);
@@ -78,7 +82,7 @@ export function createAdjustPanel(getHistory, onChange, pickFromScreen, popover)
   }
   for (const name of SLIDERS) {
     $(name).addEventListener('input', () => change({ [name]: $(name).value / PERCENT }, name));
-    $(name).addEventListener('change', () => getHistory().endGroup());
+    $(name).addEventListener('change', endGroup);
   }
   const undo = move('undo'), redo = move('redo');
   $('undo').addEventListener('click', undo);

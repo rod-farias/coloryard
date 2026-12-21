@@ -30,3 +30,17 @@ test('a drag is undone in one go, and two drags separately', () => {
   while (history.canUndo) { history.undo(); seen.push(history.now); }
   assert.deepEqual(seen, [5, 3, 0]);
 });
+
+test('tells whether a drag is under way', () => {
+  const history = createHistory(0);
+  assert.equal(history.grouping, false);
+  history.set(1, 'drag');
+  assert.equal(history.grouping, true);
+  history.endGroup();
+  assert.equal(history.grouping, false);
+  history.set(2, 'drag');
+  history.undo();
+  assert.equal(history.grouping, false);
+  history.set(3);
+  assert.equal(history.grouping, false);
+});

@@ -32,9 +32,10 @@ let start = parsePalette(localStorage.getItem('palette') ?? '#1f4e9e'); // color
 let proposals = [];
 let library = []; // saved palettes; see library.js
 let view = 'start'; // or 'color', 'library' or 'detail'
-// What the detail view shows: { base, start, history, result, palette, automatic, name, picture }.
+// What the detail view shows: { base, start, history, result, palette, automatic, unnamed, picture }.
 // `palette` is its entry in the library, or null for a proposal that is not saved.
-// `automatic` means that it was saved just because of the adjustments. `picture` is the
+// `automatic` means that it was saved just because of the adjustments. `unnamed`, that it
+// was created by a drag still under way, so its name is not final. `picture` is the
 // image inside the mockups, or null; the library does not keep it.
 let open = null;
 
@@ -64,13 +65,18 @@ async function saveLibrary() {
 
 const names = () => library.map(({ name }) => name);
 
+// A name for the palette of `item`, from its main color.
+const newName = (item) => uniqueName(t.colorNames[colorName(item.result.roles.primary)],
+  library.filter((palette) => palette !== item.palette).map(({ name }) => name));
+
 function addToLibrary(item, { automatic }) {
-  const name = uniqueName(item.name ?? t.colorNames[colorName(item.result.roles.primary)], names());
+  const name = newName(item);
   item.palette = createPalette({ name, start: item.start, base: item.base, adjustments: item.history.now, result: item.result });
   item.automatic = automatic;
   library.push(item.palette);
+  item.unnamed = automatic && item.history.grouping;
   saveLibrary();
-  notify(fill(automatic ? 'created' : 'saved', name), { long: automatic });
+  if (!item.unnamed) notify(fill(automatic ? 'created' : 'saved', name), { long: automatic });
 }
 
 function removeFromLibrary(palette) {
@@ -85,11 +91,16 @@ function applyAdjustments(item) {
   item.result = computeResult(item.base, adjustments);
   if (item.palette && item.automatic && !isAdjusted(adjustments)) {
     removeFromLibrary(item.palette);
-    item.name = item.palette.name; // the same one if it comes back
     item.palette = null;
     hideNotice(); // it may still announce that palette
   } else if (item.palette) {
     Object.assign(item.palette, { adjustments, result: item.result, modified: Date.now() });
+    // While the drag that created it goes on, the name follows the color.
+    if (item.unnamed) {
+      item.palette.name = newName(item);
+      item.unnamed = item.history.grouping;
+      if (!item.unnamed) notify(fill('created', item.palette.name), { long: true });
+    }
     saveLibrary();
   } else if (isAdjusted(adjustments)) addToLibrary(item, { automatic: true });
 }
@@ -357,7 +368,11 @@ const drawChange = oncePerFrame(() => {
   applyAdjustments(changed);
   if (view === 'start') drawLibraryCount(); else draw();
 });
-const panel = createAdjustPanel(() => open.history, () => { changed = open; drawChange(); }, pickOne, popover);
+const adjusted = () => { changed = open; drawChange(); };
+const panel = createAdjustPanel(() => open.history, {
+  onChange: adjusted,
+  onDone() { if (open.unnamed) adjusted(); }, // to settle its name
+}, pickOne, popover);
 
 drawEyedropper($('eyedropper'));
 drawEyedropper($('tool-eyedropper'));

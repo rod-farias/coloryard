@@ -5,6 +5,8 @@ export function createHistory(first) {
   let now = first, past = [], future = [], group = null;
   return {
     get now() { return now; },
+    // Whether a drag, or another change made little by little, is still under way.
+    get grouping() { return group !== null; },
     get canUndo() { return past.length > 0; },
     get canRedo() { return future.length > 0; },
     // Consecutive changes with the same group, such as a drag, undo in one go.
