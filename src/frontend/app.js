@@ -12,6 +12,9 @@ import { randomColor } from './engine/random.js';
 import { saveFile } from './files.js';
 import { createHistory } from './history.js';
 import { drawEyedropper } from './icons.js';
+import { createImageInput } from './image-input.js';
+import { createImagePanel } from './image-panel.js';
+import { readImage } from './image-reader.js';
 import { getLanguage, getLocale, saveLanguage } from './language.js';
 import { computeResult, createPalette, formatLibrary, parseLibrary } from './library.js';
 import en from './locales/en.js';
@@ -209,7 +212,7 @@ function draw(options) {
   $('eyedropper').title = t.ui.eyedropper;
   drawLibraryCount();
   const draws = {
-    start() { paletteInput.draw(start, t); drawProposals(); },
+    start() { drawStart(); drawProposals(); },
     library: drawLibrary,
     detail: () => drawDetail(options),
   };
@@ -252,11 +255,16 @@ function goBack() {
   if (view === 'start') scrollTo(0, scroll);
 }
 
+function drawStart() {
+  paletteInput.draw(start, t);
+  imagePanel.draw(start, t);
+}
+
 function setStart(colors) {
   start = colors;
   localStorage.setItem('palette', formatPalette(start));
   proposals = buildProposals(start);
-  paletteInput.draw(start, t);
+  drawStart();
   drawProposals();
 }
 
@@ -264,6 +272,27 @@ function applyLanguage() {
   t = getLocale();
   document.documentElement.lang = $('language').value = getLanguage();
   draw();
+}
+
+// --- Images
+
+let reading = 0; // to ignore an image when another one comes after it
+
+async function useImage(file) {
+  const turn = ++reading;
+  notify(t.ui.imageReading, { long: true });
+  try {
+    const image = await readImage(file);
+    if (turn !== reading) return;
+    hideNotice();
+    if (view !== 'start') show('start');
+    imagePanel.open(image);
+    setStart(image.colors.map(({ rgb }) => rgb));
+    if ($('image-panel').getBoundingClientRect().top < 0) scrollTo(0, 0);
+  } catch (error) {
+    console.error(error);
+    if (turn === reading) notify(t.ui.imageFailed);
+  }
 }
 
 // --- Eyedropper
@@ -302,6 +331,8 @@ async function offerEyedropper() {
 // --- Events
 
 const paletteInput = createPaletteInput(setStart);
+const imagePanel = createImagePanel(setStart);
+createImageInput(useImage, (key) => notify(t.ui[key], { long: true }));
 let changed = null; // the item just adjusted, which may no longer be open
 const drawChange = oncePerFrame(() => {
   applyAdjustments(changed);

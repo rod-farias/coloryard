@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { formatHex, parseHex } from '../../src/frontend/engine/color.js';
-import { extractPalette } from '../../src/frontend/engine/image.js';
+import { colorAt, extractPalette } from '../../src/frontend/engine/image.js';
 import { colorDistance } from '../../src/frontend/engine/vision.js';
 import { box, disc, draw, noisy, strokes } from './drawing.js';
 
@@ -72,5 +72,20 @@ test('large images are sampled, and it still points at each color', () => {
   for (const { rgb, x, y } of colors) {
     const i = (Math.floor(y * 600) * 1000 + Math.floor(x * 1000)) * 4;
     assert.equal(formatHex({ r: image.data[i] / 255, g: image.data[i + 1] / 255, b: image.data[i + 2] / 255 }), formatHex(rgb));
+  }
+});
+
+test('the color at a point is that of its pixel, also on the edges', () => {
+  const image = draw(4, 2, '#ffffff', box('#c03030', 2, 0, 4, 2));
+  const at = (x, y) => formatHex(colorAt(image, x, y));
+  assert.deepEqual([at(0, 0), at(0.49, 0.9), at(0.5, 0), at(1, 1)], ['#ffffff', '#ffffff', '#c03030', '#c03030']);
+  assert.equal(colorAt(draw(4, 2, null), 0.5, 0.5), null);
+});
+
+test('a click on a contour takes the clean color beside it, not the blend', () => {
+  const image = draw(40, 40, '#ffffff', disc('#c03030', 20, 20, 9.7));
+  for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) {
+    const hex = formatHex(colorAt(image, (x + 0.5) / 40, (y + 0.5) / 40, 3));
+    assert.ok(['#ffffff', '#c03030'].includes(hex), `${x} ${y} ${hex}`);
   }
 });

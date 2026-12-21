@@ -201,3 +201,25 @@ export function extractPalette(image) {
   }
   return addNearWhite(chosen, pool).map((color) => ({ rgb: color.rgb, ...locate(image, color, colors, step, solid) }));
 }
+
+// The color at x, y, as fractions from 0 to 1, or null where the image is mostly
+// transparent. Contours are blends of two colors, so of the pixels up to `radius` away
+// it takes the one most like its neighbors and, among equals, the closest.
+export function colorAt({ data, width, height }, x, y, radius = 0) {
+  const inside = (value, size) => Math.min(size - 1, Math.max(0, value));
+  const at = (column, row) => (inside(row, height) * width + inside(column, width)) * 4;
+  const column = inside(Math.floor(x * width), width), row = inside(Math.floor(y * height), height);
+  if (data[at(column, row) + 3] < 128) return null;
+  const difference = (i, j) => Math.abs(data[i] - data[j]) + Math.abs(data[i + 1] - data[j + 1])
+    + Math.abs(data[i + 2] - data[j + 2]) + Math.abs(data[i + 3] - data[j + 3]);
+  let best = at(column, row), bestScore = Infinity;
+  const reach = Math.floor(radius);
+  for (let dy = -reach; dy <= reach; dy++) for (let dx = -reach; dx <= reach; dx++) {
+    const away = Math.hypot(dx, dy), i = at(column + dx, row + dy);
+    if (away > radius || data[i + 3] < 128) continue;
+    let score = away / (radius + 1); // less than the smallest difference
+    for (const [u, v] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) score += difference(i, at(column + dx + u, row + dy + v));
+    if (score < bestScore) [best, bestScore] = [i, score];
+  }
+  return toRgb(codeAt(data, best));
+}

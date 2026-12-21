@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { readImage } from './clipboard.js';
 import { createEyedropper } from './eyedropper.js';
 import { saveFile } from './files.js';
 import { createLibrary } from './library.js';
@@ -11,6 +12,8 @@ export const api = {
   setLibraryAside: () => library.setAside(),
   // { name, type, base64 } -> the name of the saved file, or null if cancelled.
   saveFile: (file, app) => saveFile(app.dialog, file),
+  // The image in the clipboard; see clipboard.js.
+  readClipboardImage: (_, app) => readImage(app.clipboard),
 
   // On Wayland, where tinyjs cannot capture the screen but the desktop may.
   canUsePortal: () => eyedropper.canUsePortal(),

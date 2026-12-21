@@ -24,11 +24,25 @@
       <div class="inputs">
         <input id="code" type="text" spellcheck="false" autocomplete="off" data-label="colorText" aria-describedby="palette-message">
         <button id="eyedropper" class="eyedropper" type="button" data-label="eyedropper"></button>
+        <button id="from-image" type="button" data-text="fromImage"></button>
+        <input id="image-file" type="file" accept="image/*,.svg" hidden>
         <button id="surprise" type="button" data-text="surprise"></button>
         <div id="palette"></div>
       </div>
       <p id="palette-message" role="status"></p>
     </form>
+    <div id="image-panel" role="group" data-label="image" hidden>
+      <div id="image-box"><img id="image" alt="" draggable="false"><div id="image-spots" aria-hidden="true"></div></div>
+      <div id="image-side">
+        <div id="image-colors" role="group" data-label="imageColors"></div>
+        <p id="image-message" role="status"></p>
+        <p id="image-pointer" aria-hidden="true"><i></i><code></code></p>
+        <div class="image-buttons">
+          <button id="image-again" type="button" data-text="imageAgain"></button>
+          <button id="image-remove" type="button" data-text="imageRemove"></button>
+        </div>
+      </div>
+    </div>
     <h2 data-text="choose"></h2>
     <ul id="proposals"></ul>
   </section>
