@@ -57,6 +57,12 @@ export function createColorTool({ copy, pickFromScreen, create }) {
   function remember() {
     rememberColor(formatHex(rgb));
     drawRecent();
+    drawKeep();
+  }
+
+  // Off while the color is already the first of the recent ones.
+  function drawKeep() {
+    $('tool-keep').ariaDisabled = String(readRecent()[0] === formatHex(rgb));
   }
 
   // Goes to a color in one step. The recent ones keep their order.
@@ -82,6 +88,7 @@ export function createColorTool({ copy, pickFromScreen, create }) {
   $('tool-code').addEventListener('change', () => read(true));
   $('tool-eyedropper').addEventListener('click', () => pickFromScreen(open));
   $('tool-before').addEventListener('click', () => open(before, { keep: false }));
+  $('tool-keep').addEventListener('click', () => { if ($('tool-keep').ariaDisabled !== 'true') remember(); });
   $('tool-create').addEventListener('click', () => { remember(); create([rgb]); });
 
   // --- Codes
@@ -163,6 +170,7 @@ export function createColorTool({ copy, pickFromScreen, create }) {
       note.textContent = t.formatNotes[id] ?? '';
       node.ariaLabel = `${t.ui.copyCode.replace('{what}', LABELS[id])}: ${code.textContent}`;
     }
+    drawKeep();
     drawChoice();
     drawView();
   }

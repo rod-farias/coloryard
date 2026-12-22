@@ -160,6 +160,7 @@ figcaption { margin-bottom: 4px; color: var(--ui-muted); }
 #tool-codes button { display: grid; grid-template-columns: 64px auto 1fr; align-items: baseline; gap: 10px; width: 100%; padding: 6px 12px; text-align: left; }
 #tool-codes b { font-weight: 600; }
 .note { color: var(--ui-muted); font-size: 13px; text-align: right; }
+.tool-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
 #tool-recent { margin-top: 16px; }
 .recent { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .recent button { display: block; width: 30px; height: 30px; padding: 0; }

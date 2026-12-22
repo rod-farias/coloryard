@@ -95,6 +95,7 @@ export default {
     toolEyedropper: 'Pick a color from the screen',
     toolBefore: 'Go back to the previous color',
     copyCode: 'Copy as {what}',
+    toolKeep: 'Add to Recent',
     toolCreate: 'Create palettes with this color',
     nameExact: 'Its name in CSS:',
     nameNearest: 'Closest name in CSS:',
