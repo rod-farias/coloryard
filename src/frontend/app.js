@@ -33,6 +33,14 @@ const SHOWN_ROLES = Object.keys(en.roles);
 const header = document.querySelector('header');
 new ResizeObserver(() => document.documentElement.style.setProperty('--header-height', `${header.offsetHeight}px`)).observe(header);
 
+// The six proposals go in even rows: 6, 3, 2 or 1 in each, the most that fit at 340px
+// with gaps of 18px. Not with @container: above 96 DPI, WebKitGTK compares it with the
+// width of the page before its enlargement, and three columns would not fit.
+new ResizeObserver(([{ contentRect }]) => {
+  const columns = [6, 3, 2].find((n) => contentRect.width >= n * 340 + (n - 1) * 18) ?? 1;
+  $('proposals').style.setProperty('--columns', columns);
+}).observe($('choose'));
+
 let t = en;
 // The colors to begin with come from colors chosen one by one or from an image, two
 // ways with colors of their own: going from one to the other loses nothing.
