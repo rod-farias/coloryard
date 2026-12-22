@@ -207,12 +207,12 @@ figcaption { margin-bottom: 4px; color: var(--ui-muted); }
 .harmony-head label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .harmony-head input { width: 17px; height: 17px; margin: 0; accent-color: var(--ui-muted); }
 #harmonies { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 14px; margin-bottom: 20px; }
-#harmonies li { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--ui-panel); border-radius: 10px; }
+#harmonies li { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--ui-page); border-radius: 10px; }
 #harmonies p { flex: 1; margin: 0; color: var(--ui-muted); }
 #harmonies li > button { align-self: start; padding: 4px 10px; font-size: 13px; }
 .samples, #tones { display: flex; gap: 6px; }
 #tones { margin-top: 8px; }
-.sample { flex: 1; min-width: 0; display: grid; gap: 4px; padding: 4px 4px 3px; border-color: transparent; }
+.sample { flex: 1; min-width: 0; display: grid; gap: 4px; padding: 4px 4px 3px; background: none; border-color: transparent; }
 .sample i { height: 52px; border: 1px solid var(--ui-line); border-radius: 4px; }
 .sample code { overflow: hidden; font-size: 12px; text-align: center; }
 .sample.current { border-color: var(--ui-line); }
