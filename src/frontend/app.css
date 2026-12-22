@@ -200,12 +200,12 @@ figcaption { margin-bottom: 4px; color: var(--ui-muted); }
 .picker-row span { color: var(--ui-muted); }
 .picker-row [type="number"] { width: 100%; padding: 4px 6px; }
 /* The picker side stays in view while the page scrolls, when it fits: see color-tool.js. */
-.tool { --pin-margin: 16px; }
+.tool { --pin-margin: 16px; --pin-top: 0px; } /* --pin-top: see color-tool.js */
 .tool > .tool-side:first-child { align-self: start; }
-.tool.pinned > .tool-side:first-child { position: sticky; top: var(--pin-margin); }
+.tool.pinned > .tool-side:first-child { position: sticky; top: calc(var(--pin-top) + var(--pin-margin)); }
 /* The color and the tabs too, over what scrolls below them. */
 .tool-head { display: flow-root; } /* the margin of the tabs stays inside, under its background */
-.tool.pinned .tool-head { position: sticky; top: 0; z-index: 1; margin-top: calc(-1 * var(--pin-margin)); padding-top: var(--pin-margin); background: var(--ui-panel); }
+.tool.pinned .tool-head { position: sticky; top: var(--pin-top); z-index: 1; margin-top: calc(-1 * var(--pin-margin)); padding-top: var(--pin-margin); background: var(--ui-panel); }
 @media (max-width: 900px) {
   .tool { grid-template-columns: 1fr; }
   .tool-side:first-child { max-width: 480px; } /* so that the color and its tools show without scrolling */
