@@ -64,6 +64,11 @@
     <h2 data-text="toolTitle"></h2>
     <div class="tool">
       <div class="tool-side">
+        <div class="inputs">
+          <input id="tool-code" type="text" spellcheck="false" autocomplete="off" data-label="toolCode" aria-describedby="tool-message">
+          <button id="tool-eyedropper" class="eyedropper" type="button" data-label="toolEyedropper"></button>
+        </div>
+        <p id="tool-message" role="status"></p>
         <div id="tool-picker"></div>
         <div class="tool-buttons">
           <button id="tool-keep" type="button" data-text="toolKeep"></button>
@@ -72,11 +77,6 @@
         <div id="tool-recent"><h3 data-text="recent"></h3><ul id="recent" class="recent"></ul></div>
       </div>
       <div class="tool-side">
-        <div class="inputs">
-          <input id="tool-code" type="text" spellcheck="false" autocomplete="off" data-label="toolCode" aria-describedby="tool-message">
-          <button id="tool-eyedropper" class="eyedropper" type="button" data-label="toolEyedropper"></button>
-        </div>
-        <p id="tool-message" role="status"></p>
         <div id="tool-show">
           <div id="tool-pair"><button id="tool-before" type="button"></button><div id="tool-now"></div></div>
           <div><h3 id="tool-family"></h3><p id="tool-name"></p></div>
