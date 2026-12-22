@@ -199,7 +199,10 @@ figcaption { margin-bottom: 4px; color: var(--ui-muted); }
 .picker-row { display: grid; grid-template-columns: 84px 1fr 78px; align-items: center; gap: 10px; }
 .picker-row span { color: var(--ui-muted); }
 .picker-row [type="number"] { width: 100%; padding: 4px 6px; }
-@media (max-width: 900px) { .tool { grid-template-columns: 1fr; } }
+@media (max-width: 900px) {
+  .tool { grid-template-columns: 1fr; }
+  .tool-side:first-child { max-width: 480px; } /* so that the color and its tools show without scrolling */
+}
 
 .tool-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .tool-tabs [aria-pressed="true"] { border-color: var(--ui-text); box-shadow: inset 0 0 0 1px var(--ui-text); font-weight: 600; }
