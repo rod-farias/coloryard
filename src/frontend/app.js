@@ -25,6 +25,7 @@ import { application, slide, summary, website } from './mockups.js';
 import { hideNotice, notify } from './notice.js';
 import { createPaletteInput } from './palette-input.js';
 import { readLibrary, setLibraryAside, writeLibrary } from './storage.js';
+import { fitWindow } from './window-size.js';
 
 const SHOWN_ROLES = Object.keys(en.roles);
 
@@ -467,6 +468,7 @@ addEventListener('keydown', (event) => {
   }
 });
 
+fitWindow().catch(console.error);
 applyTheme();
 $('theme').value = getTheme();
 showMode('colors');
