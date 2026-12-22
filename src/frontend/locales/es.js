@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 export default {
   ui: {
+    settings: 'Configuración',
     language: 'Idioma',
+    theme: 'Tema',
+    themeSystem: 'El del sistema',
+    themeLight: 'Claro',
+    themeDark: 'Oscuro',
+    close: 'Cerrar',
     color: 'Parte de uno o varios colores',
     colorText: 'Códigos de los colores',
     picker: 'Color {n}',

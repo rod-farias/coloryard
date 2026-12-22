@@ -13,11 +13,12 @@ import { buildProposals } from './engine/proposals.js';
 import { randomColor } from './engine/random.js';
 import { saveFile } from './files.js';
 import { createHistory } from './history.js';
-import { drawEyedropper } from './icons.js';
+import { drawEyedropper, drawGear } from './icons.js';
 import { createImageInput } from './image-input.js';
 import { createImagePanel } from './image-panel.js';
 import { readImage } from './image-reader.js';
 import { getLanguage, getLocale, saveLanguage } from './language.js';
+import { applyTheme, getTheme } from './theme.js';
 import { computeResult, createPalette, formatLibrary, parseLibrary } from './library.js';
 import en from './locales/en.js';
 import { application, slide, summary, website } from './mockups.js';
@@ -226,6 +227,7 @@ function draw(options) {
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t.ui[node.dataset.text];
   for (const node of document.querySelectorAll('[data-label]')) node.ariaLabel = t.ui[node.dataset.label];
   $('eyedropper').title = t.ui.eyedropper;
+  $('show-settings').title = t.ui.settings;
   drawLibraryCount();
   const draws = {
     start() { drawStart(); drawProposals(); },
@@ -406,6 +408,8 @@ const panel = createAdjustPanel(() => open.history, {
 
 drawEyedropper($('eyedropper'));
 drawEyedropper($('tool-eyedropper'));
+drawGear($('show-settings'));
+$('show-settings').addEventListener('click', () => $('settings').showModal());
 $('eyedropper').addEventListener('click', () => pickFromScreen(MAX_COLORS, setStart));
 $('surprise').addEventListener('click', () => setStart([randomColor()]));
 $('show-start').addEventListener('click', () => show('start'));
@@ -417,11 +421,13 @@ $('palette-name').addEventListener('change', renamePalette);
 $('palette-name').addEventListener('keydown', (event) => { if (event.key === 'Enter') $('palette-name').blur(); });
 $('copy-css').addEventListener('click', () => copy(exportCss(open.result), t.ui.allColors));
 $('export-pptx').addEventListener('click', exportPowerPoint);
+$('theme').addEventListener('change', () => applyTheme($('theme').value));
 $('language').addEventListener('change', () => {
   saveLanguage($('language').value);
   applyLanguage();
 });
 addEventListener('keydown', (event) => {
+  if ($('settings').open) return; // it closes with Esc by itself
   // In the search field, Esc clears it first.
   if (choosing && event.key === 'Escape' && !(event.target.type === 'search' && event.target.value)) {
     event.preventDefault();
@@ -438,6 +444,8 @@ addEventListener('keydown', (event) => {
   }
 });
 
+applyTheme();
+$('theme').value = getTheme();
 setStart(start);
 applyLanguage();
 offerEyedropper();

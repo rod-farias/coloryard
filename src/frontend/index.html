@@ -14,9 +14,7 @@
     <button id="show-color" type="button" data-text="tool"></button>
     <button id="show-library" type="button"><span data-text="library"></span> <span id="library-count"></span></button>
   </nav>
-  <label class="language"><span data-text="language"></span>
-    <select id="language"><option value="en">English</option><option value="es">Español</option></select>
-  </label>
+  <button id="show-settings" class="icon" type="button" aria-haspopup="dialog" data-label="settings"></button>
 </header>
 <main>
   <section id="start">
@@ -154,6 +152,22 @@
     </div>
   </section>
 </main>
+<dialog id="settings" aria-labelledby="settings-title">
+  <form method="dialog">
+    <h2 id="settings-title" data-text="settings"></h2>
+    <label class="setting"><span data-text="language"></span>
+      <select id="language"><option value="en">English</option><option value="es">Español</option></select>
+    </label>
+    <label class="setting"><span data-text="theme"></span>
+      <select id="theme">
+        <option value="system" data-text="themeSystem"></option>
+        <option value="light" data-text="themeLight"></option>
+        <option value="dark" data-text="themeDark"></option>
+      </select>
+    </label>
+    <div class="dialog-buttons"><button type="submit" data-text="close"></button></div>
+  </form>
+</dialog>
 <div id="color-popover" role="dialog" hidden></div>
 <p id="notice" role="status"></p>
 <script type="module" src="app.js"></script>

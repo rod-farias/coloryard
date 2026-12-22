@@ -27,7 +27,16 @@ nav { display: flex; gap: 6px; margin-right: auto; }
 nav button { border-color: transparent; background: none; }
 nav [aria-current] { font-weight: 600; background: var(--ui-page); }
 #library-count { color: var(--ui-muted); font-weight: 400; }
-.language { display: flex; align-items: center; gap: 8px; color: var(--ui-muted); }
+.icon { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border-color: transparent; background: none; }
+.icon svg { width: 22px; height: 22px; }
+
+/* Settings of the program. */
+dialog { min-width: 320px; padding: 20px 24px; color: inherit; background: var(--ui-panel); border: 1px solid var(--ui-line); border-radius: 10px; box-shadow: 0 8px 32px rgb(0 0 0 / .3); }
+dialog::backdrop { background: rgb(0 0 0 / .35); }
+dialog h2 { margin-bottom: 16px; }
+.setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.setting + .setting { margin-top: 12px; }
+.dialog-buttons { display: flex; justify-content: flex-end; margin-top: 22px; }
 
 #color-form { margin-bottom: 14px; }
 .inputs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
