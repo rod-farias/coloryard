@@ -23,8 +23,8 @@ const isTextField = (node) => node.matches?.('input:is([type="text"], [type="sea
 // `onImage` receives a File, which may turn out not to be an image. `onProblem`
 // receives the key of a text in `ui`.
 export function createImageInput(onImage, onProblem) {
-  // Button
-  $('from-image').addEventListener('click', () => $('image-file').click());
+  // Buttons
+  for (const id of ['image-choose', 'image-change']) $(id).addEventListener('click', () => $('image-file').click());
   $('image-file').addEventListener('change', () => {
     const [file] = $('image-file').files;
     if (file) onImage(file);

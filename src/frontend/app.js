@@ -29,7 +29,11 @@ import { readLibrary, setLibraryAside, writeLibrary } from './storage.js';
 const SHOWN_ROLES = Object.keys(en.roles);
 
 let t = en;
-let start = parsePalette(localStorage.getItem('palette') ?? '#1f4e9e'); // colors to begin with
+// The colors to begin with come from colors chosen one by one or from an image, two
+// ways with colors of their own: going from one to the other loses nothing.
+let mode = 'colors'; // or 'image'
+const starts = { colors: parsePalette(localStorage.getItem('palette') ?? '#1f4e9e'), image: [] };
+let start = starts.colors; // those of the way shown
 let proposals = [];
 let library = []; // saved palettes; see library.js
 let view = 'start'; // or 'color', 'library' or 'detail'
@@ -174,7 +178,7 @@ const card = (name, about, { system, picture = null, onclick }, ...extra) => ele
   button(name, onclick, { className: 'choose' }), element('p', { textContent: about }), mockup(summary(t.sample, picture !== null), system, picture), ...extra);
 
 function drawProposals() {
-  const picture = imagePanel.picture();
+  const picture = mode === 'image' ? imagePanel.picture() : null;
   $('proposals').replaceChildren(...proposals.map((base) => {
     const { name, about } = t.proposals[base.id];
     const onclick = (event) => openItem({ base, start, history: createHistory(UNADJUSTED), result: base.system, palette: null, picture }, event.target);
@@ -278,8 +282,12 @@ function goBack() {
 }
 
 function drawStart() {
-  paletteInput.draw(start, t);
-  imagePanel.draw(start, t);
+  for (const tab of $('start-modes').children) tab.ariaPressed = String(tab.value === mode);
+  $('color-form').hidden = mode !== 'colors';
+  $('image-empty').hidden = mode !== 'image' || imagePanel.hasImage();
+  $('choose').hidden = proposals.length === 0;
+  paletteInput.draw(starts.colors, t);
+  imagePanel.draw(starts.image, t, mode === 'image');
 }
 
 // While a color is chosen in the Color tab for another view: how to go back to it.
@@ -311,10 +319,18 @@ function chooseInTool({ anchor, what, rgb, use }) {
   $('tool-code').focus({ preventScroll: true });
 }
 
-function setStart(colors) {
-  start = colors;
-  localStorage.setItem('palette', formatPalette(start));
-  proposals = buildProposals(start);
+// Sets the colors of one way to start, and shows it.
+function setStart(colors, from) {
+  starts[from] = colors;
+  if (from === 'colors') localStorage.setItem('palette', formatPalette(colors));
+  showMode(from);
+}
+
+function showMode(newMode) {
+  if (newMode !== mode) popover.close();
+  mode = newMode;
+  start = starts[mode];
+  proposals = start.length > 0 ? buildProposals(start) : [];
   drawStart();
   drawProposals();
 }
@@ -339,7 +355,7 @@ async function useImage(file) {
     hideNotice();
     if (view !== 'start') show('start');
     imagePanel.open(image);
-    setStart(image.colors.map(({ rgb }) => rgb));
+    setStart(image.colors.map(({ rgb }) => rgb), 'image');
     if ($('image-panel').getBoundingClientRect().top < 0) scrollTo(0, 0);
   } catch (error) {
     console.error(error);
@@ -387,13 +403,13 @@ const popover = createColorPopover({
   pickFromScreen: pickOne,
   openTool: chooseInTool,
 });
-const paletteInput = createPaletteInput(setStart, popover);
-const imagePanel = createImagePanel(setStart, drawProposals);
+const paletteInput = createPaletteInput((colors) => setStart(colors, 'colors'), popover);
+const imagePanel = createImagePanel((colors) => setStart(colors, 'image'), drawProposals);
 const colorTool = createColorTool({
   copy,
   notify,
   pickFromScreen: pickOne,
-  create(colors) { show('start'); setStart(colors); },
+  create(colors) { show('start'); setStart(colors, 'colors'); },
 });
 createImageInput(useImage, (key) => notify(t.ui[key], { long: true }));
 let changed = null; // the item just adjusted, which may no longer be open
@@ -411,8 +427,9 @@ drawEyedropper($('eyedropper'));
 drawEyedropper($('tool-eyedropper'));
 drawGear($('show-settings'));
 $('show-settings').addEventListener('click', (event) => openDialog($('settings'), event));
-$('eyedropper').addEventListener('click', () => pickFromScreen(MAX_COLORS, setStart));
-$('surprise').addEventListener('click', () => setStart([randomColor()]));
+$('eyedropper').addEventListener('click', () => pickFromScreen(MAX_COLORS, (colors) => setStart(colors, 'colors')));
+$('surprise').addEventListener('click', () => setStart([randomColor()], 'colors'));
+for (const tab of $('start-modes').children) tab.addEventListener('click', () => showMode(tab.value));
 $('show-start').addEventListener('click', () => show('start'));
 $('show-color').addEventListener('click', () => show('color'));
 $('show-library').addEventListener('click', () => show('library'));
@@ -447,7 +464,7 @@ addEventListener('keydown', (event) => {
 
 applyTheme();
 $('theme').value = getTheme();
-setStart(start);
+showMode('colors');
 applyLanguage();
 offerEyedropper();
 loading.then(() => draw(), (error) => {

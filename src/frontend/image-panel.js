@@ -11,7 +11,8 @@ const WIDTH = 380, HEIGHT = 220;
 const AIM = 2; // how far from the click, on the screen, to look for a clean color
 
 // `onChange` receives the new colors, and `onPicture` is called when what the mockups
-// show has changed. Returns { open, draw, picture }.
+// show has changed. Returns { open, draw, picture, hasImage }. The image stays while
+// the page shows the other way to start.
 export function createImagePanel(onChange, onPicture) {
   let image = null; // see image-reader.js
   let colors = [], t = null;
@@ -76,17 +77,12 @@ export function createImagePanel(onChange, onPicture) {
     message = null;
     onChange(foundColors());
   });
-  $('image-remove').addEventListener('click', () => {
-    image = null;
-    $('image').removeAttribute('src');
-    drawAll();
-    onPicture();
-    $('from-image').focus();
-  });
   $('image-cut').addEventListener('change', onPicture);
 
+  let shown = false;
+
   function drawAll() {
-    $('image-panel').hidden = !image;
+    $('image-panel').hidden = !image || !shown;
     if (!image) return;
     chosen = Math.min(chosen, colors.length, MAX_COLORS - 1);
     chips.forEach(({ chip, swatch, number }, index) => {
@@ -113,6 +109,7 @@ export function createImagePanel(onChange, onPicture) {
   }
 
   return {
+    hasImage: () => image !== null,
     // What the mockups show, as mockup() in dom.js wants it, or null without an image.
     picture() {
       if (!image) return null;
@@ -131,10 +128,11 @@ export function createImagePanel(onChange, onPicture) {
       $('image-box').style.width = `${Math.max(1, width * scale)}px`;
       $('image-box').style.height = `${Math.max(1, height * scale)}px`;
     },
-    draw(newColors, locale) {
+    draw(newColors, locale, isShown) {
       if (newColors !== colors || locale !== t) message = null;
       colors = newColors;
       t = locale;
+      shown = isShown;
       drawAll();
     },
   };

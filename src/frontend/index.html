@@ -18,18 +18,24 @@
 </header>
 <main>
   <section id="start">
+    <div id="start-modes" class="tool-tabs" role="group" data-label="startFrom">
+      <button type="button" value="colors" data-text="fromColors"></button>
+      <button type="button" value="image" data-text="fromImage"></button>
+    </div>
     <form id="color-form">
-      <h2 data-text="color"></h2>
       <div class="inputs">
         <input id="code" type="text" spellcheck="false" autocomplete="off" data-label="colorText" aria-describedby="palette-message">
         <button id="eyedropper" class="eyedropper" type="button" data-label="eyedropper"></button>
-        <button id="from-image" type="button" data-text="fromImage"></button>
-        <input id="image-file" type="file" accept="image/*,.svg" hidden>
         <button id="surprise" type="button" data-text="surprise"></button>
         <div id="palette"></div>
       </div>
       <p id="palette-message" role="status"></p>
     </form>
+    <div id="image-empty" hidden>
+      <p data-text="imageDrop"></p>
+      <button id="image-choose" type="button" data-text="imageChoose"></button>
+    </div>
+    <input id="image-file" type="file" accept="image/*,.svg" hidden>
     <div id="image-panel" role="group" data-label="image" hidden>
       <div id="image-box"><img id="image" alt="" draggable="false"><div id="image-spots" aria-hidden="true"></div></div>
       <div id="image-side">
@@ -39,12 +45,14 @@
         <label id="image-cut-label"><input id="image-cut" type="checkbox"> <span data-text="imageCut"></span></label>
         <div class="image-buttons">
           <button id="image-again" type="button" data-text="imageAgain"></button>
-          <button id="image-remove" type="button" data-text="imageRemove"></button>
+          <button id="image-change" type="button" data-text="imageChange"></button>
         </div>
       </div>
     </div>
-    <h2 data-text="choose"></h2>
-    <ul id="proposals"></ul>
+    <div id="choose">
+      <h2 data-text="choose"></h2>
+      <ul id="proposals"></ul>
+    </div>
   </section>
   <section id="color" hidden>
     <div id="choice" role="group" data-label="choosingLabel" hidden>
