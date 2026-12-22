@@ -177,12 +177,14 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
     })));
   }
 
-  $('recent-trim').addEventListener('click', () => {
+  $('recent-trim').addEventListener('click', (click) => {
     const recent = readRecent();
     writeRecent(recent.slice(0, SHOWN_RECENT));
     $('recent-dialog').close();
     drawRecent();
-    $('recent').lastElementChild.firstChild.focus();
+    // The button that opened the window is gone. From the keyboard, the place is the last color.
+    if (click.detail === 0) $('recent').lastElementChild.firstChild.focus();
+    else document.activeElement.blur();
     // Colors used in the meantime stay first.
     const undo = () => {
       const now = readRecent();
