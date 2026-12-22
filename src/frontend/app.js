@@ -28,6 +28,10 @@ import { readLibrary, setLibraryAside, writeLibrary } from './storage.js';
 
 const SHOWN_ROLES = Object.keys(en.roles);
 
+// The top bar stays in view: what else sticks, or scrolls into view, goes below it.
+const header = document.querySelector('header');
+new ResizeObserver(() => document.documentElement.style.setProperty('--header-height', `${header.offsetHeight}px`)).observe(header);
+
 let t = en;
 // The colors to begin with come from colors chosen one by one or from an image, two
 // ways with colors of their own: going from one to the other loses nothing.
@@ -357,7 +361,7 @@ async function useImage(file) {
     if (view !== 'start') show('start');
     imagePanel.open(image);
     setStart(image.colors.map(({ rgb }) => rgb), 'image');
-    if ($('image-panel').getBoundingClientRect().top < 0) scrollTo(0, 0);
+    if ($('image-panel').getBoundingClientRect().top < header.offsetHeight) scrollTo(0, 0);
   } catch (error) {
     console.error(error);
     if (turn === reading) notify(t.ui.imageFailed);
