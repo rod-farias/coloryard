@@ -10,7 +10,7 @@ import { formatHex, parseHex } from './engine/color.js';
 import { nearestNamed, searchNamed } from './engine/named-colors.js';
 import { colorName } from './engine/names.js';
 import { createHarmonyView } from './harmony-view.js';
-import { readRecent, rememberColor } from './recent.js';
+import { readRecent, rememberColor, SHOWN_RECENT, writeRecent } from './recent.js';
 
 const LABELS = { hex: 'HEX', rgb: 'RGB', hsl: 'HSL', oklch: 'OKLCH', csharp: 'C#', xaml: 'XAML', win32: 'Win32', cmyk: 'CMYK' };
 const LISTS = { css: () => true, dotnet: ({ dotnet }) => dotnet !== null, classic: ({ classic }) => classic };
@@ -22,9 +22,9 @@ const swatch = (rgb) => {
 };
 
 // `copy(text)` copies and tells it. `pickFromScreen(use)` passes a color taken with the
-// eyedropper, and `create(colors)` starts a palette. Returns
+// eyedropper, `create(colors)` starts a palette and `notify` shows a message. Returns
 // { draw, open, choose }.
-export function createColorTool({ copy, pickFromScreen, create }) {
+export function createColorTool({ copy, notify, pickFromScreen, create }) {
   let t = null;
   let rgb = parseHex(localStorage.getItem('color') ?? '') ?? parseHex('#1f4e9e');
   let before = rgb; // the color before the last change, to compare and to go back
@@ -140,15 +140,57 @@ export function createColorTool({ copy, pickFromScreen, create }) {
 
   // --- Drawing
 
+  const recentItem = (hex, onclick) => {
+    const node = button('', onclick, { ariaLabel: hex, title: hex });
+    node.style.background = hex;
+    return element('li', {}, node);
+  };
+
   function drawRecent() {
     const recent = readRecent();
     $('tool-recent').hidden = recent.length === 0;
-    $('recent').replaceChildren(...recent.map((hex) => {
-      const node = button('', () => open(parseHex(hex), { keep: false }), { ariaLabel: hex, title: hex });
-      node.style.background = hex;
-      return element('li', {}, node);
-    }));
+    $('recent').replaceChildren(...recent.slice(0, SHOWN_RECENT).map((hex) => recentItem(hex, () => open(parseHex(hex), { keep: false }))));
+    if (recent.length > SHOWN_RECENT) {
+      const all = button(t.ui.recentAll.replace('{n}', recent.length), openAllRecent, { className: 'all', ariaHasPopup: 'dialog' });
+      $('recent').append(element('li', {}, all));
+    }
+    if ($('recent-dialog').open) drawAllRecent();
   }
+
+  // --- All the recent colors, in a window
+
+  function openAllRecent() {
+    drawAllRecent();
+    $('recent-dialog').showModal();
+    $('recent-dialog').focus(); // the window, so that no color looks chosen; Tab goes to the first
+    $('recent-all').scrollTop = 0;
+  }
+
+  function drawAllRecent() {
+    const recent = readRecent();
+    $('recent-title').textContent = t.ui.recentTitle.replace('{n}', recent.length);
+    $('recent-trim').textContent = t.ui.recentTrim.replace('{n}', SHOWN_RECENT);
+    $('recent-trim').hidden = recent.length <= SHOWN_RECENT;
+    $('recent-all').replaceChildren(...recent.map((hex) => recentItem(hex, () => {
+      $('recent-dialog').close();
+      open(parseHex(hex), { keep: false });
+    })));
+  }
+
+  $('recent-trim').addEventListener('click', () => {
+    const recent = readRecent();
+    writeRecent(recent.slice(0, SHOWN_RECENT));
+    $('recent-dialog').close();
+    drawRecent();
+    $('recent').lastElementChild.firstChild.focus();
+    // Colors used in the meantime stay first.
+    const undo = () => {
+      const now = readRecent();
+      writeRecent([...now, ...recent.filter((hex) => !now.includes(hex))]);
+      drawRecent();
+    };
+    notify(t.ui.recentTrimmed.replace('{n}', recent.length - SHOWN_RECENT), { action: { text: t.ui.undo, run: undo } });
+  });
 
   function drawColor() {
     const hex = formatHex(rgb), { names, exact } = nearestNamed(rgb);

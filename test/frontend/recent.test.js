@@ -7,7 +7,7 @@ test('the last color goes first, without repeating any', () => {
   assert.deepEqual(addRecent(['#111111', '#222222'], '#222222'), ['#222222', '#111111']);
   let recent = [];
   for (let i = 10; i < 40; i++) recent = addRecent(recent, `#0000${i}`);
-  assert.equal(recent.length, 12);
+  assert.equal(recent.length, 30);
   assert.equal(recent[0], '#000039');
 });
 

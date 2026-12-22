@@ -7,7 +7,7 @@ import { $, button, element } from './dom.js';
 import { readCode } from './engine/codes.js';
 import { formatHex, parseHex } from './engine/color.js';
 import { drawEyedropper } from './icons.js';
-import { readRecent, rememberColor } from './recent.js';
+import { readRecent, rememberColor, SHOWN_RECENT } from './recent.js';
 
 const GAP = 8, MARGIN = 12;
 
@@ -73,7 +73,7 @@ export function createColorPopover({ pickFromScreen, openTool }) {
   }
 
   function drawRecent() {
-    const colors = readRecent();
+    const colors = readRecent().slice(0, SHOWN_RECENT);
     recent.hidden = colors.length === 0;
     recent.replaceChildren(...colors.map((hex) => {
       const node = button('', () => choose(parseHex(hex)), { ariaLabel: hex, title: hex });

@@ -32,11 +32,15 @@ nav [aria-current] { font-weight: 600; background: var(--ui-page); }
 
 /* Settings of the program. */
 dialog { min-width: 320px; padding: 20px 24px; color: inherit; background: var(--ui-panel); border: 1px solid var(--ui-line); border-radius: 10px; box-shadow: 0 8px 32px rgb(0 0 0 / .3); }
+dialog:focus-visible { outline: none; }
 dialog::backdrop { background: rgb(0 0 0 / .35); }
 dialog h2 { margin-bottom: 16px; }
 .setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .setting + .setting { margin-top: 12px; }
-.dialog-buttons { display: flex; justify-content: flex-end; margin-top: 22px; }
+.dialog-buttons { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+#recent-dialog { width: min(560px, calc(100vw - 48px)); }
+/* Room for the outline of the focused color, which the scrolling would cut. */
+#recent-all { max-height: 60vh; overflow-y: auto; margin: 0 -6px; padding: 6px; }
 
 #color-form { margin-bottom: 14px; }
 .inputs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
@@ -164,6 +168,7 @@ figcaption { margin-bottom: 4px; color: var(--ui-muted); }
 #tool-recent { margin-top: 16px; }
 .recent { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .recent button { display: block; width: 30px; height: 30px; padding: 0; }
+.recent .all { width: auto; padding: 0 10px; }
 .names-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 #names-search { width: 260px; }
 #names-empty { color: var(--ui-muted); }

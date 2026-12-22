@@ -391,6 +391,7 @@ const paletteInput = createPaletteInput(setStart, popover);
 const imagePanel = createImagePanel(setStart, drawProposals);
 const colorTool = createColorTool({
   copy,
+  notify,
   pickFromScreen: pickOne,
   create(colors) { show('start'); setStart(colors); },
 });
@@ -427,7 +428,7 @@ $('language').addEventListener('change', () => {
   applyLanguage();
 });
 addEventListener('keydown', (event) => {
-  if ($('settings').open) return; // it closes with Esc by itself
+  if (document.querySelector('dialog[open]')) return; // it closes with Esc by itself
   // In the search field, Esc clears it first.
   if (choosing && event.key === 'Escape' && !(event.target.type === 'search' && event.target.value)) {
     event.preventDefault();

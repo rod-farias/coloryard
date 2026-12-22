@@ -171,6 +171,16 @@
     <div class="dialog-buttons"><button type="submit" data-text="close"></button></div>
   </form>
 </dialog>
+<dialog id="recent-dialog" aria-labelledby="recent-title" tabindex="-1">
+  <form method="dialog">
+    <h2 id="recent-title"></h2>
+    <ul id="recent-all" class="recent"></ul>
+    <div class="dialog-buttons">
+      <button id="recent-trim" type="button"></button>
+      <button type="submit" data-text="close"></button>
+    </div>
+  </form>
+</dialog>
 <div id="color-popover" role="dialog" hidden></div>
 <p id="notice" role="status"></p>
 <script type="module" src="app.js"></script>
