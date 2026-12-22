@@ -91,7 +91,7 @@ export function createImagePanel(onChange, onPicture) {
       chip.classList.toggle('add', !isColor);
       chip.ariaPressed = String(index === chosen);
       chip.ariaLabel = chip.title = isColor ? t.ui.picker.replace('{n}', index + 1) : t.ui.add;
-      number.textContent = isColor ? index + 1 : '+';
+      number.textContent = number.dataset.bold = isColor ? index + 1 : '+'; // see app.css
       swatch.style.background = isColor ? formatHex(colors[index]) : '';
     });
     $('image-spots').replaceChildren(...colors.flatMap((rgb, index) => {
