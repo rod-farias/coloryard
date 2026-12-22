@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-21): version 0.9.0 goes from one to five colors, or an image, to a saved palette, exported to PowerPoint, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; the images of 0.8.0 and the picker of 0.9.0 have not been tried there yet. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-22): version 0.10.0 goes from one to five colors, or an image, to a saved palette, exported to PowerPoint, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; the images of 0.8.0 and the picker of 0.9.0 have not been tried there yet. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -156,6 +156,20 @@ To look at on Windows, seen by the maintainer in the virtual machine and not exp
 Not from Coloryard: in the Windows virtual machine the pointer disappears near the left edge of the screen, at any scale. It happens in Notepad too, so it comes from the virtual machine. In Coloryard the magnifier goes on working.
 
 Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
+
+## Done: a tidier window (0.10.0)
+
+Asked for and looked at step by step by the maintainer on 2026-12-21 and 2026-12-22, each change checked with `tools/offscreen.sh` on X11.
+
+- **Settings:** a window, behind a gear, with the language and the theme.
+- **Main tabs:** **Palettes**, **Colors** and **My palettes**, with the number of saved palettes in a badge. The top bar is shorter and stays in view while the page scrolls under it.
+- **Palettes:** start from colors or from an image, as two separate ways. The six proposals go in even rows of 6, 3, 2 or 1. The panel that changes a color has **Cancel** and **OK**.
+- **Recent colors:** every one is kept. The last twelve fit on one row, and a link beside the heading shows all of them in a window, where the list can be cut. **Add to Recent** adds the color of the tool.
+- **Colors:** the left side is the picker: code, eyedropper, picker, **Add to Recent**, **Create palettes** and the recent colors. The right side shows the color, its name and the closest CSS name on top, and below it, in tabs, codes, combinations, contrast or colors by name. The left side stays in view while the right one scrolls, when it fits in the height of the window; so do the color and the tabs. Below 900 px the two sides go one below the other. A scroll bar takes its width from the right side only.
+- **Window:** it opens at 1180×720, to fit laptops of 1366×768, and the **Codes** view of the Colors tab fits it without scrolling, with the recent colors.
+- **Still:** tabs, buttons and image colors keep their width when chosen, though their text turns bold.
+
+Not tried on Wayland or Windows.
 
 ## Done: a color picker of our own (0.9.0)
 
