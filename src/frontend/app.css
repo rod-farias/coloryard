@@ -157,8 +157,10 @@ figcaption { margin-bottom: 4px; color: var(--ui-muted); }
 @media (prefers-reduced-motion: reduce) { #notice { transition: none; } }
 
 /* The Color tab. */
-/* The picker gains nothing from more width: the tools on the right take what is left. */
-.tool { display: grid; grid-template-columns: clamp(300px, 35%, 420px) minmax(0, 1fr); gap: 18px 28px; padding: 16px; background: var(--ui-panel); border-radius: 10px; }
+/* The picker gains nothing from more width: the tools on the right take what is left. The
+   left side is measured on the window, 100vw, which counts the scroll bar: a scroll bar takes
+   its width from the right side only. 80px: the margins of main and the padding. */
+.tool { display: grid; grid-template-columns: clamp(300px, (100vw - 80px) * .35, 420px) minmax(0, 1fr); gap: 18px 28px; padding: 16px; background: var(--ui-panel); border-radius: 10px; }
 .tool-side { min-width: 0; }
 .tool .inputs { margin-top: 0; }
 #tool-code { flex: 1; min-width: 120px; font-family: ui-monospace, monospace; }
