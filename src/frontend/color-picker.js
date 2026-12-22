@@ -44,11 +44,15 @@ export function createColorPicker(onInput, onDone) {
   const hue = range(360, 1);
   hue.className = 'picker-hue';
   hue.style.setProperty('--track', HUES);
-  const modes = Object.keys(MODES).map((name) => button(name.toUpperCase(), () => {
-    mode = name;
-    values = MODES[mode].read(rgb);
-    draw();
-  }));
+  const modes = Object.keys(MODES).map((name) => {
+    const node = button(name.toUpperCase(), () => {
+      mode = name;
+      values = MODES[mode].read(rgb);
+      draw();
+    });
+    node.dataset.bold = node.textContent; // see app.css
+    return node;
+  });
   const rows = [0, 1, 2].map((index) => {
     const name = element('span'), slider = range(1, 1), number = element('input', { type: 'number', min: 0 });
     slider.addEventListener('input', () => moveValue(index, Number(slider.value)));
