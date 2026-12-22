@@ -15,6 +15,16 @@ export function element(tag, properties = {}, ...children) {
 
 export const button = (text, onclick, properties) => element('button', { type: 'button', textContent: text, onclick, ...properties });
 
+// Opens a window from the click on a button. On closing, the window gives the focus back
+// to that button: when the mouse opened it, the button lets it go too, so that it does not
+// stay outlined. From the keyboard it keeps it, so as not to lose the place.
+export function openDialog(dialog, click) {
+  const opener = click.currentTarget;
+  dialog.showModal();
+  if (click.detail === 0) return; // Enter or Space
+  dialog.addEventListener('close', () => { if (document.activeElement === opener) opener.blur(); }, { once: true });
+}
+
 // A copy of the picture. It is a canvas because it shows at once, while an image would
 // blink when the mockups are drawn again and again.
 function copyPicture({ canvas, background }, behind, maxWidth) {

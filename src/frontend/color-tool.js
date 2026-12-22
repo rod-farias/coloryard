@@ -4,7 +4,7 @@
 // the colors that combine with it, its contrast with another, and colors by name.
 import { createColorPicker } from './color-picker.js';
 import { createContrastView } from './contrast-view.js';
-import { $, button, element } from './dom.js';
+import { $, button, element, openDialog } from './dom.js';
 import { FORMATS, readCode } from './engine/codes.js';
 import { formatHex, parseHex } from './engine/color.js';
 import { nearestNamed, searchNamed } from './engine/named-colors.js';
@@ -159,9 +159,9 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
 
   // --- All the recent colors, in a window
 
-  function openAllRecent() {
+  function openAllRecent(click) {
     drawAllRecent();
-    $('recent-dialog').showModal();
+    openDialog($('recent-dialog'), click);
     $('recent-dialog').focus(); // the window, so that no color looks chosen; Tab goes to the first
     $('recent-all').scrollTop = 0;
   }

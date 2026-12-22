@@ -2,7 +2,7 @@
 import { createAdjustPanel } from './adjust-panel.js';
 import { createColorPopover } from './color-popover.js';
 import { createColorTool } from './color-tool.js';
-import { $, button, element, mockup, oncePerFrame } from './dom.js';
+import { $, button, element, mockup, oncePerFrame, openDialog } from './dom.js';
 import { isAdjusted, UNADJUSTED } from './engine/adjust.js';
 import { formatHex, parseHex } from './engine/color.js';
 import { exportCss } from './engine/css.js';
@@ -410,7 +410,7 @@ const panel = createAdjustPanel(() => open.history, {
 drawEyedropper($('eyedropper'));
 drawEyedropper($('tool-eyedropper'));
 drawGear($('show-settings'));
-$('show-settings').addEventListener('click', () => $('settings').showModal());
+$('show-settings').addEventListener('click', (event) => openDialog($('settings'), event));
 $('eyedropper').addEventListener('click', () => pickFromScreen(MAX_COLORS, setStart));
 $('surprise').addEventListener('click', () => setStart([randomColor()]));
 $('show-start').addEventListener('click', () => show('start'));
