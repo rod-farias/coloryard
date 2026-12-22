@@ -241,16 +241,18 @@ figcaption { margin-bottom: 4px; color: var(--ui-muted); }
 .sample code { overflow: hidden; font-size: 12px; text-align: center; }
 .sample.current { border-color: var(--ui-line); }
 #contrast-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 14px; }
-.contrast-field { display: grid; grid-template-columns: 56px 190px 40px; gap: 6px 8px; }
+.contrast-field { display: grid; grid-template-columns: 56px 150px 40px; gap: 6px 8px; }
 .contrast-field b { grid-column: 1; }
 .contrast-field .note { grid-column: 2 / -1; align-self: end; }
 .contrast-swatch { min-height: 40px; padding: 0; }
 .contrast-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ui-text); }
 .contrast-field input { min-width: 0; font-family: ui-monospace, monospace; }
 .contrast-field [aria-invalid="true"] { border-color: var(--ui-error); }
-.contrast-result { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; margin-bottom: 20px; padding: 14px; background: var(--ui-page); border-radius: 10px; }
-#contrast-example { display: flex; flex-direction: column; justify-content: center; align-items: start; gap: 10px; padding: 24px; border: 1px solid var(--ui-line); border-radius: 8px; }
-#contrast-example h3 { font-size: 26px; }
+/* The example and how color-blind people see it on the left, the results on the right. */
+.contrast-result { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; padding: 14px; background: var(--ui-page); border-radius: 10px; }
+#contrast-example { display: flex; flex-direction: column; align-items: start; gap: 6px; padding: 16px; border: 1px solid var(--ui-line); border-radius: 8px; }
+#contrast-example h3 { font-size: 22px; }
+.contrast-seen > h3 { margin: 10px 0 4px; font-size: 14px; }
 #contrast-example p { margin: 0; }
 #contrast-button { padding: 6px 14px; border: 2px solid; border-radius: 6px; font-weight: 600; }
 #contrast-ratio { margin: 0 0 6px; font-size: 30px; font-weight: 700; }
@@ -260,9 +262,9 @@ figcaption { margin-bottom: 4px; color: var(--ui-muted); }
 #contrast-fixes { display: flex; flex-wrap: wrap; gap: 8px; }
 #contrast-fixes button { display: flex; align-items: center; gap: 8px; }
 #contrast-fixes i { width: 20px; height: 20px; border: 1px solid var(--ui-line); border-radius: 4px; }
-#contrast-vision { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 8px; }
-#contrast-vision li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; }
-#contrast-vision div { flex-basis: 100%; margin-bottom: 4px; padding: 14px; border: 1px solid var(--ui-line); border-radius: 8px; font-weight: 600; }
+#contrast-vision { display: grid; gap: 4px; }
+#contrast-vision li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; font-size: 13px; }
+#contrast-vision div { flex-basis: 100%; margin-bottom: 2px; padding: 6px 10px; border: 1px solid var(--ui-line); border-radius: 6px; font-weight: 600; }
 @media (max-width: 760px) { .contrast-result { grid-template-columns: 1fr; } }
 
 /* The panel that opens beside a color. */
