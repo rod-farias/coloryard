@@ -171,11 +171,11 @@ figcaption { margin-bottom: 4px; color: var(--ui-muted); }
 #tool-name { margin: 0; color: var(--ui-muted); }
 .name { display: inline-flex; align-items: center; gap: 6px; padding: 1px 8px; color: var(--ui-text); }
 .name i { width: 14px; height: 14px; border: 1px solid var(--ui-line); border-radius: 3px; }
-#tool-codes { display: grid; gap: 6px; margin-bottom: 14px; }
+#tool-codes { display: grid; gap: 6px; }
 #tool-codes button { display: grid; grid-template-columns: 64px auto 1fr; align-items: baseline; gap: 10px; width: 100%; padding: 6px 12px; text-align: left; }
 #tool-codes b { font-weight: 600; }
 .note { color: var(--ui-muted); font-size: 13px; text-align: right; }
-.tool-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.tool-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 #tool-recent { margin-top: 16px; }
 .recent { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .recent button { display: block; width: 30px; height: 30px; padding: 0; }
@@ -206,7 +206,7 @@ figcaption { margin-bottom: 4px; color: var(--ui-muted); }
 .harmony-head p { margin: 0; }
 .harmony-head label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .harmony-head input { width: 17px; height: 17px; margin: 0; accent-color: var(--ui-muted); }
-#harmonies { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; margin-bottom: 20px; }
+#harmonies { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 14px; margin-bottom: 20px; }
 #harmonies li { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--ui-panel); border-radius: 10px; }
 #harmonies p { flex: 1; margin: 0; color: var(--ui-muted); }
 #harmonies li > button { align-self: start; padding: 4px 10px; font-size: 13px; }

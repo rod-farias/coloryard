@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The Color tab: one color, its codes in other programs and, below, one of three tools:
+// The Color tab: one color and, below it, one of four views: its codes in other programs,
 // the colors that combine with it, its contrast with another, and colors by name.
 import { createColorPicker } from './color-picker.js';
 import { createContrastView } from './contrast-view.js';
@@ -101,14 +101,15 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
   });
   $('tool-codes').append(...codes.map(({ node }) => element('li', {}, node)));
 
-  // --- Tools below
+  // --- Views below the color
 
   const views = {
+    codes: { draw() {} }, // drawn with the color
     harmony: createHarmonyView({ open: (color) => open(color), create(colors) { remember(); create(colors); } }),
     contrast: createContrastView({ open: (color) => open(color), pickFromScreen }),
     names: { draw() {} }, // the list does not depend on the color
   };
-  let view = 'harmony';
+  let view = 'codes';
   const tabs = [...$('tool-tabs').children];
   for (const tab of tabs) tab.addEventListener('click', () => { view = tab.value; drawView(); });
 
