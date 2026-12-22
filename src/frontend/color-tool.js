@@ -237,6 +237,17 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
   });
   $('choice-cancel').addEventListener('click', () => choice.finish(null));
 
+  // --- The picker side stays in view while the page scrolls, when it fits in the window
+
+  const tool = document.querySelector('.tool'), side = tool.firstElementChild;
+  const oneColumn = matchMedia('(max-width: 900px)');
+  function pin() {
+    const margin = parseFloat(getComputedStyle(side).getPropertyValue('--pin-margin'));
+    tool.classList.toggle('pinned', !oneColumn.matches && side.offsetHeight + 2 * margin <= innerHeight);
+  }
+  new ResizeObserver(pin).observe(side);
+  addEventListener('resize', pin);
+
   return {
     open,
     // Shows a bar to take the color back to where it is needed. `newChoice` is
