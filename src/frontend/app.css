@@ -26,7 +26,9 @@ button:hover { border-color: var(--ui-text); }
 nav { display: flex; gap: 6px; margin-right: auto; }
 nav button { border-color: transparent; background: none; }
 nav [aria-current] { font-weight: 600; background: var(--ui-page); }
-#library-count { color: var(--ui-muted); font-weight: 400; }
+/* How many palettes are saved, in a small badge raised beside the name. */
+#library-count { display: inline-block; min-width: 18px; height: 18px; position: relative; top: -6px; margin-left: 3px; padding: 0 5px; border-radius: 9px; background: var(--ui-text); color: var(--ui-panel); font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; }
+#library-count:empty { display: none; }
 .icon { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border-color: transparent; background: none; }
 .icon svg { width: 22px; height: 22px; }
 
