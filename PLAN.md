@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-22): version 0.10.0 goes from one to five colors, or an image, to a saved palette, exported to PowerPoint, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; the images of 0.8.0 and the picker of 0.9.0 have not been tried there yet. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-22): version 0.10.1 goes from one to five colors, or an image, to a saved palette, exported to PowerPoint, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; the images of 0.8.0 and the picker of 0.9.0 have not been tried there yet. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -149,13 +149,28 @@ To be chosen with the maintainer.
 Pending:
 
 - Try the ways to bring an image in (0.8.0) and the color picker (0.9.0) on Wayland and on Windows, where the sliders have a style of their own.
+- Try a high DPI or scale on Wayland and on Windows (0.10.1): whether the window opens big enough for the Codes and Contrast views, and whether the eyedropper shows the screen at its true size. The fixes of 0.10.1 only act on X11, where WebKit enlarges the page by itself; elsewhere nothing should change.
 - **Edges of logos in the examples**, seen by the maintainer on 2026-12-21: the image inside the mockups, when it is a logo, has edges that are too sharp, which makes the example look a little clumsy. Perhaps they can be softened. It may be an exaggeration: decide after trying more images. To look at first: how the image is made smaller, in `src/frontend/image-reader.js` and in `copyPicture` of `src/frontend/dom.js`, where the browser then scales the canvas again.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen.
 
 Not from Coloryard: in the Windows virtual machine the pointer disappears near the left edge of the screen, at any scale. It happens in Notepad too, so it comes from the virtual machine. In Coloryard the magnifier goes on working.
 
+Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its option that moves full-screen windows to a workspace of their own, the eyedropper goes to a new workspace, and when a color is picked the main window comes back there instead of on the original one. Coloryard cannot tell its window apart from other full-screen windows (tinyjs has no window types), and covering the screen without full screen could leave the XFCE panel above the frozen image. To be fixed in xfspaces, by bringing back the windows of the same application when full screen ends.
+
 Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
+
+## Done: fixes for high DPI (0.10.1)
+
+Found by the maintainer on 2026-12-22 on a laptop with XFCE at 120 DPI, and checked with `tools/offscreen.sh` on X11 at 96 and 120 DPI, in English and Spanish.
+
+- **Window:** on X11 above 96 DPI, WebKit enlarges the page but not the window, so 1180×720 gave the page only 944×576. The window now grows by the same factor when it opens, within the free part of its screen: 1475×900 at 120 DPI. See `src/frontend/window-size.js`.
+- **Colors, in Spanish:** the hint and the two buttons of the left side took two lines each, so the **Codes** view needed a scroll bar even at 96 DPI. The left side takes 38 % of the width instead of 35 %.
+- **Palettes:** above 96 DPI, WebKitGTK compares `@container` queries with the width before the enlargement, so three proposals went on a row where two fit, and the third was cut. The columns are counted in `app.js` instead.
+- **Eyedropper:** the frozen screen was drawn 25 % too large at 120 DPI. The page now takes the enlargement from `devicePixelRatio` and the scale tinyjs knows, which the backend sends only on X11.
+- **Contrast:** it fits the window without scrolling, even when the pair fails and the closest colors are suggested, with about 5 px to spare. Text and Background go on one row, and how color-blind people see the pair goes under the example, beside the results.
+
+Not tried on Wayland or Windows.
 
 ## Done: a tidier window (0.10.0)
 
