@@ -142,7 +142,10 @@ export function createEyedropper(app, {
     if (pick !== current) return discardShot(pick);
     // Access to this one file, instead of to the whole folder.
     const grant = await app.files.grant(WINDOW, pick.shot.path, { kind: 'file' });
-    app.window(WINDOW).push('freeze', { grant, region: pick.region, viewWidth: pick.screen.width, max: pick.max });
+    // Only on X11, the one place where WebKit enlarges the page by itself; see freeze()
+    // in the eyedropper page.
+    const scale = windows || wayland ? undefined : pick.screen.scale;
+    app.window(WINDOW).push('freeze', { grant, region: pick.region, viewWidth: pick.screen.width, scale, max: pick.max });
   }
 
   return {

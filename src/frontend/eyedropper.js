@@ -93,14 +93,19 @@ function moveTo(newX, newY) {
   redraw();
 }
 
-async function freeze({ grant, region, viewWidth, max: most }) {
+async function freeze({ grant, region, viewWidth, scale, max: most }) {
   max = most;
   picked = [];
   const file = await (await tiny.files.fromGrant(grant)).getFile();
   const bitmap = await createImageBitmap(file, region.x, region.y, region.width, region.height);
   ({ width, height } = region);
+  // On X11 above 96 DPI, WebKit enlarges the page, and its devicePixelRatio, but tinyjs
+  // keeps the scale of the screen: then the screen is narrower in CSS pixels than tinyjs
+  // says. The hidden window cannot measure it: its page has no width yet. `scale` comes
+  // only on X11.
+  const pageZoom = scale ? devicePixelRatio / scale : 1;
   // With fractional scaling, devicePixelRatio is rounded up on Wayland.
-  const ratio = width / viewWidth;
+  const ratio = width / (viewWidth / pageZoom);
   dpr = Math.abs(ratio - devicePixelRatio) < .01 ? devicePixelRatio : ratio;
   Object.assign(image.canvas, { width, height });
   image.canvas.style.width = width / dpr + 'px';
