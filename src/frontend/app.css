@@ -181,7 +181,13 @@ figcaption { margin-bottom: 4px; color: var(--ui-muted); }
 #tool-recent { margin-top: 16px; }
 .recent { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .recent button { display: block; width: 30px; height: 30px; padding: 0; }
-.recent .all { width: auto; padding: 0 10px; }
+/* The twelve shown always fit on one row, however wide the side is. */
+#recent { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
+#recent button { width: 100%; height: auto; aspect-ratio: 1; border-radius: 4px; }
+.recent-head { display: flex; align-items: baseline; gap: 10px; }
+.recent-head h3 { flex: 1; }
+.link { padding: 0; border: 0; border-radius: 0; background: none; color: var(--ui-muted); text-decoration: underline; text-underline-offset: 2px; }
+.link:hover { color: var(--ui-text); }
 .names-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 #names-search { width: 260px; }
 #names-empty { color: var(--ui-muted); }

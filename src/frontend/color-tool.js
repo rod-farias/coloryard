@@ -155,10 +155,8 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
     const recent = readRecent();
     $('tool-recent').hidden = recent.length === 0;
     $('recent').replaceChildren(...recent.slice(0, SHOWN_RECENT).map((hex) => recentItem(hex, () => open(parseHex(hex), { keep: false }))));
-    if (recent.length > SHOWN_RECENT) {
-      const all = button(t.ui.recentAll.replace('{n}', recent.length), openAllRecent, { className: 'all', ariaHasPopup: 'dialog' });
-      $('recent').append(element('li', {}, all));
-    }
+    $('recent-more').hidden = recent.length <= SHOWN_RECENT;
+    $('recent-more').textContent = t.ui.recentAll.replace('{n}', recent.length);
     if ($('recent-dialog').open) drawAllRecent();
   }
 
@@ -182,12 +180,14 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
     })));
   }
 
+  $('recent-more').addEventListener('click', openAllRecent);
+
   $('recent-trim').addEventListener('click', (click) => {
     const recent = readRecent();
     writeRecent(recent.slice(0, SHOWN_RECENT));
     $('recent-dialog').close();
     drawRecent();
-    // The button that opened the window is gone. From the keyboard, the place is the last color.
+    // The link that opened the window is hidden now. From the keyboard, the place is the last color.
     if (click.detail === 0) $('recent').lastElementChild.firstChild.focus();
     else document.activeElement.blur();
     // Colors used in the meantime stay first.
