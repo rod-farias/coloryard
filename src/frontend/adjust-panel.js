@@ -66,6 +66,14 @@ export function createAdjustPanel(getHistory, { onChange, onDone }, pickFromScre
       color: () => getHistory().now[role] ?? shown[role],
       onInput: (rgb) => chooseColor(role, rgb, role),
       onDone: endGroup,
+      begin() {
+        const history = getHistory(), mark = history.mark();
+        return () => {
+          history.back(mark);
+          message = null;
+          onChange();
+        };
+      },
     }));
     code.addEventListener('change', () => {
       const rgb = parseColor(code.value);

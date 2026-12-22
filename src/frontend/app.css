@@ -251,6 +251,7 @@ figcaption { margin-bottom: 4px; color: var(--ui-muted); }
 #color-popover .recent { margin: 0; }
 #color-popover .recent button { width: 19px; height: 24px; border-radius: 4px; }
 #color-popover .more { justify-self: start; padding: 4px 10px; font-size: 13px; }
+.popover-buttons { display: flex; justify-content: flex-end; gap: 8px; padding-top: 10px; border-top: 1px solid var(--ui-line); }
 
 /* Choosing a color for another view. It stays in sight. */
 #choice { position: sticky; top: 8px; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 14px; padding: 10px 14px; background: var(--ui-panel); border: 2px solid var(--ui-text); border-radius: 10px; }

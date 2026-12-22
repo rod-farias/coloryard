@@ -122,6 +122,8 @@ export default {
     harmonyHint: 'Haz clic en un color para elegirlo.',
     harmonyVivid: 'Más vivos',
     popoverMore: 'Elegir con la herramienta completa',
+    popoverCancel: 'Cancelar',
+    popoverOk: 'Aceptar',
     newColor: 'Color nuevo',
     choosing: 'Eligiendo: {what}',
     choosingLabel: 'Color que se está eligiendo',

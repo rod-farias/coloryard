@@ -44,3 +44,18 @@ test('tells whether a drag is under way', () => {
   history.set(3);
   assert.equal(history.grouping, false);
 });
+
+test('goes back to a mark as if nothing had happened since', () => {
+  const history = createHistory('a');
+  history.set('b');
+  history.undo();
+  const mark = history.mark();
+  history.set('c', 'drag');
+  history.set('d', 'drag');
+  history.endGroup();
+  history.set('e');
+  history.back(mark);
+  assert.deepEqual([history.now, history.canUndo, history.canRedo], ['a', false, true]);
+  history.redo();
+  assert.equal(history.now, 'b');
+});

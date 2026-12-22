@@ -22,7 +22,7 @@ export function colorButton() {
 // goes on choosing in the Color tab: it receives { anchor, what, rgb, use }, where
 // `use(rgb)` changes the color. Returns { toggle, refresh, close, translate }.
 export function createColorPopover({ pickFromScreen, openTool }) {
-  let opened = null; // { anchor, what, color, onInput, onDone }; see `toggle`
+  let opened = null; // { anchor, what, color, onInput, onDone, undo }; see `toggle`
   let busy = false; // a change is under way, so the picker is ahead of the app
   let changed = false;
   let t = null;
@@ -45,8 +45,17 @@ export function createColorPopover({ pickFromScreen, openTool }) {
     close();
     openTool({ anchor, what, rgb: color(), use(rgb) { onInput(rgb); onDone(); } });
   }, { className: 'more' });
+  const cancel = button('', () => {
+    const { undo } = opened;
+    changed = false; // nor is it a recent color
+    busy = false;
+    undo();
+    close({ focus: true });
+  });
+  const accept = button('', () => close({ focus: true }));
   drawEyedropper(eyedropper);
-  panel.append(picker.box, element('div', { className: 'popover-code' }, code, eyedropper), recent, more);
+  panel.append(picker.box, element('div', { className: 'popover-code' }, code, eyedropper), recent, more,
+    element('div', { className: 'popover-buttons' }, cancel, accept));
 
   // A color chosen in one step.
   function choose(rgb) {
@@ -107,13 +116,13 @@ export function createColorPopover({ pickFromScreen, openTool }) {
     if (focus) anchor.focus();
   }
 
-  // Before the others: Esc closes only the panel, not the view behind it.
+  // Before the others: Esc cancels only the panel, not the view behind it.
   addEventListener('keydown', (event) => {
     if (!opened) return;
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopImmediatePropagation();
-      close({ focus: true });
+      cancel.click();
     } else if (event.key === 'Tab') {
       // The panel is at the end of the page, so Tab goes around inside it.
       const stops = [...panel.querySelectorAll('button, input, [tabindex]')].filter((node) => node.offsetParent);
@@ -132,11 +141,13 @@ export function createColorPopover({ pickFromScreen, openTool }) {
     // Opens the panel beside `anchor`, or closes it if it was there. `color()` returns
     // the color now in the app, `onInput(rgb)` receives each change and `onDone()` tells
     // when the person lets go. `label` names the panel, and `what()` just the color.
-    toggle({ anchor, label, what, color, onInput, onDone = () => {} }) {
+    // `begin()` is called on opening, and returns how to undo all that changes until
+    // the panel closes, for Cancel. A click outside it keeps the changes, as OK does.
+    toggle({ anchor, label, what, color, onInput, onDone = () => {}, begin = () => () => {} }) {
       const again = opened?.anchor === anchor;
       close({ focus: again });
       if (again) return;
-      opened = { anchor, what, color, onInput, onDone };
+      opened = { anchor, what, color, onInput, onDone, undo: begin() };
       changed = false;
       anchor.ariaExpanded = 'true';
       panel.ariaLabel = label;
@@ -155,6 +166,8 @@ export function createColorPopover({ pickFromScreen, openTool }) {
       eyedropper.ariaLabel = eyedropper.title = t.ui.toolEyedropper;
       recent.ariaLabel = t.ui.recent;
       more.textContent = t.ui.popoverMore;
+      cancel.textContent = t.ui.popoverCancel;
+      accept.textContent = t.ui.popoverOk;
     },
   };
 }

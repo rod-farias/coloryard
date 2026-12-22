@@ -25,6 +25,10 @@ export function createPaletteInput(onChange, popover) {
       what: () => (index < colors.length ? t.ui.picker.replace('{n}', index + 1) : t.ui.newColor),
       color: () => colors[index] ?? colors.at(-1), // a new one starts from the last
       onInput: (rgb) => change(colors.toSpliced(index, 1, rgb)),
+      begin() {
+        const before = colors;
+        return () => change(before); // a new one goes away again
+      },
     }));
     remove.addEventListener('click', () => {
       change(colors.toSpliced(index, 1));

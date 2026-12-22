@@ -17,6 +17,14 @@ export function createHistory(first) {
       group = newGroup;
     },
     endGroup() { group = null; },
+    // The state now, to come back to it with `back` as if nothing had happened since.
+    mark() { return { now, past: [...past], future: [...future] }; },
+    back(mark) {
+      now = mark.now;
+      past = [...mark.past];
+      future = [...mark.future];
+      group = null;
+    },
     undo() {
       if (!past.length) return;
       future.push(now);
