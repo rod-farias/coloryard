@@ -32,6 +32,7 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
   let message = null; // { key, what }, or null for the hint
   let typing = false;
   let choice = null; // see `choose`
+  const tool = document.querySelector('.tool');
 
   const picker = createColorPicker(
     (color) => { message = null; show(color); },
@@ -133,7 +134,10 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
     $('names-empty').hidden = colors.length > 0;
     $('names').replaceChildren(...colors.map((color) => {
       const name = list === 'css' ? color.css : color.dotnet;
-      const node = button('', () => { open(color.rgb); scrollTo(0, 0); }, { className: 'color' });
+      const node = button('', () => {
+        open(color.rgb);
+        if (!tool.classList.contains('pinned')) scrollTo(0, 0); // otherwise the color is in view
+      }, { className: 'color' });
       node.append(swatch(color.rgb), element('span', { textContent: name }), element('code', { textContent: color.hex }));
       return element('li', {}, node);
     }));
@@ -239,7 +243,7 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
 
   // --- The picker side stays in view while the page scrolls, when it fits in the window
 
-  const tool = document.querySelector('.tool'), side = tool.firstElementChild;
+  const side = tool.firstElementChild;
   const oneColumn = matchMedia('(max-width: 900px)');
   function pin() {
     const margin = parseFloat(getComputedStyle(side).getPropertyValue('--pin-margin'));
