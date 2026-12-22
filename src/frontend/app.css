@@ -205,6 +205,8 @@ figcaption { margin-bottom: 4px; color: var(--ui-muted); }
 .picker-row { display: grid; grid-template-columns: 84px 1fr 78px; align-items: center; gap: 10px; }
 .picker-row span { color: var(--ui-muted); }
 .picker-row [type="number"] { width: 100%; padding: 4px 6px; }
+/* The number boxes as close as the boxes of the codes beside them. */
+#tool-picker .picker-row + .picker-row { margin-top: -6px; }
 /* The picker side stays in view while the page scrolls, when it fits: see color-tool.js. */
 .tool { --pin-margin: 16px; --pin-top: 0px; } /* --pin-top: see color-tool.js */
 .tool > .tool-side:first-child { align-self: start; }
