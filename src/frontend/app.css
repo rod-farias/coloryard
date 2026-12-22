@@ -158,7 +158,7 @@ figcaption { margin-bottom: 4px; color: var(--ui-muted); }
 
 /* The Color tab. */
 /* The picker gains nothing from more width: the tools on the right take what is left. */
-.tool { display: grid; grid-template-columns: clamp(300px, 35%, 420px) minmax(0, 1fr); gap: 18px 28px; margin: 10px 0 0; padding: 16px; background: var(--ui-panel); border-radius: 10px; }
+.tool { display: grid; grid-template-columns: clamp(300px, 35%, 420px) minmax(0, 1fr); gap: 18px 28px; padding: 16px; background: var(--ui-panel); border-radius: 10px; }
 .tool-side { min-width: 0; }
 .tool .inputs { margin-top: 0; }
 #tool-code { flex: 1; min-width: 120px; font-family: ui-monospace, monospace; }
