@@ -4,7 +4,9 @@
 // mockups.css with the variables that cssVariables() gives. `t` is the `sample`
 // part of a locale: fixed texts of ours, so they are not escaped. With `picture` they
 // are taller and leave a place for an image, which mockup() in dom.js fills.
-const bars = `<div class="m-bars">${[62, 88, 48, 74, 38, 56].map((height, i) => `<i style="height:${height}%;background:var(--color-chart-${i + 1})"></i>`).join('')}</div>`;
+// Each bar fills the height of the chart and paints its own part, so that its height
+// does not hang on that of the card, which WebKit does not always know at the first go.
+const bars = `<div class="m-bars">${[62, 88, 48, 74, 38, 56].map((height, i) => `<i style="background:linear-gradient(to top,var(--color-chart-${i + 1}) ${height}%,transparent 0)"></i>`).join('')}</div>`;
 const button = (text, kind = '') => `<span class="m-button ${kind}">${text}</span>`;
 const pill = (text, kind = '') => `<span class="m-pill ${kind}">${text}</span>`;
 const link = (text) => `<span class="m-link">${text}</span>`;

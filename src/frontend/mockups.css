@@ -31,7 +31,7 @@
 .m-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; padding: 10px 12px; min-height: 112px; }
 .m-card b { display: block; margin-top: 4px; }
 .mockup .m-card p { color: var(--color-text); }
-.m-bars { display: flex; align-items: flex-end; gap: 6px; height: 100%; min-height: 88px; border-bottom: 1px solid var(--color-border-strong); }
+.m-bars { display: flex; gap: 6px; height: 100%; min-height: 88px; border-bottom: 1px solid var(--color-border-strong); }
 .m-bars i { flex: 1; }
 .m-app { display: flex; }
 .m-side { flex: none; width: 124px; padding: 12px 8px; display: flex; flex-direction: column; gap: 4px; background: var(--color-surface); border-right: 1px solid var(--color-border); }
