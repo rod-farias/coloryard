@@ -2,7 +2,7 @@
 import { createAdjustPanel } from './adjust-panel.js';
 import { createColorPopover } from './color-popover.js';
 import { createColorTool } from './color-tool.js';
-import { $, button, element, mockup, oncePerFrame, openDialog } from './dom.js';
+import { $, button, createTabs, element, mockup, oncePerFrame, openDialog, showTabs } from './dom.js';
 import { isAdjusted, UNADJUSTED } from './engine/adjust.js';
 import { formatHex, parseHex } from './engine/color.js';
 import { exportCss } from './engine/css.js';
@@ -242,7 +242,7 @@ function drawDetail(options) {
 
 function draw(options) {
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t.ui[node.dataset.text];
-  for (const node of document.querySelectorAll('.tool-tabs button, [role="tab"]')) node.dataset.bold = node.textContent; // see app.css
+  for (const node of document.querySelectorAll('[role="tab"]')) node.dataset.bold = node.textContent; // see app.css
   for (const node of document.querySelectorAll('[data-label]')) node.ariaLabel = t.ui[node.dataset.label];
   $('eyedropper').title = t.ui.eyedropper;
   $('show-settings').title = t.ui.settings;
@@ -296,7 +296,7 @@ function goBack() {
 }
 
 function drawStart() {
-  for (const tab of $('start-modes').children) tab.ariaPressed = String(tab.value === mode);
+  showTabs(startTabs, mode);
   $('color-form').hidden = mode !== 'colors';
   $('image-empty').hidden = mode !== 'image' || imagePanel.hasImage();
   $('choose').hidden = proposals.length === 0;
@@ -443,7 +443,7 @@ drawGear($('show-settings'));
 $('show-settings').addEventListener('click', (event) => openDialog($('settings'), event));
 $('eyedropper').addEventListener('click', () => pickFromScreen(MAX_COLORS, (colors) => setStart(colors, 'colors')));
 $('surprise').addEventListener('click', () => setStart([randomColor()], 'colors'));
-for (const tab of $('start-modes').children) tab.addEventListener('click', () => showMode(tab.value));
+const startTabs = createTabs($('start-modes'), showMode);
 $('show-start').addEventListener('click', () => show('start'));
 $('show-color').addEventListener('click', () => show('color'));
 $('show-library').addEventListener('click', () => show('library'));

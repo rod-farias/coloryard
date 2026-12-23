@@ -4,7 +4,7 @@
 // the colors that combine with it, its contrast with another, and colors by name.
 import { createColorPicker } from './color-picker.js';
 import { createContrastView } from './contrast-view.js';
-import { $, button, element, openDialog } from './dom.js';
+import { $, button, createTabs, element, openDialog, showTabs } from './dom.js';
 import { FORMATS, readCode } from './engine/codes.js';
 import { formatHex, parseHex } from './engine/color.js';
 import { nearestNamed, searchNamed } from './engine/named-colors.js';
@@ -111,27 +111,11 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
     names: { draw() {} }, // the list does not depend on the color
   };
   let view = 'codes';
-  const tabs = [...$('tool-tabs').children];
-  for (const tab of tabs) tab.addEventListener('click', () => { view = tab.value; drawView(); });
-  // The arrows move between the tabs, as in any program; Tab goes on to the view.
-  $('tool-tabs').addEventListener('keydown', (event) => {
-    const at = tabs.findIndex((tab) => tab.value === view);
-    const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: tabs.length - 1 }[event.key];
-    if (to === undefined) return;
-    event.preventDefault();
-    const tab = tabs[(to + tabs.length) % tabs.length];
-    view = tab.value;
-    drawView();
-    tab.focus();
-  });
+  const tabs = createTabs($('tool-tabs'), (value) => { view = value; drawView(); });
 
   function drawView() {
-    for (const tab of tabs) {
-      const chosen = tab.value === view;
-      tab.ariaSelected = String(chosen);
-      tab.tabIndex = chosen ? 0 : -1;
-      $(`tool-${tab.value}`).hidden = !chosen;
-    }
+    showTabs(tabs, view);
+    for (const tab of tabs) $(`tool-${tab.value}`).hidden = tab.value !== view;
     views[view].draw(rgb, t);
   }
 

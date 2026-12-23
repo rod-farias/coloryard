@@ -18,9 +18,9 @@
 </header>
 <main>
   <section id="start">
-    <div id="start-modes" class="tool-tabs" role="group" data-label="startFrom">
-      <button type="button" value="colors" data-text="fromColors"></button>
-      <button type="button" value="image" data-text="fromImage"></button>
+    <div id="start-modes" class="tabs" role="tablist" data-label="startFrom">
+      <button type="button" role="tab" value="colors" aria-controls="color-form" data-text="fromColors"></button>
+      <button type="button" role="tab" value="image" aria-controls="image-empty image-panel" data-text="fromImage"></button>
     </div>
     <form id="color-form">
       <div class="inputs">

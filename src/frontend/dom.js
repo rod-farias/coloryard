@@ -15,6 +15,31 @@ export function element(tag, properties = {}, ...children) {
 
 export const button = (text, onclick, properties) => element('button', { type: 'button', textContent: text, onclick, ...properties });
 
+// A row of tabs: buttons with role="tab" and a value. A click or the arrows, Home and End
+// choose one, as in any program; Tab goes on to what the tab shows. `choose(value)` must
+// call showTabs to mark it.
+export function createTabs(list, choose) {
+  const tabs = [...list.children];
+  for (const tab of tabs) tab.addEventListener('click', () => choose(tab.value));
+  list.addEventListener('keydown', (event) => {
+    const at = tabs.findIndex((tab) => tab.ariaSelected === 'true');
+    const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: tabs.length - 1 }[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    const tab = tabs[(to + tabs.length) % tabs.length];
+    choose(tab.value);
+    tab.focus();
+  });
+  return tabs;
+}
+
+export function showTabs(tabs, value) {
+  for (const tab of tabs) {
+    tab.ariaSelected = String(tab.value === value);
+    tab.tabIndex = tab.value === value ? 0 : -1;
+  }
+}
+
 // Opens a window from the click on a button. On closing, the window gives the focus back
 // to that button: when the mouse opened it, the button lets it go too, so that it does not
 // stay outlined. From the keyboard it keeps it, so as not to lose the place.
