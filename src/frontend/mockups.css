@@ -57,6 +57,10 @@
 .m-side .on { font-weight: 600; background: var(--color-primary-soft); color: var(--color-on-primary-soft); }
 .m-main { flex: 1; min-width: 0; padding: 12px; }
 .mockup .m-main > p { font-size: 12px; margin: 8px 0; }
+/* A switch, turned on. */
+.m-toggle { display: flex; align-items: center; gap: 8px; margin: 4px 0 14px; font-size: 13px; }
+.m-toggle i { position: relative; width: 30px; height: 17px; border-radius: 9px; background: var(--color-primary-fill); }
+.m-toggle i::after { content: ""; position: absolute; top: 2px; right: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--color-on-primary-fill); }
 .m-tools { display: flex; gap: 8px; margin-bottom: 10px; white-space: nowrap; }
 .m-field { flex: 1; min-width: 0; overflow: hidden; padding: 6px 9px; background: var(--color-surface); color: var(--color-text-muted); border: 1px solid var(--color-border-strong); border-radius: 5px; }
 .m-table { background: var(--color-surface); border: 1px solid var(--color-border); }
@@ -75,5 +79,5 @@
 .m-body { flex: 1; display: flex; gap: 16px; align-items: center; font-size: 15px; }
 .m-body ul { flex: 1; padding-left: 18px; list-style: disc; }
 .m-body li::marker { color: var(--color-accent); }
-.m-body .m-bars { flex: 1; height: 160px; }
+.m-body .m-bars { flex: 1; height: 240px; }
 .m-foot { display: flex; justify-content: space-between; color: var(--color-text-muted); font-size: 12px; }

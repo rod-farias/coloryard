@@ -230,7 +230,7 @@ export default {
     delete: 'Delete',
     approve: 'Approve',
     slideTitle: 'Sales grew in every region',
-    points: ['Two new offices', 'Online sales up 18%', 'Costs stayed flat'],
+    points: ['Two new offices', 'Online sales up 18%', 'Costs stayed flat', 'Satisfaction at 92%'],
     review: 'Annual review',
     cookies: 'This site uses cookies.',
     cookiesOk: 'OK',
@@ -238,6 +238,7 @@ export default {
     appTitle: 'Northwind Orders',
     periods: ['This week', 'This month', 'This year'],
     settings: 'Settings',
+    notify: 'Email the customer',
   },
   proposals: {
     faithful: { name: 'Faithful', about: 'Your colors, just as they are.' },

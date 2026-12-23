@@ -47,6 +47,6 @@ export const application = (t, picture) => `${start(picture, 'm-app')}${titleBar
 <div class="m-main"><div class="m-tools"><span class="m-field">${t.search}</span>${button(t.newOrder)}</div>${radios(t)}
 <div class="m-table"><div class="m-row m-head">${box(false)}<span>${t.order}</span><span>${t.customer}</span><span>${t.status}</span></div>
 ${row(1041, 'A. Rivera', pill(t.paid, 'success'))}${row(1042, 'L. Chen', pill(t.pending, 'warning'), 'selected')}${row(1043, 'S. Okafor', pill(t.failed, 'error'))}</div>
-<p>${t.count}</p>${button(t.delete, 'error')} ${button(t.approve, 'success')}</div></div></div>`;
+<p>${t.count}</p><div class="m-toggle"><i></i>${t.notify}</div>${button(t.delete, 'error')} ${button(t.approve, 'success')}</div></div></div>`;
 
 export const slide = (t, picture) => `${start(picture, 'm-slide')}<h3>${t.slideTitle}</h3>${place(picture, 'surface')}<div class="m-body"><ul>${t.points.map((point) => `<li>${point}</li>`).join('')}</ul>${bars}</div><div class="m-foot"><span>${t.review}</span><span>7</span></div></div>`;

@@ -230,7 +230,7 @@ export default {
     delete: 'Eliminar',
     approve: 'Aprobar',
     slideTitle: 'Las ventas crecieron en cada región',
-    points: ['Dos oficinas nuevas', 'Ventas en línea: +18 %', 'Costos estables'],
+    points: ['Dos oficinas nuevas', 'Ventas en línea: +18 %', 'Costos estables', 'Satisfacción: 92 %'],
     review: 'Informe anual',
     cookies: 'Este sitio usa cookies.',
     cookiesOk: 'Aceptar',
@@ -238,6 +238,7 @@ export default {
     appTitle: 'Pedidos Northwind',
     periods: ['Esta semana', 'Este mes', 'Este año'],
     settings: 'Ajustes',
+    notify: 'Avisar al cliente por correo',
   },
   proposals: {
     faithful: { name: 'Fiel', about: 'Tus colores, tal como están.' },
