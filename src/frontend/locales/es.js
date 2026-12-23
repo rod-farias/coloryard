@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 export default {
   ui: {
-    settings: 'Configuración',
+    settings: 'Ajustes',
     language: 'Idioma',
     theme: 'Tema',
     themeSystem: 'El del sistema',
@@ -232,6 +232,12 @@ export default {
     slideTitle: 'Las ventas crecieron en cada región',
     points: ['Dos oficinas nuevas', 'Ventas en línea: +18 %', 'Costos estables'],
     review: 'Informe anual',
+    cookies: 'Este sitio usa cookies.',
+    cookiesOk: 'Aceptar',
+    help: '¿Necesitas ayuda?',
+    appTitle: 'Pedidos Northwind',
+    periods: ['Esta semana', 'Este mes', 'Este año'],
+    settings: 'Ajustes',
   },
   proposals: {
     faithful: { name: 'Fiel', about: 'Tus colores, tal como están.' },

@@ -232,6 +232,12 @@ export default {
     slideTitle: 'Sales grew in every region',
     points: ['Two new offices', 'Online sales up 18%', 'Costs stayed flat'],
     review: 'Annual review',
+    cookies: 'This site uses cookies.',
+    cookiesOk: 'OK',
+    help: 'Need help?',
+    appTitle: 'Northwind Orders',
+    periods: ['This week', 'This month', 'This year'],
+    settings: 'Settings',
   },
   proposals: {
     faithful: { name: 'Faithful', about: 'Your colors, just as they are.' },
