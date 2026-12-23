@@ -242,7 +242,7 @@ function drawDetail(options) {
 
 function draw(options) {
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t.ui[node.dataset.text];
-  for (const node of document.querySelectorAll('.tool-tabs button')) node.dataset.bold = node.textContent; // see app.css
+  for (const node of document.querySelectorAll('.tool-tabs button, [role="tab"]')) node.dataset.bold = node.textContent; // see app.css
   for (const node of document.querySelectorAll('[data-label]')) node.ariaLabel = t.ui[node.dataset.label];
   $('eyedropper').title = t.ui.eyedropper;
   $('show-settings').title = t.ui.settings;

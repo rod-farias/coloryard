@@ -100,7 +100,7 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
     node.append(element('b', { textContent: LABELS[id] }), code, note);
     return { id, write, node, code, note };
   });
-  $('tool-codes').append(...codes.map(({ node }) => element('li', {}, node)));
+  $('codes').append(...codes.map(({ node }) => element('li', {}, node)));
 
   // --- Views below the color
 
@@ -113,11 +113,24 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
   let view = 'codes';
   const tabs = [...$('tool-tabs').children];
   for (const tab of tabs) tab.addEventListener('click', () => { view = tab.value; drawView(); });
+  // The arrows move between the tabs, as in any program; Tab goes on to the view.
+  $('tool-tabs').addEventListener('keydown', (event) => {
+    const at = tabs.findIndex((tab) => tab.value === view);
+    const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: tabs.length - 1 }[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    const tab = tabs[(to + tabs.length) % tabs.length];
+    view = tab.value;
+    drawView();
+    tab.focus();
+  });
 
   function drawView() {
     for (const tab of tabs) {
-      tab.ariaPressed = String(tab.value === view);
-      $(`tool-${tab.value}`).hidden = tab.value !== view;
+      const chosen = tab.value === view;
+      tab.ariaSelected = String(chosen);
+      tab.tabIndex = chosen ? 0 : -1;
+      $(`tool-${tab.value}`).hidden = !chosen;
     }
     views[view].draw(rgb, t);
   }

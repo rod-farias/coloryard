@@ -84,15 +84,15 @@
             <div id="tool-pair"><button id="tool-before" type="button"></button><div id="tool-now"></div></div>
             <div><h3 id="tool-family"></h3><p id="tool-name"></p></div>
           </div>
-          <div id="tool-tabs" class="tool-tabs" role="group" data-label="toolMore">
-            <button type="button" value="codes" data-text="codes"></button>
-            <button type="button" value="harmony" data-text="harmony"></button>
-            <button type="button" value="contrast" data-text="contrast"></button>
-            <button type="button" value="names" data-text="names"></button>
+          <div id="tool-tabs" class="tabs" role="tablist" data-label="toolMore">
+            <button id="tab-codes" type="button" role="tab" value="codes" aria-controls="tool-codes" data-text="codes"></button>
+            <button id="tab-harmony" type="button" role="tab" value="harmony" aria-controls="tool-harmony" data-text="harmony"></button>
+            <button id="tab-contrast" type="button" role="tab" value="contrast" aria-controls="tool-contrast" data-text="contrast"></button>
+            <button id="tab-names" type="button" role="tab" value="names" aria-controls="tool-names" data-text="names"></button>
           </div>
         </div>
-        <ul id="tool-codes"></ul>
-        <div id="tool-harmony" hidden>
+        <div id="tool-codes" role="tabpanel" aria-labelledby="tab-codes"><ul id="codes"></ul></div>
+        <div id="tool-harmony" role="tabpanel" aria-labelledby="tab-harmony" hidden>
           <div class="harmony-head">
             <p class="hint" data-text="harmonyHint"></p>
             <label><input id="harmony-vivid" type="checkbox"> <span data-text="harmonyVivid"></span></label>
@@ -102,7 +102,7 @@
           <h3 data-text="tones"></h3>
           <div id="tones"></div>
         </div>
-        <div id="tool-contrast" hidden>
+        <div id="tool-contrast" role="tabpanel" aria-labelledby="tab-contrast" hidden>
           <div id="contrast-fields"></div>
           <div class="contrast-result">
             <div class="contrast-seen">
@@ -118,7 +118,7 @@
             </div>
           </div>
         </div>
-        <div id="tool-names" hidden>
+        <div id="tool-names" role="tabpanel" aria-labelledby="tab-names" hidden>
           <div class="names-head">
             <input id="names-search" type="search" autocomplete="off" data-label="namesSearch">
             <select id="names-list" data-label="namesList">
