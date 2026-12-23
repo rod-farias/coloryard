@@ -9,7 +9,9 @@ import { formatHex, parseHex } from './engine/color.js';
 import { drawEyedropper } from './icons.js';
 import { readRecent, rememberColor, SHOWN_RECENT } from './recent.js';
 
-const GAP = 8, MARGIN = 12;
+// MARGIN from the edges of the window. Below its color, the panel may come as close as
+// SNUG to the bottom edge before the page scrolls: a few pixels are not worth moving it.
+const GAP = 8, MARGIN = 12, SNUG = 4;
 
 // A button that shows a color and opens the panel.
 export function colorButton() {
@@ -101,7 +103,7 @@ export function createColorPopover({ pickFromScreen, openTool }) {
     const top = above ? at.top - GAP - height : at.bottom + GAP;
     panel.style.left = `${left + scrollX}px`;
     panel.style.top = `${top + scrollY}px`;
-    if (!above && top + height > tall - MARGIN) scrollBy(0, Math.min(at.top - MARGIN, top + height - tall + MARGIN));
+    if (!above && top + height > tall - SNUG) scrollBy(0, Math.min(at.top - MARGIN, top + height - tall + MARGIN));
   }
 
   function close({ focus = false } = {}) {
