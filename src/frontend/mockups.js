@@ -36,7 +36,7 @@ const floating = (t) => `<div class="m-cookies">${t.cookies} ${button(t.cookiesO
 export const summary = (t, picture) => `${start(picture, 'm-summary')}${nav(t)}${hero(t)}${place(picture, 'background')}<div class="m-cards">
 ${card(pill(t.popular, 'accent'), t.gardens, `${t.gardensText} ${link(t.more)}`)}<div class="m-card">${bars}</div></div></div>`;
 
-export const website = (t, picture) => `${start(picture)}${nav(t, true)}${hero(t)}${place(picture, 'background')}<div class="m-cards">
+export const website = (t, picture) => `${start(picture, 'm-site')}${nav(t, true)}${hero(t)}${place(picture, 'background')}<div class="m-cards">
 ${card(pill(t.new), t.mornings, `${t.morningsText} ${link(t.more)}`)}${card(pill(t.popular, 'accent'), t.gardens, `${t.gardensText} ${link(t.more)}`)}</div>${floating(t)}</div>`;
 
 const box = (checked) => `<span class="m-check ${checked ? 'on' : ''}">${checked ? CHECK : ''}</span>`;
