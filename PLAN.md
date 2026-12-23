@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-22): version 0.11.0 goes from one to five colors, or an image, to a saved palette, exported to PowerPoint, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; the images of 0.8.0 and the picker of 0.9.0 have not been tried there yet. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-23): version 0.11.1 goes from one to five colors, or an image, to a saved palette, exported to PowerPoint, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; the images of 0.8.0 and the picker of 0.9.0 have not been tried there yet. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -159,6 +159,13 @@ Not from Coloryard: in the Windows virtual machine the pointer disappears near t
 Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its option that moves full-screen windows to a workspace of their own, the eyedropper goes to a new workspace, and when a color is picked the main window comes back there instead of on the original one. Coloryard cannot tell its window apart from other full-screen windows (tinyjs has no window types), and covering the screen without full screen could leave the XFCE panel above the frozen image. To be fixed in xfspaces, by bringing back the windows of the same application when full screen ends.
 
 Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
+
+## Done: no scrolling while a color is chosen (0.11.1)
+
+Seen by the maintainer on 2026-12-23 at 120 DPI, and checked with `tools/offscreen.sh` on X11 at 96 DPI, in English and Spanish. Not yet looked at by the maintainer at 120 DPI.
+
+- **Choosing bar:** the bar that says which color is being chosen for another view is now in the top bar, between the menu and the settings button, so **Codes**, **Combinations** and **Contrast** fit the default window while a color is chosen too. A long name is cut short with an ellipsis; in a window narrower than 1000 px the bar goes to a row of its own.
+- **Color panel:** below its color, the panel may come as close as 4 px to the bottom of the window before the page scrolls, instead of 12 px. In the default window, with recent colors, **Palettes** no longer moves up 3 px when **Color 1** is clicked.
 
 ## Done: real tabs and a compact Combinations view (0.11.0)
 
