@@ -108,11 +108,12 @@ dialog h2 { margin-bottom: 16px; }
 .choose:focus-visible { outline: 0; }
 .choose:focus-visible::after { outline: 3px solid var(--ui-text); outline-offset: 2px; }
 
-/* As tall with a name to read as with one to edit, so that nothing jumps. */
-.title { display: flex; align-items: center; gap: 16px; min-height: 42px; margin-top: 10px; }
+/* Back, the name, what it is and Save on one line; what it is goes under them when the
+   room is short. As tall with a name to read as with one to edit, so that nothing jumps. */
+.title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-height: 42px; margin-bottom: 14px; }
 .title h2 { font-size: 22px; outline: 0; }
-#palette-name { width: 420px; margin-left: -9px; padding: 3px 8px; font-size: 22px; font-weight: 700; }
-#detail-about { margin: 2px 0 14px; color: var(--ui-muted); }
+#palette-name { width: 420px; max-width: 100%; margin-left: -9px; padding: 3px 8px; font-size: 22px; font-weight: 700; }
+#detail-about { flex: 1 1 240px; margin: 0; color: var(--ui-muted); }
 /* Two columns: the colors take the place beside the third view. */
 .layout { display: grid; gap: 18px; }
 #views { display: contents; }
@@ -145,7 +146,14 @@ figcaption { margin-bottom: 4px; color: var(--ui-muted); }
 .colors-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
 .colors-head h3 { flex: 1; }
 .colors-head p { order: 1; flex-basis: 100%; margin: 0; color: var(--ui-muted); }
-#colors, #charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin: 10px 0 20px; }
+#colors, #charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 6px; margin: 8px 0 14px; }
+#colors .color { grid-template-columns: 28px 1fr; padding: 3px 8px; font-size: 14px; line-height: 1.25; }
+#colors .color code, #charts .color code { font-size: 13px; }
+#colors .color i { height: 28px; }
+/* The chart colors on one row: the color on top, its number and code below. */
+#charts { grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); }
+#charts .color { grid-template-columns: auto 1fr; gap: 3px 6px; padding: 4px 5px; font-size: 13px; line-height: 1.25; }
+#charts .color i { grid-column: 1 / -1; grid-row: auto; height: 22px; }
 .color { height: 100%; align-content: center; display: grid; grid-template-columns: 40px 1fr; align-items: center; gap: 0 10px; width: 100%; padding: 8px; text-align: left; }
 .color i { grid-row: span 2; height: 40px; border-radius: 4px; border: 1px solid var(--ui-line); }
 .color code { color: var(--ui-muted); }
