@@ -14,6 +14,12 @@
     <button id="show-color" type="button" data-text="tool"></button>
     <button id="show-library" type="button"><span data-text="library"></span><span id="library-count"></span></button>
   </nav>
+  <div id="choice" role="group" data-label="choosingLabel" hidden>
+    <b id="choice-what" role="status"></b>
+    <span class="choice-colors" aria-hidden="true"><i id="choice-before"></i>→<i id="choice-now"></i><code id="choice-code"></code></span>
+    <button id="choice-use" type="button" data-text="choiceUse"></button>
+    <button id="choice-cancel" type="button" data-text="choiceCancel"></button>
+  </div>
   <button id="show-settings" class="icon" type="button" aria-haspopup="dialog" data-label="settings"></button>
 </header>
 <main>
@@ -55,12 +61,6 @@
     </div>
   </section>
   <section id="color" data-label="toolTitle" hidden>
-    <div id="choice" role="group" data-label="choosingLabel" hidden>
-      <b id="choice-what" role="status"></b>
-      <span class="choice-colors" aria-hidden="true"><i id="choice-before"></i>→<i id="choice-now"></i><code id="choice-code"></code></span>
-      <button id="choice-use" type="button" data-text="choiceUse"></button>
-      <button id="choice-cancel" type="button" data-text="choiceCancel"></button>
-    </div>
     <div class="tool">
       <div class="tool-side">
         <div class="inputs">

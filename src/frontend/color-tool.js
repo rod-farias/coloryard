@@ -248,21 +248,17 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
   $('choice-cancel').addEventListener('click', () => choice.finish(null));
 
   // --- The picker side stays in view while the page scrolls, when it fits in the window.
-  // While a color is being chosen for another view, below the bar that says so, which
-  // stays in view too.
 
   const side = tool.firstElementChild;
   const oneColumn = matchMedia('(max-width: 900px)');
   function pin() {
     const margin = parseFloat(getComputedStyle(side).getPropertyValue('--pin-margin'));
-    const bar = $('choice'), header = document.querySelector('header');
-    const top = bar.hidden ? header.offsetHeight : parseFloat(getComputedStyle(bar).top) + bar.offsetHeight;
+    const top = document.querySelector('header').offsetHeight; // with the choice, when it wraps
     tool.style.setProperty('--pin-top', `${top}px`);
     tool.classList.toggle('pinned', !oneColumn.matches && top + side.offsetHeight + 2 * margin <= innerHeight);
   }
   new ResizeObserver(pin).observe(side);
   new ResizeObserver(pin).observe(document.querySelector('header'));
-  new ResizeObserver(pin).observe($('choice')); // also when it shows or hides
   addEventListener('resize', pin);
 
   return {

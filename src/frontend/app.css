@@ -25,7 +25,7 @@ button, select, input { font: inherit; color: inherit; background: var(--ui-pane
 button { cursor: pointer; }
 button:hover { border-color: var(--ui-text); }
 :focus-visible { outline: 3px solid var(--ui-text); outline-offset: 2px; }
-nav { display: flex; gap: 6px; margin-right: auto; }
+nav { flex: none; display: flex; gap: 6px; margin-right: auto; }
 nav button { border-color: transparent; background: none; }
 nav [aria-current] { font-weight: 600; background: var(--ui-page); }
 /* How many palettes are saved, in a small badge raised beside the name. */
@@ -304,10 +304,18 @@ figcaption { margin-bottom: 4px; color: var(--ui-muted); }
 #color-popover .more { justify-self: start; padding: 4px 10px; font-size: 13px; }
 .popover-buttons { display: flex; justify-content: flex-end; gap: 8px; padding-top: 10px; border-top: 1px solid var(--ui-line); }
 
-/* Choosing a color for another view. It stays in sight. */
-#choice { position: sticky; top: var(--header-height, 0px); z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 14px; padding: 10px 14px; background: var(--ui-panel); border: 2px solid var(--ui-text); border-radius: 10px; }
-.choice-colors { display: flex; align-items: center; gap: 8px; margin-right: auto; }
-.choice-colors i { width: 34px; height: 26px; border: 1px solid var(--ui-line); border-radius: 4px; }
+/* Choosing a color for another view: in the bar at the top, so it stays in sight and takes
+   no room from the page. Its text gets shorter when the room is short, and in a narrow
+   window the bar goes to a row of its own. */
+#choice { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 3px 4px 3px 14px; border: 1px solid var(--ui-text); border-radius: 8px; }
+#choice-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.choice-colors { flex: none; display: flex; align-items: center; gap: 6px; margin-right: auto; }
+.choice-colors i { width: 26px; height: 22px; border: 1px solid var(--ui-line); border-radius: 4px; }
+#choice button { flex: none; padding: 3px 12px; }
+@media (max-width: 1000px) {
+  header { flex-wrap: wrap; row-gap: 6px; }
+  #choice { order: 1; flex-basis: 100%; }
+}
 #choice-use { background: var(--ui-text); color: var(--ui-page); border-color: var(--ui-text); font-weight: 600; }
 /* They would replace the colors that the person is working on. */
 .choosing #tool-create, .choosing #harmonies li > button { display: none; }
