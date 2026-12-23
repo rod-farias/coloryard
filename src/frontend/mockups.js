@@ -25,13 +25,10 @@ const svg = (paths, size = 18) => `<svg viewBox="0 0 24 24" width="${size}" heig
 const SEARCH = svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>');
 const USER = svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>');
 const CHAT = svg('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/>', 16);
-const BACK = svg('<path d="M15 6l-6 6 6 6"/>', 16), NEXT = svg('<path d="M9 6l6 6-6 6"/>', 16);
 const CHECK = svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 12);
 
 const nav = (t, icons = false) => `<div class="m-nav"><b>Northwind</b><span>${t.articles}</span><span>${t.guides}</span>${link(t.contact)}${icons ? `<span class="m-icon">${SEARCH}</span><span class="m-icon">${USER}</span>` : ''}</div>`;
 const hero = (t) => `<div class="m-hero"><h3>${t.headline}</h3><p>${t.lead}</p>${button(t.start)} ${button(t.subscribe, 'accent')}</div>`;
-// The hero as one slide of a carousel: arrows at its sides and a dot for each slide.
-const carousel = (t) => `<div class="m-carousel"><span class="m-arrow">${BACK}</span>${hero(t)}<span class="m-arrow">${NEXT}</span><div class="m-dots"><i class="on"></i><i></i><i></i></div></div>`;
 // Things that float above the page, at the bottom.
 const floating = (t) => `<div class="m-cookies">${t.cookies} ${button(t.cookiesOk)}</div><div class="m-help">${CHAT}${t.help}</div>`;
 
@@ -39,7 +36,7 @@ const floating = (t) => `<div class="m-cookies">${t.cookies} ${button(t.cookiesO
 export const summary = (t, picture) => `${start(picture, 'm-summary')}${nav(t)}${hero(t)}${place(picture, 'background')}<div class="m-cards">
 ${card(pill(t.popular, 'accent'), t.gardens, `${t.gardensText} ${link(t.more)}`)}<div class="m-card">${bars}</div></div></div>`;
 
-export const website = (t, picture) => `${start(picture)}${nav(t, true)}${carousel(t)}${place(picture, 'background')}<div class="m-cards">
+export const website = (t, picture) => `${start(picture)}${nav(t, true)}${hero(t)}${place(picture, 'background')}<div class="m-cards">
 ${card(pill(t.new), t.mornings, `${t.morningsText} ${link(t.more)}`)}${card(pill(t.popular, 'accent'), t.gardens, `${t.gardensText} ${link(t.more)}`)}</div>${floating(t)}</div>`;
 
 const box = (checked) => `<span class="m-check ${checked ? 'on' : ''}">${checked ? CHECK : ''}</span>`;

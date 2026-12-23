@@ -30,15 +30,6 @@
 .m-nav { align-items: center; }
 .m-nav b { margin-right: auto; }
 .m-icon { color: var(--color-text-muted); }
-/* A carousel: the hero between two arrows, with a dot for each slide. */
-.m-carousel { position: relative; margin: 14px 18px 12px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; }
-.m-carousel .m-hero { padding: 16px 48px 26px; }
-.m-arrow { position: absolute; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-background); border: 1px solid var(--color-border-strong); color: var(--color-text); }
-.m-arrow:first-child { left: 10px; }
-.m-arrow:nth-child(3) { right: 10px; }
-.m-dots { position: absolute; left: 0; right: 0; bottom: 9px; display: flex; justify-content: center; gap: 6px; }
-.m-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--color-border-strong); }
-.m-dots .on { background: var(--color-primary); }
 /* They float above the page, at the bottom. */
 .m-cookies { position: absolute; left: 18px; bottom: 12px; display: flex; align-items: center; gap: 10px; max-width: 56%; padding: 7px 8px 7px 12px; font-size: 12px; line-height: 1.3; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 6px; box-shadow: 0 3px 10px rgb(0 0 0 / .18); }
 .m-cookies .m-button { flex: none; padding: 4px 10px; }
