@@ -1,6 +1,6 @@
 {
   "name": "coloryard",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "private": true,
   "description": "Turn a starting color, image or palette into a complete, usable color system",
   "license": "GPL-3.0-or-later",
