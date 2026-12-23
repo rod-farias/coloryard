@@ -49,10 +49,74 @@ Saved palettes are not in the repository. To take them to another computer, copy
 | `npm run preview -- "#1f4e9e"` | Writes `dist/preview.html`, to judge the engine by eye |
 | `tools/offscreen.sh` | Uses the real app on an invisible X11 display and takes screenshots |
 | `tools/dev-wayland.sh` | `tinyjs dev` for Wayland, where the eyedropper needs the app to be in the applications menu |
+| `tools/windows.ps1` | Uses the real app on Windows and takes screenshots, like `tools/offscreen.sh`; see [Tests on Windows and Wayland](#tests-on-windows-and-wayland) |
 
 `tools/offscreen.sh` also runs your own scenario; its first lines explain how. On
 Debian and Ubuntu it needs `sudo apt install xvfb xfwm4 xdotool imagemagick dbus`.
 `tools/fake-portal.py` lets it try the eyedropper of Wayland too.
+
+## Tests on Windows and Wayland
+
+What PLAN.md has not tried outside Linux X11. A Claude Code session on that system can
+do them, so that screenshots and commands do not have to be copied from one computer to
+another: ask it to run the tests of this section for Windows, GNOME or KDE.
+
+### Before
+
+- Set up the computer as above, and install Claude Code. On Wayland, start Claude Code
+  and the app from a normal terminal, not from VS Code installed as a Snap.
+- First round at a scale of 100 %; the maintainer then changes the scale for a second
+  one: 150 % on Windows, 200 % or a fractional one on Wayland.
+- Images to try are in `tools/test-images/`: the same logo as PNG, JPEG, WebP, GIF, BMP
+  and SVG, whose colors are exactly `#ffffff`, `#1f4e9e` and `#f5b700` (nearly, in the
+  JPEG), and `transparent.png`, the logo without a background.
+- Screenshots and input:
+  - **Windows:** `tools/windows.ps1` runs a scenario; its first lines explain how. It
+    uses the visible screen, and the app keeps its usual data, so use a virtual machine.
+  - **KDE:** `spectacle -b -n -f -o file.png` for screenshots; clicks and keys with
+    `ydotool`, which needs access to `/dev/uinput`, set up once by the maintainer with
+    `sudo`. Images to paste with `wl-copy < file.png` (package `wl-clipboard`).
+  - **GNOME:** the most closed; to be found out. If nothing works, ask the maintainer
+    for the screenshots.
+- Scenarios are disposable: keep them out of the repository. Look at every screenshot.
+- Coordinates in the scenarios are pixels of the page at 96 DPI, as in the screenshots
+  of `tools/offscreen.sh`; `tools/windows.ps1` multiplies them by the scale.
+
+### Checks
+
+At each scale; how it looks on X11 is described in the “Done” sections of PLAN.md.
+
+1. **Window:** it opens with room for a page of 1180×720 (larger with the scale). In
+   **Colors**, the **Codes**, **Combinations** and **Contrast** tabs need no vertical
+   scroll bar; **Colors by name** does. The same while a color is chosen for another
+   view (**Palettes**, click **Color 1**, **Choose with the full tool**), with the
+   **Choosing** bar inside the top bar.
+2. **Palettes:** the six proposals in rows of three. In a palette, the title on one
+   line, the mockups not cut, and the color list starting level with the slide.
+3. **Color picker** (0.9.0): the sliders and the number fields look right (Windows draws
+   sliders its own way); dragging the area, the hue and a slider changes the color. In
+   the panel beside a color, **Cancel** brings the color back, **OK** and Esc keep it.
+   **Choose with the full tool** and **Use this color** go back to the same place.
+4. **Images** (0.8.0): **From an image** with each of the six formats, through the
+   button and its file dialog; the colors found must be those above, and SVG is the
+   most doubtful, in WebView2. Paste with Ctrl+V an image on the clipboard. Dragging a
+   file from the file manager onto the window: ask the maintainer. The numbered dots on
+   the thumbnail; a click on the image replaces the chosen color. In the mockups, the
+   logo framed, and with `transparent.png` the checkbox that removes the background.
+5. **Eyedropper:** its button shows; the frozen screen appears at its true size, with
+   no jump; picking the blue of the logo, open in an image viewer, gives `#1f4e9e`; Esc
+   cancels. On Wayland, use `tools/dev-wayland.sh`: the desktop asks for permission the
+   first time; note whether it asks again the next time. On Windows, click several
+   times near the corners of the screen: note whether a click is lost (seen before, not
+   explained).
+6. **Export:** **Copy all as CSS** puts the variables on the clipboard; **Export to
+   PowerPoint** opens a save dialog with the name of the palette and writes the file.
+
+### Afterwards
+
+Tell the maintainer what passed and what did not, with the screenshots that show it.
+Fixes follow the usual way: one step at a time, with the maintainer's approval. Once
+approved, update the lines of PLAN.md that say what has not been tried there.
 
 ## Where things are
 

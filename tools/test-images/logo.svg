@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300" viewBox="0 0 600 300">
+  <!-- A test logo for Coloryard. Its colors: #ffffff, #1f4e9e and #f5b700. -->
+  <rect width="600" height="300" fill="#ffffff"/>
+  <circle cx="110" cy="150" r="60" fill="#f5b700"/>
+  <rect x="200" y="105" width="340" height="90" rx="12" fill="#1f4e9e"/>
+</svg>
