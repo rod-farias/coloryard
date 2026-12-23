@@ -113,10 +113,19 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
   let view = 'codes';
   const tabs = createTabs($('tool-tabs'), (value) => { view = value; drawView(); });
 
+  // Codes, Combinations and Contrast share one place, and those not on show only become
+  // invisible: the panel keeps the height of the tallest, so it does not jump when the
+  // tab changes. That is why the three are always drawn. The names make a long list of
+  // their own.
+  const STACKED = ['codes', 'harmony', 'contrast'];
+
   function drawView() {
     showTabs(tabs, view);
-    for (const tab of tabs) $(`tool-${tab.value}`).hidden = tab.value !== view;
-    views[view].draw(rgb, t);
+    const stacked = STACKED.includes(view);
+    $('tool-views').hidden = !stacked;
+    $('tool-names').hidden = stacked;
+    for (const id of STACKED) $(`tool-${id}`).classList.toggle('away', id !== view);
+    for (const id of stacked ? STACKED : [view]) views[id].draw(rgb, t);
   }
 
   // --- Names

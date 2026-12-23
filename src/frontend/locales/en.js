@@ -131,7 +131,7 @@ export default {
     choiceUse: 'Use this color',
     choiceCancel: 'Cancel',
     harmonyGray: 'A gray goes with any color, so there are no combinations to suggest. Choose a color with more life.',
-    harmonyCreate: 'Create palettes with these',
+    harmonyCreate: 'Create palettes',
     tones: 'Lighter and darker',
     contrast: 'Contrast',
     contrastText: 'Text',
