@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { formatHex, parseHex, rgbToOklch } from '../../src/frontend/engine/color.js';
-import { exportCss } from '../../src/frontend/engine/css.js';
+import { exportCss, exportTailwind, exportTokens } from '../../src/frontend/engine/css.js';
 import { randomColor } from '../../src/frontend/engine/random.js';
 import { buildSystem } from '../../src/frontend/engine/system.js';
 
@@ -17,6 +17,22 @@ test('the CSS has every role and chart color, once', () => {
   assert.match(css, /--color-primary: #1f4e9e;/);
   assert.match(css, new RegExp(`--color-on-primary-fill: ${formatHex(system.roles.onPrimaryFill)};`));
   assert.match(css, /--color-chart-6: /);
+});
+
+test('Tailwind and the design tokens have the same colors as the CSS', () => {
+  const system = buildSystem([parseHex('#1f4e9e')]), css = exportCss(system);
+  assert.equal(exportTailwind(system), css.replace(':root {', '@theme {'));
+  const { $description, color } = JSON.parse(exportTokens(system, 'Blue · Faithful'));
+  assert.equal($description, 'Blue · Faithful');
+  assert.equal(color.$type, 'color');
+  const fromCss = [...css.matchAll(/--color-([a-z0-9-]+): (#[0-9a-f]{6});/g)].map(([, name, hex]) => [name, hex]);
+  const tokens = Object.entries(color).filter(([name]) => name !== '$type');
+  assert.deepEqual(tokens.map(([name, { $value }]) => [name, $value.hex]), fromCss);
+  for (const [, { $value }] of tokens) {
+    assert.equal($value.colorSpace, 'srgb');
+    const [r, g, b] = $value.components;
+    assert.equal(formatHex({ r, g, b }), $value.hex);
+  }
 });
 
 test('random colors are neither too pale, too dark nor too gray', () => {

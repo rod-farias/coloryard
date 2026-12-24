@@ -5,10 +5,11 @@ import { createColorTool } from './color-tool.js';
 import { $, button, createTabs, element, mockup, oncePerFrame, openDialog, showTabs } from './dom.js';
 import { isAdjusted, UNADJUSTED } from './engine/adjust.js';
 import { formatHex, parseHex } from './engine/color.js';
-import { exportCss } from './engine/css.js';
+import { exportCss, exportTailwind, exportTokens } from './engine/css.js';
 import { colorName, uniqueName } from './engine/names.js';
 import { formatPalette, MAX_COLORS, parsePalette } from './engine/palette.js';
 import { exportPptx } from './engine/pptx.js';
+import { exportAse, exportGpl, namedColors } from './engine/swatches.js';
 import { buildProposals } from './engine/proposals.js';
 import { randomColor } from './engine/random.js';
 import { saveFile } from './files.js';
@@ -171,17 +172,54 @@ function openName() {
   return palette?.name ?? `${t.colorNames[colorName(result.roles.primary)]} · ${t.proposals[base.id]?.name ?? base.id}`;
 }
 
-async function exportPowerPoint() {
-  const code = getLanguage(), name = openName();
+function powerPoint(name) {
+  const code = getLanguage();
   // For spelling in PowerPoint: the region of the system, if it speaks this language.
   const language = navigator.language.startsWith(code) ? navigator.language : { en: 'en-US', es: 'es-ES' }[code];
+  return exportPptx(open.result, { name, t, language });
+}
+
+const text = (value) => new TextEncoder().encode(value);
+const swatches = () => namedColors(open.result, { roles: t.roles, chart: t.exports.chart });
+
+// The formats of the Export window, by group. Each one is saved as a file of its type,
+// or copied.
+const EXPORTS = {
+  slides: { pptx: { save: powerPoint } },
+  design: {
+    gpl: { save: (name) => text(exportGpl(swatches(), name)) },
+    ase: { save: () => exportAse(swatches()) },
+  },
+  web: {
+    css: { copy: () => exportCss(open.result) },
+    tailwind: { copy: () => exportTailwind(open.result) },
+    tokens: { save: (name) => text(exportTokens(open.result, name)), type: 'json' },
+  },
+};
+
+async function exportAs(format, { save, copy: copied, type = format }) {
+  $('export-dialog').close();
+  if (copied) return copy(copied(), t.exports[format].name);
+  const name = openName();
   try {
-    const saved = await saveFile({ name, type: 'pptx', bytes: exportPptx(open.result, { name, t, language }) });
+    const saved = await saveFile({ name, type, bytes: save(name) });
     if (saved) notify(fill('exported', saved));
   } catch (error) {
     console.error(error);
     notify(t.ui.exportFailed);
   }
+}
+
+function openExport(event) {
+  $('export-title').textContent = t.exports.title;
+  $('export-name').textContent = openName();
+  $('export-groups').replaceChildren(...Object.entries(EXPORTS).map(([group, formats]) => element('section', {},
+    element('h3', { textContent: t.exports.groups[group] }),
+    ...Object.entries(formats).map(([format, how]) => element('div', { className: 'export-row' },
+      element('div', {}, element('b', { textContent: t.exports[format].name }), element('p', { textContent: t.exports[format].about })),
+      button(t.exports[how.copy ? 'copy' : 'save'], () => exportAs(format, how)))))));
+  openDialog($('export-dialog'), event);
+  $('export-dialog').focus(); // the window, so that no format looks chosen; Tab goes to the first
 }
 
 // --- Drawing
@@ -451,8 +489,7 @@ $('back').addEventListener('click', goBack);
 $('save').addEventListener('click', () => { addToLibrary(open, { automatic: false }); draw(); $('back').focus(); });
 $('palette-name').addEventListener('change', renamePalette);
 $('palette-name').addEventListener('keydown', (event) => { if (event.key === 'Enter') $('palette-name').blur(); });
-$('copy-css').addEventListener('click', () => copy(exportCss(open.result), t.ui.allColors));
-$('export-pptx').addEventListener('click', exportPowerPoint);
+$('export').addEventListener('click', openExport);
 $('theme').addEventListener('change', () => applyTheme($('theme').value));
 $('language').addEventListener('change', () => {
   saveLanguage($('language').value);

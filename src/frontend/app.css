@@ -43,6 +43,14 @@ dialog h2 { margin-bottom: 16px; }
 .setting + .setting { margin-top: 12px; }
 .dialog-buttons { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
 #recent-dialog { width: min(560px, calc(100vw - 48px)); }
+#export-dialog { width: min(600px, calc(100vw - 48px)); }
+#export-dialog h2 { margin-bottom: 2px; }
+#export-name { margin: 0 0 6px; color: var(--ui-muted); }
+#export-groups h3 { margin: 16px 0 6px; font-size: 14px; color: var(--ui-muted); }
+.export-row { display: flex; align-items: center; gap: 16px; padding: 8px 0; border-top: 1px solid var(--ui-line); }
+.export-row div { flex: 1; }
+.export-row p { margin: 2px 0 0; color: var(--ui-muted); font-size: 13px; }
+.export-row button { flex: none; min-width: 96px; }
 /* Room for the outline of the focused color, which the scrolling would cut. */
 #recent-all { max-height: 60vh; overflow-y: auto; margin: 0 -6px; padding: 6px; }
 

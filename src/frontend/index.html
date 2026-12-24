@@ -164,7 +164,7 @@
     <div class="layout">
     <div id="views"></div>
     <div id="palette-colors">
-    <div class="colors-head"><h3 data-text="colors"></h3><p data-text="colorsHint"></p><button id="copy-css" type="button" data-text="copyCss"></button><button id="export-pptx" type="button" data-text="exportPptx"></button></div>
+    <div class="colors-head"><h3 data-text="colors"></h3><p data-text="colorsHint"></p><button id="export" type="button" aria-haspopup="dialog" data-text="export"></button></div>
     <ul id="colors"></ul>
     <h3 data-text="charts"></h3>
     <ul id="charts"></ul>
@@ -185,6 +185,14 @@
         <option value="dark" data-text="themeDark"></option>
       </select>
     </label>
+    <div class="dialog-buttons"><button type="submit" data-text="close"></button></div>
+  </form>
+</dialog>
+<dialog id="export-dialog" aria-labelledby="export-title" tabindex="-1">
+  <form method="dialog">
+    <h2 id="export-title"></h2>
+    <p id="export-name"></p>
+    <div id="export-groups"></div>
     <div class="dialog-buttons"><button type="submit" data-text="close"></button></div>
   </form>
 </dialog>
