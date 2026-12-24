@@ -212,7 +212,7 @@ export default {
     mornings: 'Better mornings',
     morningsText: 'Small habits that last.',
     gardens: 'City gardens',
-    gardensText: 'Grow food on a balcony.',
+    gardensText: 'Grow food at home.',
     more: 'Read more',
     orders: 'Orders',
     allOrders: 'All orders',
