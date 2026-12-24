@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-24): version 0.15.0 goes from one to five colors, an image or a style sheet to a saved palette, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1 have been tried on Windows 11, and nothing on Wayland. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-24): version 0.15.0 goes from one to five colors, an image or a style sheet to a saved palette, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1 and 0.15.0 have been tried on Windows 11, and nothing on Wayland. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -154,7 +154,7 @@ Pending:
 
 - Try on Wayland the ways to bring an image in (0.8.0) and the color picker (0.9.0).
 - Try a high DPI or scale on Wayland, and on Windows above 150 % (0.10.1): whether the window opens big enough for the Codes and Contrast views, and whether the eyedropper shows the screen at its true size. The fixes of 0.10.1 only act on X11, where WebKit enlarges the page by itself; elsewhere nothing should change.
-- Try on Windows pasting a picture copied in Chrome.
+- Try on Windows pasting a picture copied in Chrome, opening the `.oxt` with a double click, and dragging a style sheet and an image onto **From a file**.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too, with the first built app: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen. On 2026-12-23, with simulated clicks in the same virtual machine at 125 %, 16 out of 16 clicks in the corners picked the color at the first try, so the eyedropper itself does not seem to lose them.
 
@@ -174,13 +174,20 @@ Asked for by the maintainer on 2026-12-24, and approved after trying it with the
 - **From a file**, a third way to start: drop, choose or paste a sheet. The panel shows every color found, the most used first, and the chosen ones numbered, as with an image; any of them can be replaced. A dropped file goes to the image or to the sheet by its kind. `image-input.js` became `file-input.js`.
 - **The faithful proposal** of a sheet takes more of its colors (the `found` option of `buildSystem`): the colors of states, from variables named `success`, `warning`, `danger`, `error` and the like when their hue suits, and the chart series, from its other vivid colors, each of a hue of its own, without pale backgrounds, and the states last. Contrast is still corrected where needed. Adjustments move them like the palette, and saved palettes keep them.
 
-Checked with `tools/offscreen.sh` on X11 at 96 DPI, in English and Spanish: pasting a sheet copied inside the app, choosing a real file through the file dialog (60 colors), replacing a color, and the detail of the faithful proposal. Real sheets of the system (Transmission, Greybird, Yaru, doxygen, gitweb, CUPS, LibreOffice help) read in 2 to 70 ms. Not tried: dropping a file, pasting text copied in another program, the dark theme, Windows and Wayland. `color-mix()` and `light-dark()` are not read.
+Checked with `tools/offscreen.sh` on X11 at 96 DPI, in English and Spanish: pasting a sheet copied inside the app, choosing a real file through the file dialog (60 colors), replacing a color, and the detail of the faithful proposal. Real sheets of the system (Transmission, Greybird, Yaru, doxygen, gitweb, CUPS, LibreOffice help) read in 2 to 70 ms. Not tried: dropping a file, pasting text copied in another program, the dark theme and Wayland. `color-mix()` and `light-dark()` are not read.
+
+Then checked by Claude on 2026-12-24 on Windows 11, in the virtual machine at 100 %, with simulated clicks and keys, and with nothing to fix in the app:
+
+- **Style sheets:** `site.css`, through the button and pasting its text, gives the 9 colors, the 5 chosen and the colors of states expected. Replacing a color and choosing them again work.
+- **Images:** WebP, GIF and BMP through the button.
+- **Panel beside a color:** the area, the hue and a slider of RGB, dragged; **Cancel**, **OK**, Esc without changes, **Choose with the full tool** and **Use this color**.
+- **Export:** the window fits in both languages, the six files are saved with the name of the palette, and CSS and Tailwind are copied. PowerPoint opens the `.pptx` with the right theme colors. Of the `.oxt`, only its contents were looked at.
 
 ## Done: a sheet of the colors in SVG (0.14.0)
 
 Asked for by the maintainer on 2026-12-24, and approved after looking at it. A **Color sheet** row in the Export window, under Design programs, saves an image 1200 px wide, painted with the background and text colors of the palette: its name, then the 11 roles and the 6 chart colors, six in a row, each with its name in the language of the interface, HEX and RGB. See `src/frontend/engine/sheet.js`. The rows of the window are closer, so that it still fits the default window, with about 32 px to spare above and below.
 
-Checked with `tools/offscreen.sh` on X11 at 96 DPI, in English and Spanish: the window, and a sheet saved through the real dialog, which Inkscape draws as the app does. Texts use the fonts of the system. Not tried: inserting it in office programs, Windows, and very long names, which do not wrap.
+Checked with `tools/offscreen.sh` on X11 at 96 DPI, in English and Spanish: the window, and a sheet saved through the real dialog, which Inkscape draws as the app does. Texts use the fonts of the system. Not tried: inserting it in office programs, and very long names, which do not wrap.
 
 ## Done: more export formats (0.13.0)
 
@@ -193,7 +200,7 @@ Asked for by the maintainer on 2026-12-24, who approved each step and looked at 
   - Websites and applications: CSS and a Tailwind 4 theme (`@theme`), copied; design tokens in the format of the Design Tokens Community Group (`.json`). All three with every role and chart color, not the scales, which saved palettes do not keep.
 - **Fix:** exporting to PowerPoint a palette opened from **My palettes** after a restart failed before the save dialog, because Dark 2 of the theme came from a scale. It now comes from the text on soft main, the same color in 2400 palettes tried.
 
-Tried in other programs, with temporary profiles: GIMP 3.2 loads the `.gpl` with its names and exact colors. LibreOffice 26.2 shows the `.oxt` palette in Writer and Draw, installed with `unopkg`, and also reads `.ase`; it reads `.gpl` as Latin-1, so accents break there. Not tried: Inkscape, Krita, Adobe, Affinity, Tailwind and Style Dictionary with the real files, opening the `.oxt` with a double click, Windows and Wayland.
+Tried in other programs, with temporary profiles: GIMP 3.2 loads the `.gpl` with its names and exact colors. LibreOffice 26.2 shows the `.oxt` palette in Writer and Draw, installed with `unopkg`, and also reads `.ase`; it reads `.gpl` as Latin-1, so accents break there. Not tried: Inkscape, Krita, Adobe, Affinity, Tailwind and Style Dictionary with the real files, opening the `.oxt` with a double click, and Wayland.
 
 Left out, after `experiments/libreoffice-oxt/`: installing the palette as a document theme of LibreOffice. An extension cannot add themes; the file only works copied into the profile of LibreOffice, and Coloryard should not write into another program's folders. The `.pptx` already opens in Impress with its theme.
 

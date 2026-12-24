@@ -69,7 +69,7 @@ another: ask it to run the tests of this section for Windows, GNOME or KDE.
   one: 200 % or a fractional one on Wayland, above 150 % on Windows.
 - Images to try are in `tools/test-images/`: the same logo as PNG, JPEG, WebP, GIF, BMP
   and SVG, whose colors are exactly `#ffffff`, `#1f4e9e` and `#f5b700` (nearly, in the
-  JPEG), and `transparent.png`, the logo without a background. `site.css` is a style
+  JPEG and the WebP), and `transparent.png`, the logo without a background. `site.css` is a style
   sheet: **From a file** finds 9 colors, without those of its dark theme, and chooses
   `#0b6e4f #f2a541 #7b2cbf #fbf8f1 #1d2a33`; in the detail of **Faithful**, Success,
   Warning and Error are `#2a9d8f #e9c46a #c1121f`.
@@ -90,13 +90,12 @@ another: ask it to run the tests of this section for Windows, GNOME or KDE.
 
 At each scale; how it looks on X11 is described in the “Done” sections of PLAN.md.
 
-On Windows most of this was tried for 0.12.1, at 100, 125 and 150 %, in the QEMU virtual
-machine; see that section of PLAN.md. What is left there:
+On Windows most of this was tried in the QEMU virtual machine: for 0.12.1 at 100, 125 and
+150 %, and for 0.15.0 at 100 %; see those sections of PLAN.md. What is left there:
 
-- The panel beside a color, in check 3.
-- WebP, GIF and BMP in check 4, and pasting a picture copied in Chrome.
-- Check 6, export.
-- Check 7, style sheets.
+- Pasting a picture copied in Chrome, in check 4.
+- Opening the `.oxt` with a double click, in check 6.
+- Dragging `site.css` and an image onto **From a file**, in check 7.
 - Scales above 150 %, with checks 1 and 5.
 
 The full list is for Wayland. A physical Windows PC waits for the first built `.exe`
