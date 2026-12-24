@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-23): version 0.12.1 goes from one to five colors, or an image, to a saved palette, exported to PowerPoint, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1 have been tried on Windows 11, and nothing on Wayland. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-24): version 0.12.2 goes from one to five colors, or an image, to a saved palette, exported to PowerPoint, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1 have been tried on Windows 11, and nothing on Wayland. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -151,7 +151,6 @@ Pending:
 - Try on Wayland the ways to bring an image in (0.8.0) and the color picker (0.9.0).
 - Try a high DPI or scale on Wayland, and on Windows above 150 % (0.10.1): whether the window opens big enough for the Codes and Contrast views, and whether the eyedropper shows the screen at its true size. The fixes of 0.10.1 only act on X11, where WebKit enlarges the page by itself; elsewhere nothing should change.
 - Try on Windows pasting a picture copied in Chrome.
-- **Edges of logos in the examples**, seen by the maintainer on 2026-12-21: the image inside the mockups, when it is a logo, has edges that are too sharp, which makes the example look a little clumsy. Perhaps they can be softened. It may be an exaggeration: decide after trying more images. To look at first: how the image is made smaller, in `src/frontend/image-reader.js` and in `copyPicture` of `src/frontend/dom.js`, where the browser then scales the canvas again.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too, with the first built app: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen. On 2026-12-23, with simulated clicks in the same virtual machine at 125 %, 16 out of 16 clicks in the corners picked the color at the first try, so the eyedropper itself does not seem to lose them.
 
@@ -162,6 +161,13 @@ Not from Coloryard: in the Windows virtual machine the pointer disappears near t
 Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its option that moves full-screen windows to a workspace of their own, the eyedropper goes to a new workspace, and when a color is picked the main window comes back there instead of on the original one. Coloryard cannot tell its window apart from other full-screen windows (tinyjs has no window types), and covering the screen without full screen could leave the XFCE panel above the frozen image. To be fixed in xfspaces, by bringing back the windows of the same application when full screen ends.
 
 All the tests on Windows so far were in a QEMU virtual machine. Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
+
+## Done: soft edges for logos in the examples (0.12.2)
+
+Seen by the maintainer on 2026-12-21, fixed on 2026-12-24 and approved by the maintainer after looking at it. Checked too with `tools/offscreen.sh` at 96 DPI, with a logo of 1600×900, enlarging the edges before and after; the proposals, the open palette, the small logo of the application mockup and **Remove the background** look right. High DPI, the dark theme, Windows and Wayland have not been tried.
+
+- **Cause:** WebKitGTK does not mix pixels when it makes a picture smaller in a canvas, with `drawImage` or with CSS: it skips them, and edges come out in steps. The thumbnail looked right because it is an image, not a canvas.
+- **Fix:** `src/frontend/engine/shrink.js` makes pictures smaller by averaging the pixels that each new pixel covers, weighted by their opacity. Each logo in the mockups is drawn again, once it is on the page, with one pixel for each pixel of the screen; the copies are kept for each width, so moving a slider does no more work than before.
 
 ## Done: fixes for Windows (0.12.1)
 

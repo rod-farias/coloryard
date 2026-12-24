@@ -3,6 +3,7 @@
 // From an image file to its pixels and its colors.
 import { findBackground, removeBackground } from './engine/background.js';
 import { extractPalette } from './engine/image.js';
+import { shrink } from './engine/shrink.js';
 
 const MAX_SIDE = 2000; // to look for colors
 const SHOWN_SIDE = 800;
@@ -34,13 +35,24 @@ function drawOn(image, side, { smooth, scalable }) {
   return canvas;
 }
 
+const toCanvas = ({ data, width, height }) => {
+  const canvas = Object.assign(document.createElement('canvas'), { width, height });
+  canvas.getContext('2d').putImageData(new ImageData(data, width, height), 0, 0);
+  return canvas;
+};
+
 const allPixels = (canvas) => canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
 
 function withoutBackground(canvas, background) {
-  const { data, width, height } = removeBackground(allPixels(canvas), background);
-  const copy = Object.assign(document.createElement('canvas'), { width, height });
-  copy.getContext('2d').putImageData(new ImageData(data, width, height), 0, 0);
-  return copy;
+  return toCanvas(removeBackground(allPixels(canvas), background));
+}
+
+// A copy of the canvas whose longest side is at most `side`, with soft edges.
+export function smaller(canvas, side) {
+  const scale = side / Math.max(canvas.width, canvas.height);
+  if (scale >= 1) return canvas;
+  const width = Math.max(1, Math.round(canvas.width * scale)), height = Math.max(1, Math.round(canvas.height * scale));
+  return toCanvas(shrink(allPixels(canvas), width, height));
 }
 
 // Resolves to:
@@ -57,8 +69,8 @@ export async function readImage(file) {
   const pixels = allPixels(canvas);
   const colors = extractPalette(pixels);
   if (!colors.length) throw new Error('the image is empty');
-  const shown = drawOn(image, SHOWN_SIDE, { smooth: true, scalable });
-  const small = drawOn(shown, Math.min(1, MOCKUP_HEIGHT / shown.height) * Math.max(shown.width, shown.height), { smooth: true });
+  const shown = smaller(canvas, SHOWN_SIDE);
+  const small = smaller(canvas, Math.min(1, MOCKUP_HEIGHT / canvas.height) * Math.max(canvas.width, canvas.height));
   const found = findBackground(pixels), [r, g, b] = found?.map((value) => value / 255) ?? [];
   return {
     pixels, colors, url: shown.toDataURL(),

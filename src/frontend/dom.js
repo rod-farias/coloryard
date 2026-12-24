@@ -2,6 +2,7 @@
 import { formatHex } from './engine/color.js';
 import { cssVariables } from './engine/css.js';
 import { colorDistance } from './engine/vision.js';
+import { smaller } from './image-reader.js';
 
 const VISIBLE = 0.01; // from this distance the background of an image shows on the page
 
@@ -50,13 +51,44 @@ export function openDialog(dialog, click) {
   dialog.addEventListener('close', () => { if (document.activeElement === opener) opener.blur(); }, { once: true });
 }
 
+// The picture with `width` pixels, made once for each width: the mockups are drawn again
+// and again while a slider moves.
+const fitted = new WeakMap();
+function fit(canvas, width) {
+  if (!fitted.has(canvas)) fitted.set(canvas, new Map());
+  const sizes = fitted.get(canvas);
+  if (!sizes.has(width)) sizes.set(width, smaller(canvas, width / canvas.width * Math.max(canvas.width, canvas.height)));
+  return sizes.get(width);
+}
+
+const paint = (copy, source) => {
+  Object.assign(copy, { width: source.width, height: source.height });
+  copy.getContext('2d').drawImage(source, 0, 0);
+};
+
+// Once on the page, the copy is drawn again with one pixel for each pixel of the screen,
+// because the browser does not soften the edges when it makes a canvas smaller. While it
+// is hidden it has no size yet, so it waits.
+let resized;
+const whenShown = (copy) => {
+  resized ??= new ResizeObserver((entries) => {
+    for (const { target, contentRect } of entries) {
+      const width = Math.round(contentRect.width * devicePixelRatio);
+      if (width === 0) continue;
+      resized.unobserve(target);
+      if (width < target.width) paint(target, fit(target.picture, width));
+    }
+  });
+  resized.observe(copy);
+};
+
 // A copy of the picture. It is a canvas because it shows at once, while an image would
 // blink when the mockups are drawn again and again.
 function copyPicture({ canvas, background }, behind, maxWidth) {
-  const scale = Math.min(1, maxWidth / canvas.width), [width, height] = [canvas.width, canvas.height].map((side) => Math.max(1, Math.round(side * scale)));
-  const copy = element('canvas', { width, height }), context = copy.getContext('2d');
-  context.imageSmoothingQuality = 'high';
-  context.drawImage(canvas, 0, 0, width, height);
+  const copy = element('canvas');
+  paint(copy, fit(canvas, Math.min(maxWidth, canvas.width)));
+  copy.picture = canvas;
+  whenShown(copy);
   if (background && colorDistance(background, behind) > VISIBLE) {
     copy.className = 'framed';
     copy.style.background = formatHex(background);
