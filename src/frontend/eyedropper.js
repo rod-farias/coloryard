@@ -3,6 +3,7 @@
 // Fullscreen page that shows a frozen image of the screen with a magnifier.
 import { formatHex } from './engine/color.js';
 import { averageColor } from './engine/palette.js';
+import { fillGaps, GAP_ROWS } from './gaps.js';
 import { getLocale } from './language.js';
 import { pixelAt, positionsAlong } from './pointer.js';
 
@@ -112,6 +113,8 @@ async function freeze({ grant, region, viewWidth, scale, max: most }) {
   image.canvas.style.height = height / dpr + 'px';
   image.drawImage(bitmap, 0, 0);
   bitmap.close();
+  const top = Math.max(0, height - GAP_ROWS), last = image.getImageData(0, top, width, height - top);
+  if (fillGaps(last.data, width)) image.putImageData(last, 0, top);
   zoom.canvas.width = zoom.canvas.height = Math.round(LENS * dpr);
   zoom.canvas.style.width = zoom.canvas.style.height = LENS + 'px';
   drawPicked();
