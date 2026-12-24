@@ -3,6 +3,7 @@ import { readImage } from './clipboard.js';
 import { createEyedropper } from './eyedropper.js';
 import { saveFile } from './files.js';
 import { createLibrary } from './library.js';
+import { focusPage, isWindows } from './windows.js';
 
 let eyedropper, library;
 
@@ -14,6 +15,8 @@ export const api = {
   saveFile: (file, app) => saveFile(app.dialog, file),
   // The image in the clipboard; see clipboard.js.
   readClipboardImage: (_, app) => readImage(app.clipboard),
+  // After the file dialog of the page; see windows.js.
+  focusPage: () => isWindows() && focusPage('Coloryard'),
 
   // On Wayland, where tinyjs cannot capture the screen but the desktop may.
   canUsePortal: () => eyedropper.canUsePortal(),

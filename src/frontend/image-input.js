@@ -31,6 +31,11 @@ export function createImageInput(onImage, onProblem) {
     $('image-file').value = ''; // so that the same file can be chosen again
   });
 
+  // With or without a file, or on Windows the keys would do nothing until the next click.
+  for (const type of ['change', 'cancel']) $('image-file').addEventListener(type, () => {
+    globalThis.tiny?.api.call('focusPage').catch(console.error);
+  });
+
   // Drop
   let drops = 0, taken = 0; // number of the last drop, and of the last one that gave a file
   let pageAt = -Infinity, pathAt = -Infinity;
