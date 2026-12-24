@@ -142,7 +142,7 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
       const name = list === 'css' ? color.css : color.dotnet;
       const node = button('', () => {
         open(color.rgb);
-        if (!tool.classList.contains('pinned')) scrollTo(0, 0); // otherwise the color is in view
+        if (!tool.classList.contains('fitted')) scrollTo(0, 0); // otherwise the color is in view
       }, { className: 'color' });
       node.append(swatch(color.rgb), element('span', { textContent: name }), element('code', { textContent: color.hex }));
       return element('li', {}, node);
@@ -247,19 +247,21 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
   });
   $('choice-cancel').addEventListener('click', () => choice.finish(null));
 
-  // --- The picker side stays in view while the page scrolls, when it fits in the window.
+  // --- When the picker side fits in the window, the tool fills it and the page does not
+  // move: the list of names scrolls inside, and the margins around the tool stay.
 
-  const side = tool.firstElementChild;
+  const side = tool.firstElementChild, header = document.querySelector('header'), main = document.querySelector('main');
   const oneColumn = matchMedia('(max-width: 900px)');
-  function pin() {
-    const margin = parseFloat(getComputedStyle(side).getPropertyValue('--pin-margin'));
-    const top = document.querySelector('header').offsetHeight; // with the choice, when it wraps
-    tool.style.setProperty('--pin-top', `${top}px`);
-    tool.classList.toggle('pinned', !oneColumn.matches && top + side.offsetHeight + 2 * margin <= innerHeight);
+  function fit() {
+    const { paddingTop, paddingBottom } = getComputedStyle(main), { paddingTop: inside } = getComputedStyle(tool);
+    // The header grows with the choice, when it wraps.
+    const height = Math.floor(innerHeight - header.getBoundingClientRect().height - parseFloat(paddingTop) - parseFloat(paddingBottom));
+    tool.style.setProperty('--fit-height', `${height}px`);
+    tool.classList.toggle('fitted', !oneColumn.matches && side.offsetHeight + 2 * parseFloat(inside) <= height);
   }
-  new ResizeObserver(pin).observe(side);
-  new ResizeObserver(pin).observe(document.querySelector('header'));
-  addEventListener('resize', pin);
+  new ResizeObserver(fit).observe(side);
+  new ResizeObserver(fit).observe(header);
+  addEventListener('resize', fit);
 
   return {
     open,

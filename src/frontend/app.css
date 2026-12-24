@@ -203,6 +203,8 @@ figcaption { height: 22px; margin-bottom: 4px; line-height: 22px; color: var(--u
 .link:hover { color: var(--ui-text); }
 .names-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 #names-search { width: 260px; }
+/* As tall as the search box beside it: GTK draws a select taller than its padding says. */
+#names-list { align-self: stretch; padding-block: 0; }
 #names-empty { color: var(--ui-muted); }
 #names { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; }
 
@@ -220,13 +222,17 @@ figcaption { height: 22px; margin-bottom: 4px; line-height: 22px; color: var(--u
 .picker-row [type="number"] { width: 100%; padding: 4px 6px; }
 /* The number boxes as close as the boxes of the codes beside them. */
 #tool-picker .picker-row + .picker-row { margin-top: -6px; }
-/* The picker side stays in view while the page scrolls, when it fits: see color-tool.js. */
-.tool { --pin-margin: 16px; --pin-top: 0px; } /* --pin-top: see color-tool.js */
+/* When the picker side fits in the window, the tool fills it and the page does not move:
+   what is below the tabs scrolls inside, such as the list of names. --fit-height: see
+   color-tool.js. */
 .tool > .tool-side:first-child { align-self: start; }
-.tool.pinned > .tool-side:first-child { position: sticky; top: calc(var(--pin-top) + var(--pin-margin)); }
-/* The color and the tabs too, over what scrolls below them. */
-.tool-head { display: flow-root; } /* the margin of the tabs stays inside, under its background */
-.tool.pinned .tool-head { position: sticky; top: var(--pin-top); z-index: 1; margin-top: calc(-1 * var(--pin-margin)); padding-top: var(--pin-margin); background: var(--ui-panel); }
+.tool-head { display: flow-root; } /* the margin of the tabs stays inside */
+.tool.fitted { height: var(--fit-height); grid-template-rows: minmax(0, 1fr); }
+.tool.fitted > .tool-side:last-child { display: flex; flex-direction: column; }
+.tool.fitted #tool-views { flex: 1; min-height: 0; overflow-y: auto; align-content: start; }
+.tool.fitted #tool-names:not([hidden]) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+/* Room for the outline of the focused color, which the scrolling would cut. */
+.tool.fitted #names { flex: 1; min-height: 0; overflow-y: auto; align-content: start; margin: 6px -6px 0; padding: 6px; }
 @media (max-width: 900px) {
   .tool { grid-template-columns: 1fr; }
   .tool-side:first-child { max-width: 480px; } /* so that the color and its tools show without scrolling */
