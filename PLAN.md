@@ -149,7 +149,7 @@ To be chosen with the maintainer.
 Pending:
 
 - Try on Wayland the ways to bring an image in (0.8.0), and on Wayland and Windows the sliders of the color picker (0.9.0), which have a style of their own. On Windows they have only been looked at.
-- Try a high DPI or scale on Wayland, and on Windows above 125 % (0.10.1): whether the window opens big enough for the Codes and Contrast views, and whether the eyedropper shows the screen at its true size. The fixes of 0.10.1 only act on X11, where WebKit enlarges the page by itself; elsewhere nothing should change.
+- Try a high DPI or scale on Wayland, and on Windows above 150 % (0.10.1): whether the window opens big enough for the Codes and Contrast views, and whether the eyedropper shows the screen at its true size. The fixes of 0.10.1 only act on X11, where WebKit enlarges the page by itself; elsewhere nothing should change.
 - Look at 0.12.1 on Linux.
 - **Edges of logos in the examples**, seen by the maintainer on 2026-12-21: the image inside the mockups, when it is a logo, has edges that are too sharp, which makes the example look a little clumsy. Perhaps they can be softened. It may be an exaggeration: decide after trying more images. To look at first: how the image is made smaller, in `src/frontend/image-reader.js` and in `copyPicture` of `src/frontend/dom.js`, where the browser then scales the canvas again.
 
@@ -173,8 +173,10 @@ Found and checked by Claude on 2026-12-23 in the real app, in the Windows 11 vir
 
 Checked too, at 125 %, with nothing to fix:
 
+- **At 150 %**, on a screen of 1680×1050 pixels, the window does not fit at its full size and opens in all the free part of the screen. The Colors tab is then about 97 px too tall and scrolls; the proposals go two in a row. Nothing is cut, in English and Spanish.
+
 - **Images:** the button, dropping and pasting a file, with PNG, JPG and SVG, and pasting a copied picture and a screenshot, give the right colors.
-- **Eyedropper:** it shows the screen at its true size, pixel by pixel. The picked pixel is at most 1 px from the pointer in each direction, and exact on the edges; only when the pointer has not moved since the magnifier opened, the last row and column may stay 1 px short.
+- **Eyedropper:** it shows the screen at its true size, pixel by pixel. The same at 150 %, checked with the pointer moving. The picked pixel is at most 1 px from the pointer in each direction, and exact on the edges; only when the pointer has not moved since the magnifier opened, the last row and column may stay 1 px short.
 
 ## Done: a tidier palette view (0.12.0)
 
