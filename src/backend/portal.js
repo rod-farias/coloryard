@@ -65,6 +65,15 @@ async function screenshot(bus) {
   }
 }
 
+// The same, but tells a no from a failure. When the person has just said no, the portal may
+// answer with the code of a failure, as in Plasma, but the desktop already remembers the no.
+async function askedScreenshot(bus) {
+  try { return await screenshot(bus); } catch (error) {
+    if (!(error instanceof Denied) && await rememberedAnswer(bus) === 'no') throw new Denied(String(error));
+    throw error;
+  }
+}
+
 // Deletes a screenshot, but only if it is a PNG made since then: the portal leaves them
 // in the folder of pictures of the person.
 export async function discard(path, since) {
@@ -108,14 +117,11 @@ export function createPortal({ connect = () => Bus.session(), desktop = tjs.env?
         // and in Plasma an icon bounces after it, which would appear in the next one.
         if (!answer && !plasma) {
           const asked = Date.now();
-          try { await discard(await screenshot(bus), asked); } catch (error) {
-            if (!(error instanceof Denied) && await rememberedAnswer(bus) === 'no') throw new Denied(String(error));
-            throw error;
-          }
+          await discard(await askedScreenshot(bus), asked);
         }
         await hide();
         const since = Date.now();
-        return { path: await screenshot(bus), since };
+        return { path: await askedScreenshot(bus), since };
       } finally { bus.close(); }
     },
   };

@@ -61,6 +61,13 @@ test('a no is told apart from a failure, now or remembered', async () => {
   assert.deepEqual(log, ['register', 'close']);
 });
 
+test('in Plasma, a no the first time is told apart from a failure too', async () => {
+  const { log, capture } = setUp({ desktop: 'KDE', codes: [2] }); // Plasma answers 2 to a no
+  await assert.rejects(capture(), Denied);
+  assert.deepEqual(log, ['register', 'hide', 'shot', 'close']);
+  await assert.rejects(setUp({ desktop: 'KDE', codes: [2], afterNo: null }).capture(), (error) => !(error instanceof Denied));
+});
+
 test('the person can ask to be asked again after a no, and a yes is never forgotten', async () => {
   const refused = setUp({ remembered: 'no' });
   await refused.forgetNo();
