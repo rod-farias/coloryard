@@ -27,6 +27,7 @@
     <div id="start-modes" class="tabs" role="tablist" data-label="startFrom">
       <button type="button" role="tab" value="colors" aria-controls="color-form" data-text="fromColors"></button>
       <button type="button" role="tab" value="image" aria-controls="image-empty image-panel" data-text="fromImage"></button>
+      <button type="button" role="tab" value="file" aria-controls="source-empty source-panel" data-text="fromFile"></button>
     </div>
     <form id="color-form">
       <div class="inputs">
@@ -52,6 +53,23 @@
         <div class="image-buttons">
           <button id="image-again" type="button" data-text="imageAgain"></button>
           <button id="image-change" type="button" data-text="imageChange"></button>
+        </div>
+      </div>
+    </div>
+    <div id="source-empty" hidden>
+      <p data-text="sourceDrop"></p>
+      <button id="source-choose" type="button" data-text="sourceChoose"></button>
+    </div>
+    <input id="source-file" type="file" accept=".css,.scss,.sass,.less,.txt,text/css" hidden>
+    <div id="source-panel" role="group" data-label="source" hidden>
+      <div id="source-found" role="group" data-label="sourceAll"></div>
+      <div id="source-side">
+        <p class="source-head"><b id="source-name"></b> · <span id="source-count"></span></p>
+        <div id="source-colors" class="numbered" role="group" data-label="imageColors"></div>
+        <p id="source-message" role="status"></p>
+        <div class="image-buttons">
+          <button id="source-again" type="button" data-text="sourceAgain"></button>
+          <button id="source-change" type="button" data-text="sourceChange"></button>
         </div>
       </div>
     </div>

@@ -14,11 +14,13 @@ import { exportSvg } from './engine/sheet.js';
 import { exportAse, exportGpl, namedColors } from './engine/swatches.js';
 import { buildProposals } from './engine/proposals.js';
 import { randomColor } from './engine/random.js';
+import { readStylesheet } from './engine/stylesheet.js';
 import { saveFile } from './files.js';
 import { createHistory } from './history.js';
 import { drawEyedropper, drawGear } from './icons.js';
-import { createImageInput } from './image-input.js';
+import { createFileInput, kindOf } from './file-input.js';
 import { createImagePanel } from './image-panel.js';
+import { createSourcePanel } from './source-panel.js';
 import { readImage } from './image-reader.js';
 import { getLanguage, getLocale, saveLanguage } from './language.js';
 import { applyTheme, getTheme } from './theme.js';
@@ -45,10 +47,10 @@ new ResizeObserver(([{ contentRect }]) => {
 }).observe($('choose'));
 
 let t = en;
-// The colors to begin with come from colors chosen one by one or from an image, two
-// ways with colors of their own: going from one to the other loses nothing.
-let mode = 'colors'; // or 'image'
-const starts = { colors: parsePalette(localStorage.getItem('palette') ?? '#1f4e9e'), image: [] };
+// The colors to begin with come from colors chosen one by one, from an image or from a
+// file, three ways with colors of their own: going from one to another loses nothing.
+let mode = 'colors'; // or 'image' or 'file'
+const starts = { colors: parsePalette(localStorage.getItem('palette') ?? '#1f4e9e'), image: [], file: [] };
 let start = starts.colors; // those of the way shown
 let proposals = [];
 let library = []; // saved palettes; see library.js
@@ -343,9 +345,11 @@ function drawStart() {
   showTabs(startTabs, mode);
   $('color-form').hidden = mode !== 'colors';
   $('image-empty').hidden = mode !== 'image' || imagePanel.hasImage();
+  $('source-empty').hidden = mode !== 'file' || sourcePanel.hasSource();
   $('choose').hidden = proposals.length === 0;
   paletteInput.draw(starts.colors, t);
   imagePanel.draw(starts.image, t, mode === 'image');
+  sourcePanel.draw(starts.file, t, mode === 'file');
 }
 
 // While a color is chosen in the Color tab for another view: how to go back to it.
@@ -421,6 +425,36 @@ async function useImage(file) {
   }
 }
 
+// --- Files to read colors from
+
+function useFile(file) {
+  const kind = kindOf(file);
+  if (kind === 'image') return useImage(file);
+  if (kind === 'stylesheet') return file.text().then((text) => useText(text, file.name), (error) => {
+    console.error(error);
+    notify(t.ui.sourceFailed);
+  });
+  notify(t.ui.sourceKind, { long: true });
+}
+
+// name: null for pasted text.
+function useText(text, name = null) {
+  const { found, chosen } = readStylesheet(text);
+  if (!found.length) return notify(t.ui.sourceNone);
+  hideNotice();
+  if (view !== 'start') show('start');
+  sourcePanel.open({ name, found, chosen });
+  setStart(chosen, 'file');
+  if ($('source-panel').getBoundingClientRect().top < header.offsetHeight) scrollTo(0, 0);
+}
+
+// Text pasted outside a text field is a style sheet only while that way is shown.
+function pasteText(text) {
+  if (view !== 'start' || mode !== 'file') return false;
+  useText(text);
+  return true;
+}
+
 // --- Eyedropper
 
 // `use` receives the colors, up to `max`.
@@ -463,13 +497,14 @@ const popover = createColorPopover({
 });
 const paletteInput = createPaletteInput((colors) => setStart(colors, 'colors'), popover);
 const imagePanel = createImagePanel((colors) => setStart(colors, 'image'), drawProposals);
+const sourcePanel = createSourcePanel((colors) => setStart(colors, 'file'));
 const colorTool = createColorTool({
   copy,
   notify,
   pickFromScreen: pickOne,
   create(colors) { show('start'); setStart(colors, 'colors'); },
 });
-createImageInput(useImage, (key) => notify(t.ui[key], { long: true }));
+createFileInput(useFile, pasteText, (key) => notify(t.ui[key], { long: true }));
 let changed = null; // the item just adjusted, which may no longer be open
 const drawChange = oncePerFrame(() => {
   applyAdjustments(changed);

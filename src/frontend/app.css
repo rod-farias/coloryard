@@ -76,20 +76,20 @@ dialog h2 { margin-bottom: 16px; }
 #palette-message.error { color: var(--ui-error); }
 
 /* An image to take colors from. */
-#image-panel { display: flex; flex-wrap: wrap; gap: 16px 20px; margin-bottom: 18px; padding: 14px; background: var(--ui-panel); border-radius: 10px; }
+#image-panel, #source-panel { display: flex; flex-wrap: wrap; gap: 16px 20px; margin-bottom: 18px; padding: 14px; background: var(--ui-panel); border-radius: 10px; }
 #image-box { position: relative; align-self: start; cursor: crosshair; }
 /* Squares behind the transparent parts, neither white nor black, so that any logo shows. */
 #image { display: block; width: 100%; height: 100%; background: repeating-conic-gradient(#b4b4b4 0 25%, #cbcbcb 0 50%) 0 0 / 16px 16px; }
 #image-spots button { position: absolute; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; translate: -50% -50%; border: 2px solid #fff; border-radius: 50%; background: #1c1c1c; color: #fff; font-size: 12px; font-weight: 700; line-height: 1; box-shadow: 0 0 0 1px #1c1c1c; }
 #image-spots button.chosen { background: #fff; color: #1c1c1c; border-color: #1c1c1c; box-shadow: 0 0 0 2px #fff; }
-#image-side { flex: 1 1 300px; display: flex; flex-direction: column; gap: 8px; }
-#image-side p { margin: 0; color: var(--ui-muted); }
-#image-colors, .image-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-#image-colors button { display: flex; align-items: center; gap: 7px; min-width: 40px; justify-content: center; padding: 6px 9px; }
-#image-colors button[aria-pressed="true"] { border-color: var(--ui-text); box-shadow: inset 0 0 0 1px var(--ui-text); font-weight: 700; }
-#image-colors [data-bold]::after { font-weight: 700; }
-#image-colors i, #image-pointer i { width: 20px; height: 20px; border: 1px solid var(--ui-line); border-radius: 4px; }
-#image-colors .add i { display: none; }
+#image-side, #source-side { flex: 1 1 300px; display: flex; flex-direction: column; gap: 8px; }
+#image-side p, #source-side p { margin: 0; color: var(--ui-muted); }
+#image-colors, #source-colors, .image-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+#image-colors button, #source-colors button { display: flex; align-items: center; gap: 7px; min-width: 40px; justify-content: center; padding: 6px 9px; }
+#image-colors button[aria-pressed="true"], #source-colors button[aria-pressed="true"] { border-color: var(--ui-text); box-shadow: inset 0 0 0 1px var(--ui-text); font-weight: 700; }
+#image-colors [data-bold]::after, #source-colors [data-bold]::after { font-weight: 700; }
+#image-colors i, #source-colors i, #image-pointer i { width: 20px; height: 20px; border: 1px solid var(--ui-line); border-radius: 4px; }
+#image-colors .add i, #source-colors .add i { display: none; }
 /* Keeps its place, so that nothing jumps when the pointer comes and goes. */
 #image-pointer { display: flex; align-items: center; gap: 8px; min-height: 22px; }
 #image-pointer:not(.shown) { visibility: hidden; }
@@ -97,8 +97,15 @@ dialog h2 { margin-bottom: 16px; }
 #image-cut { width: 17px; height: 17px; margin: 0; accent-color: var(--ui-muted); }
 .image-buttons { margin-top: auto; }
 /* Before there is an image. */
-#image-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 18px; padding: 36px 20px; background: var(--ui-panel); border: 2px dashed var(--ui-line); border-radius: 10px; text-align: center; }
-#image-empty p { margin: 0; color: var(--ui-muted); }
+#image-empty, #source-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 18px; padding: 36px 20px; background: var(--ui-panel); border: 2px dashed var(--ui-line); border-radius: 10px; text-align: center; }
+#image-empty p, #source-empty p { margin: 0; color: var(--ui-muted); }
+/* The colors of a file: all those found, the most used first, beside the chosen ones.
+   The panel and its side are as those of the image. */
+#source-found { display: grid; grid-template-columns: repeat(10, 32px); grid-auto-rows: 32px; gap: 6px; align-content: start; max-height: 220px; overflow-y: auto; padding: 3px; }
+#source-found button { padding: 0; border: 1px solid var(--ui-line); border-radius: 5px; color: #fff; font-size: 12px; font-weight: 700; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+#source-found button.used { outline: 2px solid var(--ui-text); outline-offset: 1px; }
+#source-found button.light { color: #1c1c1c; text-shadow: none; }
+#source-side .source-head { color: var(--ui-text); }
 .dropping main { outline: 3px dashed var(--ui-line); outline-offset: -8px; }
 
 #proposals, #palettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; margin-top: 10px; }
