@@ -1,0 +1,130 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { formatHex } from '../../src/frontend/engine/color.js';
+import { readStylesheet } from '../../src/frontend/engine/stylesheet.js';
+
+const chosen = (css) => readStylesheet(css).chosen.map(formatHex);
+const found = (css) => readStylesheet(css).found.map(({ rgb }) => formatHex(rgb));
+
+test('a site with its colors in variables chooses them by use', () => {
+  const css = `
+    :root {
+      --brand: #0b6e4f;
+      --sun: #f2a541;
+      --paper: #fbf8f1;
+      --ink: #1d2a33;
+      --unused: #ff00ff;
+    }
+    body { background: var(--paper); color: var(--ink); }
+    header, .button { background-color: var(--brand); color: white; }
+    a { color: var(--brand); }
+    .badge { background: var(--sun); }
+    .card { border: 1px solid var(--ink); }`;
+  assert.deepEqual(chosen(css), ['#0b6e4f', '#f2a541', '#fbf8f1', '#1d2a33']);
+});
+
+test('a framework with many colors chooses the ones the site uses', () => {
+  const palette = ['blue:#0d6efd', 'indigo:#6610f2', 'purple:#6f42c1', 'pink:#d63384', 'red:#dc3545',
+    'orange:#fd7e14', 'yellow:#ffc107', 'green:#198754', 'teal:#20c997', 'cyan:#0dcaf0'];
+  const css = `:root {
+      ${palette.map((pair) => `--bs-${pair.replace(':', ': ')};`).join('\n')}
+      --bs-primary: var(--bs-blue);
+      --bs-danger: var(--bs-red);
+    }
+    .btn-primary { background-color: var(--bs-primary); border-color: var(--bs-primary); }
+    .navbar { background-color: var(--bs-primary); }
+    a { color: var(--bs-primary); }
+    .alert-danger { color: var(--bs-danger); }`;
+  const [first, ...rest] = chosen(css);
+  assert.equal(first, '#0d6efd');
+  assert.ok(rest.length <= 2, rest.join(' '));
+});
+
+test('a name such as primary counts even when it is only defined', () => {
+  const css = `:root { --gray-100: #f1f3f5; --gray-200: #e9ecef; --teal: #12b886; --primary: #7048e8; }`;
+  assert.equal(chosen(css)[0], '#7048e8');
+});
+
+test('SCSS and LESS variables are read and followed', () => {
+  const scss = `
+    // Brand
+    $primary: #c0392b;
+    $link: $primary;
+    $paper: #fdfaf3;
+    body { background: $paper; a { color: $link; &:hover { color: darken($link, 10%); } } }
+    .hero { background-color: $primary; }`;
+  assert.deepEqual(chosen(scss), ['#c0392b', '#fdfaf3']);
+  const less = `@accent: #2e86de; .button { background: @accent; }`;
+  assert.deepEqual(chosen(less), ['#2e86de']);
+});
+
+test('every way of writing a color is read, and the same color counts once', () => {
+  const css = `
+    .a { color: #e63946; }
+    .b { color: #E63946; background: rgb(230 57 70); }
+    .c { background-color: hsl(214, 41%, 28%); }
+    .d { background: oklch(0.7 0.15 150); }
+    .e { color: rebeccapurple; }
+    .f { color: #fff; background: white; }`;
+  const colors = found(css);
+  assert.equal(colors.filter((hex) => hex === '#e63946').length, 1);
+  assert.equal(colors.filter((hex) => hex === '#ffffff').length, 1);
+  for (const hex of ['#e63946', '#663399', '#ffffff']) assert.ok(colors.includes(hex), hex);
+  assert.equal(colors.length, 5);
+});
+
+test('what is not a color of the palette is left out', () => {
+  const css = `
+    /* Old colors: #123456, red */
+    .shadow { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); background: #00000080; }
+    .icon { background: url(icons.svg#ff0000); mask: url("data:image/svg+xml,<svg fill='%23ff0000'/>"); }
+    .logo { background-image: url(data:image/png;base64,iVBOR//w0KGgo=); }
+    .quote::before { content: "#abcdef red"; font-family: "Red Hat Text"; }
+    .grid { grid-area: red; --red: 1; }
+    .accent { color: #2a9d8f; }`;
+  assert.deepEqual(found(css), ['#2a9d8f']);
+});
+
+test('a minified sheet with a data url reads to its end', () => {
+  const css = `.a{background:url(data:image/png;base64,AAAA//BBBB)}.b{background:#264653}.c{color:#e9c46a}`;
+  assert.deepEqual(found(css).sort(), ['#264653', '#e9c46a']);
+});
+
+test('a dark theme does not take the place of the light one', () => {
+  const css = `
+    @media (prefers-color-scheme: dark) { :root { --bg: #0e1116; --accent: #58a6ff; } }
+    :root { --bg: #fbfaf7; --accent: #0969da; }
+    [data-theme="dark"] { --bg: #000000; }
+    html.dark-mode body { background: #222222; }
+    body { background: var(--bg); }
+    a, .button { color: var(--accent); }
+    tr.dark { background-color: #e4ecf7; }`;
+  const colors = found(css);
+  assert.deepEqual(colors.slice(0, 2).sort(), ['#0969da', '#fbfaf7']);
+  assert.ok(colors.includes('#e4ecf7'), 'a row named dark is not a dark theme');
+  assert.ok(!colors.includes('#58a6ff') && !colors.includes('#0e1116'));
+  assert.equal(chosen(css)[0], '#0969da');
+});
+
+test('hundreds of colors give a few, each one different', () => {
+  const rules = Array.from({ length: 400 }, (_, i) => `.c${i} { color: hsl(${(i * 37) % 360}, ${40 + (i % 50)}%, ${30 + (i % 40)}%); }`);
+  rules.push('.main { background: #1b4965; } header { background: #1b4965; } .cta { background: #1b4965; }');
+  const start = performance.now();
+  const { found: all, chosen: few } = readStylesheet(rules.join('\n'));
+  assert.ok(performance.now() - start < 1000);
+  assert.ok(all.length > 100);
+  assert.equal(formatHex(few[0]), '#1b4965');
+  assert.ok(few.length >= 2 && few.length <= 5, String(few.length));
+});
+
+test('grays only give the most used one, and nothing gives nothing', () => {
+  assert.deepEqual(chosen('body { background: #f4f4f4; color: #333; } hr { border-color: #ccc; }'), ['#f4f4f4']);
+  assert.deepEqual(readStylesheet('body { margin: 0; font: 16px/1.5 sans-serif; }'), { found: [], chosen: [] });
+  assert.deepEqual(readStylesheet(''), { found: [], chosen: [] });
+});
+
+test('a variable that points at itself or is never defined does not hang', () => {
+  const css = `:root { --a: var(--b); --b: var(--a); } body { color: var(--a); background: var(--missing, #3d5a80); }`;
+  assert.deepEqual(found(css), ['#3d5a80']);
+});
