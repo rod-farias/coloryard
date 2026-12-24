@@ -4,8 +4,10 @@ import { test } from 'node:test';
 import { UNADJUSTED } from '../../src/frontend/engine/adjust.js';
 import { formatHex, parseHex } from '../../src/frontend/engine/color.js';
 import { parsePalette } from '../../src/frontend/engine/palette.js';
+import { exportPptx } from '../../src/frontend/engine/pptx.js';
 import { buildProposals } from '../../src/frontend/engine/proposals.js';
 import { computeResult, createPalette, formatLibrary, parseLibrary } from '../../src/frontend/library.js';
+import en from '../../src/frontend/locales/en.js';
 
 const ADJUSTED = { ...UNADJUSTED, primary: parseHex('#8a1f5c'), warmth: -0.35 };
 const palettes = ['#1f4e9e', '#222831 #393e46 #00adb5 #eeeeee', '#808080'].flatMap((text) => {
@@ -14,6 +16,12 @@ const palettes = ['#1f4e9e', '#222831 #393e46 #00adb5 #eeeeee', '#808080'].flatM
 });
 const hexes = ({ roles, charts }) => [...Object.entries(roles).map(([role, rgb]) => role + formatHex(rgb)), ...charts.map(formatHex)];
 const quietly = (t) => t.mock.method(console, 'error', () => {});
+
+test('palettes read from the file export to PowerPoint as when they were made', () => {
+  const { palettes: read } = parseLibrary(formatLibrary(palettes));
+  const file = ({ result, name }) => exportPptx(result, { name, t: en, date: new Date(2026, 11, 24) });
+  read.forEach((palette, i) => assert.deepEqual(file(palette), file(palettes[i]), palette.name));
+});
 
 test('palettes come back from the file just as they were, and can still be adjusted', () => {
   const { palettes: read, complete } = parseLibrary(formatLibrary(palettes));

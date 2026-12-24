@@ -13,12 +13,12 @@ export const THEME_SLOTS = ['dk1', 'lt1', 'dk2', 'lt2', 'accent1', 'accent2', 'a
 const SCHEME_NAME = { dk1: 'tx1', lt1: 'bg1', dk2: 'tx2', lt2: 'bg2' };
 const FAMILIES = ['primary', 'accent', 'success', 'warning', 'error'];
 
-const step = (scale, n) => scale.steps.find((item) => item.step === n).rgb;
-
-// slot -> rgb. The accents are the chart colors, so charts look as in Coloryard.
-export function themeColors({ roles, charts, scales }) {
+// slot -> rgb. The accents are the chart colors, so charts look as in Coloryard. Only
+// roles and charts are used, because a saved palette keeps nothing else: Dark 2 is the
+// text on soft main, step 800 of its scale unless that does not read there.
+export function themeColors({ roles, charts }) {
   return {
-    dk1: roles.text, lt1: roles.background, dk2: step(scales.primary, 800), lt2: roles.surface,
+    dk1: roles.text, lt1: roles.background, dk2: roles.onPrimarySoft, lt2: roles.surface,
     ...Object.fromEntries(charts.map((rgb, i) => [`accent${i + 1}`, rgb])),
     hlink: roles.link, folHlink: roles.onAccentSoft,
   };
