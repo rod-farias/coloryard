@@ -120,8 +120,10 @@ The full list is for Wayland. A physical Windows PC waits for the first built `.
    first time; note whether it asks again the next time. On Windows, click several
    times near the corners of the screen: note whether a click is lost (seen before, not
    explained).
-6. **Export:** **Copy all as CSS** puts the variables on the clipboard; **Export to
-   PowerPoint** opens a save dialog with the name of the palette and writes the file.
+6. **Export:** the **Export…** window fits, in both languages. **Copy** puts the CSS
+   or the Tailwind theme on the clipboard; each **Save…** opens a save dialog with the
+   name of the palette and writes the file. In LibreOffice, opening the `.oxt` installs
+   the palette in the color menus; on Windows, also by a double click.
 
 ### Afterwards
 

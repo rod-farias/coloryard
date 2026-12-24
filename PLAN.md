@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-24): version 0.12.2 goes from one to five colors, or an image, to a saved palette, exported to PowerPoint, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1 have been tried on Windows 11, and nothing on Wayland. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-24): version 0.13.0 goes from one to five colors, or an image, to a saved palette, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1 have been tried on Windows 11, and nothing on Wayland. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -71,8 +71,7 @@ An Office color theme has 12 slots: two dark, two light, six accents and two for
 
 - **Palette families:** related palettes that share grays and status colors but have distinct main colors, so that one system is not confused with another. Optionally, a fixed corporate color. The data model should allow for this from the start.
 - **Dark palettes**, decided with the maintainer on 2026-12-23: light or dark is an important design choice for the user, to be compared at a glance. The engine works out, for each palette, its dark roles too (background, cards, text, borders, and main and accent adjusted to contrast on a dark background), with chart colors that can be told apart on it. A **Light / Dark** switch goes in the palette view, on the title line, and changes the three mockups and the color list at once; later perhaps on the proposal cards too. It does not go in the top bar, which can get full. The theme of the interface itself stays in Settings. Steps: the dark roles in the engine, with contrast tests; the switch and the mockups; the exports (CSS with both; what an Office theme allows).
-- Export to SVG, Tailwind, JSON, GIMP/Inkscape (`.gpl`) and Adobe (`.ase`)
-- LibreOffice equivalent of the Office theme
+- Export a sheet of the colors as SVG, with swatches, names and codes. The other formats of this item, and LibreOffice, came in 0.13.0.
 - Gradients between colors
 - Import colors from existing CSS or SVG files
 
@@ -161,6 +160,21 @@ Not from Coloryard: in the Windows virtual machine the pointer disappears near t
 Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its option that moves full-screen windows to a workspace of their own, the eyedropper goes to a new workspace, and when a color is picked the main window comes back there instead of on the original one. Coloryard cannot tell its window apart from other full-screen windows (tinyjs has no window types), and covering the screen without full screen could leave the XFCE panel above the frozen image. To be fixed in xfspaces, by bringing back the windows of the same application when full screen ends.
 
 All the tests on Windows so far were in a QEMU virtual machine. Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
+
+## Done: more export formats (0.13.0)
+
+Asked for by the maintainer on 2026-12-24, who approved each step and looked at the Colors tool and the Export window. Checked with `tools/offscreen.sh` on X11 at 96 DPI, in English and Spanish.
+
+- **Colors tool:** when the picker fits, the tool fills the window and the page does not move, so the margins and rounded corners around it stay in view; only the list of **Colors by name** scrolls, inside. In short windows the whole page scrolls, as before. The select of the list is as tall as the search box beside it, so the last row of colors in view shows whole. The tool must keep fitting the default window with no scroll bar, a rule for every change from now on.
+- **Export window:** one **Export…** button replaces **Copy all as CSS** and **Export to PowerPoint**. The formats are grouped by use, each with a line that says what it is for and its file type:
+  - Presentations: PowerPoint (`.pptx`), as before; LibreOffice (`.oxt`), an extension that LibreOffice offers to install, with the 17 colors of the list in its own palette format, for the color menus of Writer, Calc, Impress and Draw. Exported again, a palette replaces the one installed.
+  - Design programs: GIMP, Inkscape and Krita (`.gpl`); Adobe and Affinity (`.ase`), both with the 17 colors of the list and their names in the language of the interface.
+  - Websites and applications: CSS and a Tailwind 4 theme (`@theme`), copied; design tokens in the format of the Design Tokens Community Group (`.json`). All three with every role and chart color, not the scales, which saved palettes do not keep.
+- **Fix:** exporting to PowerPoint a palette opened from **My palettes** after a restart failed before the save dialog, because Dark 2 of the theme came from a scale. It now comes from the text on soft main, the same color in 2400 palettes tried.
+
+Tried in other programs, with temporary profiles: GIMP 3.2 loads the `.gpl` with its names and exact colors. LibreOffice 26.2 shows the `.oxt` palette in Writer and Draw, installed with `unopkg`, and also reads `.ase`; it reads `.gpl` as Latin-1, so accents break there. Not tried: Inkscape, Krita, Adobe, Affinity, Tailwind and Style Dictionary with the real files, opening the `.oxt` with a double click, Windows and Wayland.
+
+Left out, after `experiments/libreoffice-oxt/`: installing the palette as a document theme of LibreOffice. An extension cannot add themes; the file only works copied into the profile of LibreOffice, and Coloryard should not write into another program's folders. The `.pptx` already opens in Impress with its theme.
 
 ## Done: soft edges for logos in the examples (0.12.2)
 
