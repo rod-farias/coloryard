@@ -152,7 +152,7 @@ Not recommended for now: reading the colors of a website from its address.
 Pending:
 
 - On Wayland, what 0.15.3 lists as not tried: above all several monitors, and in GNOME the style sheets, the color picker and the exported files.
-- The eyedropper takes longest to open in GNOME, as the maintainer noticed by hand on 2026-12-24. To be measured before changing anything: how much goes to the screenshot of the portal, and how much to Coloryard. In the experiment of 2026-12-19 it took 0.7 to 0.9 s, except the first time.
+- The eyedropper takes longest to open in GNOME, as the maintainer noticed by hand on 2026-12-24. To be measured before changing anything: how much goes to the screenshot of the portal, and how much to Coloryard, which may wait up to 0.5 s for the desktop to tell where the pointer is; see `experiments/eyedropper-speed/`. In the experiment of 2026-12-19 it took 0.7 to 0.9 s, except the first time.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too, with the first built app: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen. On 2026-12-23, with simulated clicks in the same virtual machine at 125 %, 16 out of 16 clicks in the corners picked the color at the first try, so the eyedropper itself does not seem to lose them.
 
