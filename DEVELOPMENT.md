@@ -93,11 +93,7 @@ At each scale; how it looks on X11 is described in the “Done” sections of PL
 On Windows most of this was tried in the QEMU virtual machine: for 0.12.1 at 100, 125 and
 150 %, and for 0.15.0 at 100 and 175 %; see those sections of PLAN.md. What is left there:
 
-- Pasting a picture copied in Chrome, in check 4.
 - Opening the `.oxt` with a double click, in check 6.
-- Dragging `site.css` and an image onto **From a file**, in check 7.
-- At 175 %, the right edge of the screen in check 5, after its fix; the **Export…** window,
-  and the interface in English.
 
 The full list is for Wayland. A physical Windows PC waits for the first built `.exe`
 (PLAN.md, “Later”).
