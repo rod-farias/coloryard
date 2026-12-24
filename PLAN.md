@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-24): version 0.15.0 goes from one to five colors, an image or a style sheet to a saved palette, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1 and 0.15.0 have been tried on Windows 11, and nothing on Wayland. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-24): version 0.15.1 goes from one to five colors, an image or a style sheet to a saved palette, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1 and 0.15.1 have been tried on Windows 11, and nothing on Wayland. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -154,6 +154,7 @@ Pending:
 
 - Try on Wayland the ways to bring an image in (0.8.0) and the color picker (0.9.0).
 - Try a high DPI or scale on Wayland (0.10.1): whether the window opens big enough for the Codes and Contrast views, and whether the eyedropper shows the screen at its true size. The fixes of 0.10.1 only act on X11, where WebKit enlarges the page by itself; elsewhere nothing should change.
+- Look at 0.15.1 on Linux: that the eyedropper still picks the pixel under the pointer and reaches the four edges, above all with a scaled screen, on X11 and on Wayland.
 - Try on Windows opening the `.oxt` with a double click, with LibreOffice installed.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too, with the first built app: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen. On 2026-12-23, with simulated clicks in the same virtual machine at 125 %, 16 out of 16 clicks in the corners picked the color at the first try, so the eyedropper itself does not seem to lose them.
@@ -166,17 +167,9 @@ Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its
 
 All the tests on Windows so far were in a QEMU virtual machine. Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
 
-## Done: palettes from a style sheet (0.15.0)
+## Done: fixes for a large scale on Windows (0.15.1)
 
-Asked for by the maintainer on 2026-12-24, and approved after trying it with the style sheet of a real site, whose faithful proposal came out very close to the site itself.
-
-- **Reading** (`src/frontend/engine/stylesheet.js`): CSS, SCSS and LESS, also minified. Colors in HEX, `rgb()`, `hsl()`, `oklch()` and CSS names, and variables (`--x`, `$x`, `@x`) followed to their color. What counts is where and how often a color is used: backgrounds more than text, text more than borders and shadows; a variable that is only defined counts little, and one named as a brand color (`primary`, `brand`, `accent`…) counts double. Comments, strings, `url()` and translucent colors are left out, and so are dark themes (`prefers-color-scheme: dark`, `[data-theme="dark"]`, `.dark`), which would take the place of the light one. Colors that can hardly be told apart count as one. Up to three vivid colors are chosen, different from each other, and then a page background and a text color when they are not plain white and black.
-- **From a file**, a third way to start: drop, choose or paste a sheet. The panel shows every color found, the most used first, and the chosen ones numbered, as with an image; any of them can be replaced. A dropped file goes to the image or to the sheet by its kind. `image-input.js` became `file-input.js`.
-- **The faithful proposal** of a sheet takes more of its colors (the `found` option of `buildSystem`): the colors of states, from variables named `success`, `warning`, `danger`, `error` and the like when their hue suits, and the chart series, from its other vivid colors, each of a hue of its own, without pale backgrounds, and the states last. Contrast is still corrected where needed. Adjustments move them like the palette, and saved palettes keep them.
-
-Checked with `tools/offscreen.sh` on X11 at 96 DPI, in English and Spanish: pasting a sheet copied inside the app, choosing a real file through the file dialog (60 colors), replacing a color, and the detail of the faithful proposal. Real sheets of the system (Transmission, Greybird, Yaru, doxygen, gitweb, CUPS, LibreOffice help) read in 2 to 70 ms. Not tried: dropping a file, pasting text copied in another program, the dark theme and Wayland. `color-mix()` and `light-dark()` are not read.
-
-Then checked by Claude on 2026-12-24 on Windows 11, in the virtual machine at 100 %, with simulated clicks and keys, and with nothing to fix in the app:
+Found and checked by Claude on 2026-12-24 in the real app, in the Windows 11 virtual machine, with simulated clicks and keys. Not tried on Linux. At 100 %, with nothing to fix:
 
 - **Style sheets:** `site.css`, through the button and pasting its text, gives the 9 colors, the 5 chosen and the colors of states expected. Replacing a color and choosing them again work.
 - **Images:** WebP, GIF and BMP through the button.
@@ -186,13 +179,23 @@ Then checked by Claude on 2026-12-24 on Windows 11, in the virtual machine at 10
 And at 175 %, on the same screen of 1680×1050 pixels, in Spanish:
 
 - **Window:** it opens in all the free part of the screen, with a page of 946×515. The proposals go two in a row, the four views of **Colors** scroll, and the **Choosing** bar takes a row of its own. Nothing else is cut.
-- **Eyedropper:** the screen is shown at its true size, nine clicks out of nine picked a color, in the four corners too, and Esc cancels. The picked pixel is at most 1 px from the pointer, but the last two columns could not be reached with the mouse. **Fixed after 0.15.0:** the page takes itself for 961 positions wide, one more than there are, so they are now counted from the size of the image (`positionsAlong` in `src/frontend/pointer.js`). Tried again in the app: the exact pixel at 100 %, and at 175 % the last column and the four corners, with the others at most 1 px away.
-- **Lighter and darker**, in **Combinations:** the codes were cut. **Fixed after 0.15.0:** they go six in a row where eleven do not fit, at any scale. Checked in the app at 175 %, and at 100 % with a page of 946×515, and in Edge at six widths from 616 to 1156 px.
+- **Eyedropper:** the screen is shown at its true size, nine clicks out of nine picked a color, in the four corners too, and Esc cancels. The picked pixel is at most 1 px from the pointer, but the last two columns could not be reached with the mouse. **Fixed:** the page takes itself for 961 positions wide, one more than there are, so they are now counted from the size of the image (`positionsAlong` in `src/frontend/pointer.js`). Tried again in the app: the exact pixel at 100 %, and at 175 % the last column and the four corners, with the others at most 1 px away.
+- **Lighter and darker**, in **Combinations:** the codes were cut. **Fixed:** they go six in a row where eleven do not fit, at any scale. Checked in the app at 175 %, and at 100 % with a page of 946×515, and in Edge at six widths from 616 to 1156 px.
 - **Panel beside a color:** it is taller than the page, so **Cancel** and **OK** are below the edge, within reach of the wheel. Left as it is: it only happens on very low screens.
 - **Export:** the window is taller than the page and scrolls inside, down to **Close**.
 - **In English:** the **Combinations** view fits as in Spanish. In both, the longest names of the combinations touch the first color.
 
 Then checked by the maintainer on Windows, on 2026-12-24, with nothing to fix: dragging an image from Chrome, and pasting one copied there, with the keyboard and from the menu; dragging a style sheet onto **From a file**, and onto **From an image**, which takes it to **From a file**.
+
+## Done: palettes from a style sheet (0.15.0)
+
+Asked for by the maintainer on 2026-12-24, and approved after trying it with the style sheet of a real site, whose faithful proposal came out very close to the site itself.
+
+- **Reading** (`src/frontend/engine/stylesheet.js`): CSS, SCSS and LESS, also minified. Colors in HEX, `rgb()`, `hsl()`, `oklch()` and CSS names, and variables (`--x`, `$x`, `@x`) followed to their color. What counts is where and how often a color is used: backgrounds more than text, text more than borders and shadows; a variable that is only defined counts little, and one named as a brand color (`primary`, `brand`, `accent`…) counts double. Comments, strings, `url()` and translucent colors are left out, and so are dark themes (`prefers-color-scheme: dark`, `[data-theme="dark"]`, `.dark`), which would take the place of the light one. Colors that can hardly be told apart count as one. Up to three vivid colors are chosen, different from each other, and then a page background and a text color when they are not plain white and black.
+- **From a file**, a third way to start: drop, choose or paste a sheet. The panel shows every color found, the most used first, and the chosen ones numbered, as with an image; any of them can be replaced. A dropped file goes to the image or to the sheet by its kind. `image-input.js` became `file-input.js`.
+- **The faithful proposal** of a sheet takes more of its colors (the `found` option of `buildSystem`): the colors of states, from variables named `success`, `warning`, `danger`, `error` and the like when their hue suits, and the chart series, from its other vivid colors, each of a hue of its own, without pale backgrounds, and the states last. Contrast is still corrected where needed. Adjustments move them like the palette, and saved palettes keep them.
+
+Checked with `tools/offscreen.sh` on X11 at 96 DPI, in English and Spanish: pasting a sheet copied inside the app, choosing a real file through the file dialog (60 colors), replacing a color, and the detail of the faithful proposal. Real sheets of the system (Transmission, Greybird, Yaru, doxygen, gitweb, CUPS, LibreOffice help) read in 2 to 70 ms. Not tried: dropping a file, pasting text copied in another program, the dark theme and Wayland. `color-mix()` and `light-dark()` are not read.
 
 ## Done: a sheet of the colors in SVG (0.14.0)
 
@@ -238,7 +241,7 @@ Checked too, at 125 %, with nothing to fix:
 - **Images:** the button, dropping and pasting a file, with PNG, JPG and SVG, and pasting a copied picture and a screenshot, give the right colors.
 - **Eyedropper:** it shows the screen at its true size, pixel by pixel. The same at 150 %, checked with the pointer moving. The picked pixel is at most 1 px from the pointer in each direction, and exact on the edges; only when the pointer has not moved since the magnifier opened, the last row and column may stay 1 px short.
 
-Then checked by the maintainer, separately at each scale, with nothing to fix: dragging a file from File Explorer on Windows and from Thunar on Linux X11, and pasting a picture copied in Firefox and in Edge. Pasting from Chrome was tried later; see 0.15.0.
+Then checked by the maintainer, separately at each scale, with nothing to fix: dragging a file from File Explorer on Windows and from Thunar on Linux X11, and pasting a picture copied in Firefox and in Edge. Pasting from Chrome was tried later; see 0.15.1.
 
 ## Done: a tidier palette view (0.12.0)
 
