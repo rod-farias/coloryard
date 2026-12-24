@@ -7,14 +7,15 @@ import { parsePalette } from '../../src/frontend/engine/palette.js';
 import { exportPptx } from '../../src/frontend/engine/pptx.js';
 import { buildProposals } from '../../src/frontend/engine/proposals.js';
 import { computeResult, createPalette, formatLibrary, parseLibrary } from '../../src/frontend/library.js';
+import { chooseParts } from '../../src/frontend/engine/system.js';
 import en from '../../src/frontend/locales/en.js';
 
 const ADJUSTED = { ...UNADJUSTED, primary: parseHex('#8a1f5c'), warmth: -0.35 };
 // More colors of a file, which the faithful proposals keep.
 const FOUND = { series: parsePalette('#7b2cbf #ff9f1c'), error: parseHex('#c1121f') };
-const palettes = ['#1f4e9e', '#222831 #393e46 #00adb5 #eeeeee', '#808080'].flatMap((text) => {
+const palettes = ['#1f4e9e', '#222831 #393e46 #00adb5 #eeeeee', '#808080', '#0b6e4f #f2a541 #7b2cbf'].flatMap((text) => {
   const start = parsePalette(text);
-  return buildProposals(start, {}, FOUND).flatMap((base) => [UNADJUSTED, ADJUSTED].map((adjustments) => createPalette({ name: `${text} ${base.id}`, start, base, adjustments })));
+  return buildProposals(start, { parts: chooseParts(start, 0) }, FOUND).flatMap((base) => [UNADJUSTED, ADJUSTED].map((adjustments) => createPalette({ name: `${text} ${base.id}`, start, base, adjustments })));
 });
 const hexes = ({ roles, charts }) => [...Object.entries(roles).map(([role, rgb]) => role + formatHex(rgb)), ...charts.map(formatHex)];
 const quietly = (t) => t.mock.method(console, 'error', () => {});

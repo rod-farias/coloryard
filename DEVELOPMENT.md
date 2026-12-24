@@ -71,7 +71,8 @@ another: ask it to run the tests of this section for Windows, GNOME or KDE.
   and SVG, whose colors are exactly `#ffffff`, `#1f4e9e` and `#f5b700` (nearly, in the
   JPEG and the WebP), and `transparent.png`, the logo without a background. `site.css` is a style
   sheet: **From a file** finds 9 colors, without those of its dark theme, and chooses
-  `#0b6e4f #f2a541 #7b2cbf #fbf8f1 #1d2a33`; in the detail of **Faithful**, Success,
+  `#0b6e4f #f2a541 #7b2cbf #fbf8f1 #1d2a33`, with the green as the main color of the six
+  proposals; in the detail of **Faithful**, Success,
   Warning and Error are `#2a9d8f #e9c46a #c1121f`.
 - Screenshots and input:
   - **Windows:** `tools/windows.ps1` runs a scenario; its first lines explain how. It

@@ -14,6 +14,7 @@ import { exportSvg } from './engine/sheet.js';
 import { exportAse, exportGpl, namedColors } from './engine/swatches.js';
 import { buildProposals } from './engine/proposals.js';
 import { randomColor } from './engine/random.js';
+import { chooseParts } from './engine/system.js';
 import { moreColors, readStylesheet } from './engine/stylesheet.js';
 import { saveFile } from './files.js';
 import { createHistory } from './history.js';
@@ -394,7 +395,9 @@ function showMode(newMode) {
   start = starts[mode];
   // A file has more colors than the palette, for the faithful proposal.
   const more = mode === 'file' && sourcePanel.hasSource() ? moreColors(sourcePanel.found(), start) : null;
-  proposals = start.length > 0 ? buildProposals(start, {}, more) : [];
+  // The first color of a style sheet is the one that the site uses most, so it leads.
+  const options = mode === 'file' && start.length > 0 ? { parts: chooseParts(start, 0) } : {};
+  proposals = start.length > 0 ? buildProposals(start, options, more) : [];
   drawStart();
   drawProposals();
 }

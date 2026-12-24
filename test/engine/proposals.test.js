@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { formatHex, parseHex, rgbToOklch } from '../../src/frontend/engine/color.js';
 import { contrastRatio } from '../../src/frontend/engine/contrast.js';
 import { buildProposals, MIN_DIFFERENCE, systemDifference } from '../../src/frontend/engine/proposals.js';
+import { chooseParts } from '../../src/frontend/engine/system.js';
 import { closestPair } from '../../src/frontend/engine/vision.js';
 import en from '../../src/frontend/locales/en.js';
 
@@ -68,4 +69,26 @@ test('only the faithful proposal takes the other colors of a file', () => {
   assert.equal(formatHex(faithful.system.roles.error), '#9b2226');
   assert.ok(faithful.system.charts.map(formatHex).includes('#6a4c93'));
   for (const other of others) assert.equal(other.options.found, undefined, other.id);
+});
+
+// As From a file does: the first color is the one that the site uses most.
+const leading = (text) => buildProposals(palette(text), { parts: chooseParts(palette(text), 0) });
+
+test('the first color can lead every proposal, instead of the one that stands out most', () => {
+  const site = '0b6e4f f2a541 7b2cbf fbf8f1 1d2a33';
+  const primary = (proposals) => proposals.map(({ system }) => formatHex(system.roles.primary));
+  assert.equal(primary(buildProposals(palette(site)))[0], '#7b2cbf');
+  const hue = rgbToOklch(parseHex('#0b6e4f')).h;
+  for (const { id, system } of leading(site)) {
+    assert.ok(Math.abs(rgbToOklch(system.roles.primary).h - hue) < 6, `${id} ${formatHex(system.roles.primary)}`);
+  }
+  assert.equal(primary(leading(site))[0], '#0b6e4f');
+});
+
+test('with a leading color there are also six proposals that look different', () => {
+  for (const [text] of RESULTS) {
+    const proposals = leading(text);
+    assert.equal(proposals.length, 6, text);
+    proposals.forEach((a, i) => proposals.slice(i + 1).forEach((b) => assert.ok(systemDifference(a.system, b.system) >= MIN_DIFFERENCE, `${text}: ${a.id} ${b.id}`)));
+  }
 });

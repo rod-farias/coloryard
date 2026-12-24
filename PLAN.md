@@ -46,7 +46,7 @@ The interface has two levels: a simple one in plain words, and a detailed one wi
 
 Plain JavaScript with no dependency on the desktop framework, so it survives a framework change.
 
-1. Pick the primary color by saturation and contrast, not by its position in the source palette.
+1. Pick the primary color by saturation and contrast, not by its position in the source palette. Only for a style sheet, the first color leads, as it is the one that the site uses most.
 2. Assign background and text to the light and dark extremes, or create them if missing.
 3. Derive tinted grays and light-to-dark scales.
 4. Add success, warning and error colors that fit the rest.
@@ -144,9 +144,8 @@ The code is disposable.
 
 To be chosen with the maintainer. Proposed, in this order:
 
-1. The main color of a style sheet: the app chooses the primary color by how much it stands out, not by how much the site uses it, so the brand color of a sheet may end up as an accent or a chart color. The weights of `readStylesheet` already say which color the site uses most. Proposed to the maintainer on 2026-12-24, waiting for approval: only in **From a file**, color 1 (the first vivid one, the most used) is the primary in all six proposals, through the `parts` option of `buildSystem`; accent, background and text are chosen as now; if the person changes color 1, the new one is the primary. Not for images for now: there color 1 covers the most area, often the background of a logo.
-2. Office themes: reading the theme colors of `.pptx`, `.potx`, `.thmx`, `.docx` and `.xlsx` in **From a file**, after an experiment on whether WebKitGTK and WebView2 can unzip them (DecompressionStream).
-3. Palette files in **From a file**: `.gpl`, `.ase`, `.soc` and JSON tokens.
+1. Office themes: reading the theme colors of `.pptx`, `.potx`, `.thmx`, `.docx` and `.xlsx` in **From a file**, after an experiment on whether WebKitGTK and WebView2 can unzip them (DecompressionStream).
+2. Palette files in **From a file**: `.gpl`, `.ase`, `.soc` and JSON tokens.
 
 Not recommended for now: reading the colors of a website from its address.
 
@@ -165,6 +164,16 @@ Not from Coloryard: in the Windows virtual machine the pointer disappears near t
 Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its option that moves full-screen windows to a workspace of their own, the eyedropper goes to a new workspace, and when a color is picked the main window comes back there instead of on the original one. Coloryard cannot tell its window apart from other full-screen windows (tinyjs has no window types), and covering the screen without full screen could leave the XFCE panel above the frozen image. To be fixed in xfspaces, by bringing back the windows of the same application when full screen ends.
 
 All the tests on Windows so far were in a QEMU virtual machine. Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
+
+## Done: the brand color of a style sheet leads (after 0.15.1, no version yet)
+
+Approved by the maintainer on 2026-12-24, after comparing the six proposals of `site.css` before and after. The app chose the primary color by how much it stands out, so the brand color of a sheet could end up as an accent or a chart color: with `site.css`, the purple `#7b2cbf` instead of the green `#0b6e4f`.
+
+- Only in **From a file**, color 1, the vivid one that the site uses most, is the primary in all six proposals, through the option `parts` of `buildSystem`. If the person changes color 1, the new one leads.
+- **Exception:** a color of OKLCH lightness 0.88 or more, or a gray, does not lead, and the primary is chosen as before. Of 37 style sheets of the system with different palettes, three had a highlight yellow as the most used color. A brand yellow such as `#ffcc00` still leads; a lighter one does not.
+- Accent, background and text are chosen as before. Colors and images are as before too: in an image, color 1 covers the most area, often the background of a logo.
+
+Checked with `tools/offscreen.sh` on X11 at 96 DPI, in English: `site.css` through the file dialog, the detail of **Faithful**, changing color 1 to the red, saving the palette, and the same five colors in **From colors**, which still give the purple. The exception for light colors is covered by the tests, not looked at in the app. Not tried on Windows nor on Wayland.
 
 ## Done: fixes for a large scale on Windows (0.15.1)
 

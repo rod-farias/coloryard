@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { buildChartColors } from '../../src/frontend/engine/charts.js';
 import { formatHex, inGamut, parseHex, rgbToOklch } from '../../src/frontend/engine/color.js';
 import { contrastRatio } from '../../src/frontend/engine/contrast.js';
-import { buildSystem } from '../../src/frontend/engine/system.js';
+import { buildSystem, chooseParts } from '../../src/frontend/engine/system.js';
 import { closestPair, colorDistance } from '../../src/frontend/engine/vision.js';
 
 const palette = (text) => text.split(' ').map(parseHex);
@@ -141,4 +141,14 @@ test('more colors of a file go to the states and charts, kept as they are', () =
 test('a palette has one to five colors', () => {
   assert.throws(() => buildSystem([]), RangeError);
   assert.throws(() => buildSystem(palette('000000 111111 222222 333333 444444 555555')), RangeError);
+});
+
+test('a given color leads, unless it is a gray or as light as a highlight', () => {
+  const primary = (text, lead) => chooseParts(palette(text), lead).primary;
+  assert.equal(primary('0b6e4f 7b2cbf'), 1);
+  assert.equal(primary('0b6e4f 7b2cbf', 0), 0);
+  assert.equal(primary('ffcc00 7b2cbf', 0), 0, 'a yellow brand');
+  for (const light of ['ffff00', 'ffff66', 'fbe54e']) assert.equal(primary(`${light} 7b2cbf`, 0), 1, light);
+  assert.equal(primary('808080 7b2cbf', 0), 1);
+  assert.equal(primary('ffff00 fff6e6', 0), 0, 'the only vivid color');
 });

@@ -9,6 +9,7 @@ import { colorDistance } from './vision.js';
 
 const WHITE = parseHex('#ffffff'), BLACK = parseHex('#000000');
 export const VIVID = 0.04; // chroma from which a color reads as a color and not as a gray
+const TOO_LIGHT = 0.88; // lightness from which a color is more of a highlight than a main color
 const DARK = 0.36; // lightness up to which a color works as text, and looks black in small areas
 // How far a fill may be darkened to carry a white label (OKLCH lightness).
 const MAX_DARKENING = 0.08;
@@ -31,12 +32,13 @@ function prominence({ l, c }) {
 
 const describe = (palette) => palette.map((rgb, index) => ({ rgb, index, ...rgbToOklch(rgb) }));
 
-// Which color of the palette plays each part: indexes, or null when none suits.
-export function chooseParts(palette) {
+// Which color of the palette plays each part: indexes, or null when none suits. `lead`
+// is the index of the color that should be the primary, if it is vivid and not too light.
+export function chooseParts(palette, lead = null) {
   const items = describe(palette.map(rounded));
   const vivid = items.filter(({ c }) => c >= VIVID).sort((a, b) => prominence(b) - prominence(a));
   // Without any vivid color, the darkest gray leads.
-  const primary = vivid[0] ?? items.toSorted((a, b) => a.l - b.l)[0];
+  const primary = vivid.find(({ index, l }) => index === lead && l < TOO_LIGHT) ?? vivid[0] ?? items.toSorted((a, b) => a.l - b.l)[0];
   const others = vivid.filter((item) => item !== primary && item.l > DARK);
   const difference = (item) => prominence(item) * (0.3 + Math.abs(hueGap(primary.h, item.h)) / 180);
   const accent = others.sort((a, b) => difference(b) - difference(a))[0] ?? null;
