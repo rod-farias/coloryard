@@ -280,11 +280,12 @@ figcaption { height: 22px; margin-bottom: 4px; line-height: 22px; color: var(--u
 #harmonies li > button { grid-column: 3; grid-row: 1 / 3; padding: 4px 10px; font-size: 13px; }
 #harmonies .sample { flex: 0 0 calc((100% - 18px) / 4); }
 #harmonies .sample i { height: 26px; }
-.samples, #tones { display: flex; gap: 6px; }
-#tones { margin-top: 4px; }
+.samples { display: flex; gap: 6px; }
 #tones .sample i { height: 30px; }
-/* Eleven in a row: the codes fit with a little less room around them. */
-#tones { gap: 4px; }
+/* Eleven in a row: the codes fit with a little less room around them. Where the row is
+   narrower than 600px they would be cut, so there go six in a row: the middle value of
+   clamp() is then huge, and otherwise negative. */
+#tones { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp((100% - 40px) / 11 - .1px, (600px - 100%) * 999, (100% - 20px) / 6 - .1px), 1fr)); gap: 4px; margin-top: 4px; }
 #tones .sample { padding-inline: 1px; }
 #tones .sample code { font-size: 11px; }
 .sample { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 3px 3px 2px; background: none; border-color: transparent; }
