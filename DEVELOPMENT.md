@@ -48,6 +48,7 @@ Saved palettes are not in the repository. To take them to another computer, copy
 | `npm test` | Runs all the tests |
 | `npm run preview -- "#1f4e9e"` | Writes `dist/preview.html`, to judge the engine by eye |
 | `tools/offscreen.sh` | Uses the real app on an invisible X11 display and takes screenshots |
+| `tools/wayland.sh` | Uses the real app in an invisible Wayland session, of `kde` or `gnome`, and takes screenshots, like `tools/offscreen.sh` |
 | `tools/dev-wayland.sh` | `tinyjs dev` for Wayland, where the eyedropper needs the app to be in the applications menu |
 | `tools/windows.ps1` | Uses the real app on Windows and takes screenshots, like `tools/offscreen.sh`; see [Tests on Windows and Wayland](#tests-on-windows-and-wayland) |
 
@@ -83,18 +84,10 @@ another: ask it to run the tests of this section for Windows, GNOME or KDE.
   text with `wl-copy < tools/test-images/site.css`.
   - **GNOME:** the most closed. In an invisible session, as below, it can be done; in the
     real one, ask the maintainer for the screenshots.
-  - **Either of them, in an invisible session**, as for 0.15.3, without `sudo` and without
-    using the screen: start `kwin_wayland --virtual` or `gnome-shell --headless` inside
-    `systemd-run --user` and `dbus-run-session`, with a home and a runtime folder of its own,
-    as `experiments/eyedropper-wayland/measure/headless-gnome.sh` does. The home needs a
-    `Pictures` folder. In KWin, `KWIN_WAYLAND_NO_PERMISSION_CHECKS=1` and
-    `KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1` allow the Wayland protocol `fake_input` and the
-    D-Bus interface `org.kde.KWin.ScreenShot2`; `kscreen-doctor` changes the scale. In
-    GNOME, use the D-Bus interfaces `org.gnome.Mutter.RemoteDesktop` and
-    `org.gnome.Shell.Screenshot`; the second needs a small extension, only in that home,
-    that sets `global.context.unsafe_mode`. At the end, stop `dbus-daemon` first and the
-    desktop last: otherwise the portal of Plasma starts again without a screen, fails, and
-    Ubuntu shows an error window to the person at the computer.
+  - **Either of them, in an invisible session:** `tools/wayland.sh kde` or
+    `tools/wayland.sh gnome` runs a scenario in Python, with the real portal, without
+    `sudo` and without using the screen; its first lines, and those of `tools/wayland.py`,
+    explain how. It cannot tell the speed, and it has a single monitor.
 - Scenarios are disposable: keep them out of the repository. Look at every screenshot.
 - Coordinates in the scenarios are pixels of the page at 96 DPI, as in the screenshots
   of `tools/offscreen.sh`; `tools/windows.ps1` multiplies them by the scale.
