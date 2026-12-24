@@ -91,9 +91,7 @@ another: ask it to run the tests of this section for Windows, GNOME or KDE.
 At each scale; how it looks on X11 is described in the “Done” sections of PLAN.md.
 
 On Windows most of this was tried in the QEMU virtual machine: for 0.12.1 at 100, 125 and
-150 %, and for 0.15.1 at 100 and 175 %; see those sections of PLAN.md. What is left there:
-
-- Opening the `.oxt` with a double click, in check 6.
+150 %, and for 0.15.1 at 100 and 175 %; see those sections of PLAN.md. Nothing is left there.
 
 The full list is for Wayland. A physical Windows PC waits for the first built `.exe`
 (PLAN.md, “Later”).

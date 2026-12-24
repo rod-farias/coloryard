@@ -154,8 +154,7 @@ Pending:
 
 - Try on Wayland the ways to bring an image in (0.8.0) and the color picker (0.9.0).
 - Try a high DPI or scale on Wayland (0.10.1): whether the window opens big enough for the Codes and Contrast views, and whether the eyedropper shows the screen at its true size. The fixes of 0.10.1 only act on X11, where WebKit enlarges the page by itself; elsewhere nothing should change.
-- Look at 0.15.1 on Linux: that the eyedropper still picks the pixel under the pointer and reaches the four edges, above all with a scaled screen, on X11 and on Wayland.
-- Try on Windows opening the `.oxt` with a double click, with LibreOffice installed.
+- Look at 0.15.1 on Wayland: that the eyedropper still picks the pixel under the pointer and reaches the four edges, above all with a scaled screen.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too, with the first built app: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen. On 2026-12-23, with simulated clicks in the same virtual machine at 125 %, 16 out of 16 clicks in the corners picked the color at the first try, so the eyedropper itself does not seem to lose them.
 
@@ -169,12 +168,12 @@ All the tests on Windows so far were in a QEMU virtual machine. Later, once the 
 
 ## Done: fixes for a large scale on Windows (0.15.1)
 
-Found and checked by Claude on 2026-12-24 in the real app, in the Windows 11 virtual machine, with simulated clicks and keys. Not tried on Linux. At 100 %, with nothing to fix:
+Found and checked by Claude on 2026-12-24 in the real app, in the Windows 11 virtual machine, with simulated clicks and keys. At 100 %, with nothing to fix:
 
 - **Style sheets:** `site.css`, through the button and pasting its text, gives the 9 colors, the 5 chosen and the colors of states expected. Replacing a color and choosing them again work.
 - **Images:** WebP, GIF and BMP through the button.
 - **Panel beside a color:** the area, the hue and a slider of RGB, dragged; **Cancel**, **OK**, Esc without changes, **Choose with the full tool** and **Use this color**.
-- **Export:** the window fits in both languages, the six files are saved with the name of the palette, and CSS and Tailwind are copied. PowerPoint opens the `.pptx` with the right theme colors. Of the `.oxt`, only its contents were looked at.
+- **Export:** the window fits in both languages, the six files are saved with the name of the palette, and CSS and Tailwind are copied. PowerPoint opens the `.pptx` with the right theme colors. The `.oxt` was tried later; see below.
 
 And at 175 %, on the same screen of 1680×1050 pixels, in Spanish:
 
@@ -185,7 +184,9 @@ And at 175 %, on the same screen of 1680×1050 pixels, in Spanish:
 - **Export:** the window is taller than the page and scrolls inside, down to **Close**.
 - **In English:** the **Combinations** view fits as in Spanish. In both, the longest names of the combinations touch the first color.
 
-Then checked by the maintainer on Windows, on 2026-12-24, with nothing to fix: dragging an image from Chrome, and pasting one copied there, with the keyboard and from the menu; dragging a style sheet onto **From a file**, and onto **From an image**, which takes it to **From a file**.
+Then checked by the maintainer on Windows, on 2026-12-24, with nothing to fix: dragging an image from Chrome, and pasting one copied there, with the keyboard and from the menu; dragging a style sheet onto **From a file**, and onto **From an image**, which takes it to **From a file**. Opening the `.oxt` of a faithful palette installs it in LibreOffice, and it shows in the color picker there.
+
+The eyedropper was then checked on Linux X11 with `tools/offscreen.sh`, on 2026-12-24, over a background where the color of each pixel tells its position, at 96, 120, 144 and 168 DPI and with `GDK_SCALE=2`, nine clicks each: the four corners are exact at every scale; the other pixels are exact at 96 DPI and at most 1 px from the pointer above it. Not tried on Wayland.
 
 ## Done: palettes from a style sheet (0.15.0)
 
@@ -214,7 +215,7 @@ Asked for by the maintainer on 2026-12-24, who approved each step and looked at 
   - Websites and applications: CSS and a Tailwind 4 theme (`@theme`), copied; design tokens in the format of the Design Tokens Community Group (`.json`). All three with every role and chart color, not the scales, which saved palettes do not keep.
 - **Fix:** exporting to PowerPoint a palette opened from **My palettes** after a restart failed before the save dialog, because Dark 2 of the theme came from a scale. It now comes from the text on soft main, the same color in 2400 palettes tried.
 
-Tried in other programs, with temporary profiles: GIMP 3.2 loads the `.gpl` with its names and exact colors. LibreOffice 26.2 shows the `.oxt` palette in Writer and Draw, installed with `unopkg`, and also reads `.ase`; it reads `.gpl` as Latin-1, so accents break there. Not tried: Inkscape, Krita, Adobe, Affinity, Tailwind and Style Dictionary with the real files, opening the `.oxt` with a double click, and Wayland.
+Tried in other programs, with temporary profiles: GIMP 3.2 loads the `.gpl` with its names and exact colors. LibreOffice 26.2 shows the `.oxt` palette in Writer and Draw, installed with `unopkg`, and also reads `.ase`; it reads `.gpl` as Latin-1, so accents break there. Not tried: Inkscape, Krita, Adobe, Affinity, Tailwind and Style Dictionary with the real files, and Wayland. The `.oxt` was opened on Windows later; see 0.15.1.
 
 Left out, after `experiments/libreoffice-oxt/`: installing the palette as a document theme of LibreOffice. An extension cannot add themes; the file only works copied into the profile of LibreOffice, and Coloryard should not write into another program's folders. The `.pptx` already opens in Impress with its theme.
 
