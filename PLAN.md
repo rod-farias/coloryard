@@ -153,7 +153,8 @@ Not recommended for now: reading the colors of a website from its address.
 Pending:
 
 - Try on Wayland the ways to bring an image in (0.8.0) and the color picker (0.9.0).
-- Try a high DPI or scale on Wayland, and on Windows above 150 % (0.10.1): whether the window opens big enough for the Codes and Contrast views, and whether the eyedropper shows the screen at its true size. The fixes of 0.10.1 only act on X11, where WebKit enlarges the page by itself; elsewhere nothing should change.
+- Try a high DPI or scale on Wayland (0.10.1): whether the window opens big enough for the Codes and Contrast views, and whether the eyedropper shows the screen at its true size. The fixes of 0.10.1 only act on X11, where WebKit enlarges the page by itself; elsewhere nothing should change.
+- Try again on Windows at 175 % that the eyedropper reaches the last columns, after its fix; see 0.15.0. There too, the Export window and the interface in English.
 - Try on Windows pasting a picture copied in Chrome, opening the `.oxt` with a double click, and dragging a style sheet and an image onto **From a file**.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too, with the first built app: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen. On 2026-12-23, with simulated clicks in the same virtual machine at 125 %, 16 out of 16 clicks in the corners picked the color at the first try, so the eyedropper itself does not seem to lose them.
@@ -182,6 +183,13 @@ Then checked by Claude on 2026-12-24 on Windows 11, in the virtual machine at 10
 - **Images:** WebP, GIF and BMP through the button.
 - **Panel beside a color:** the area, the hue and a slider of RGB, dragged; **Cancel**, **OK**, Esc without changes, **Choose with the full tool** and **Use this color**.
 - **Export:** the window fits in both languages, the six files are saved with the name of the palette, and CSS and Tailwind are copied. PowerPoint opens the `.pptx` with the right theme colors. Of the `.oxt`, only its contents were looked at.
+
+And at 175 %, on the same screen of 1680×1050 pixels, in Spanish:
+
+- **Window:** it opens in all the free part of the screen, with a page of 946×515. The proposals go two in a row, the four views of **Colors** scroll, and the **Choosing** bar takes a row of its own. Nothing else is cut.
+- **Eyedropper:** the screen is shown at its true size, nine clicks out of nine picked a color, in the four corners too, and Esc cancels. The picked pixel is at most 1 px from the pointer, but the last two columns could not be reached with the mouse. **Fixed after 0.15.0:** the page takes itself for 961 positions wide, one more than there are, so they are now counted from the size of the image (`positionsAlong` in `src/frontend/pointer.js`). The fix gives the exact pixel at 100 %, and the right one for the positions measured at 175 %, but it has not been tried again in the app at that scale.
+- **Lighter and darker**, in **Combinations:** the codes were cut. **Fixed after 0.15.0:** they go six in a row where eleven do not fit, at any scale. Checked in the app at 100 % with a page of 946×515, and in Edge at six widths from 616 to 1156 px.
+- **Panel beside a color:** it is taller than the page, so **Cancel** and **OK** are below the edge, within reach of the wheel. Left as it is: it only happens on very low screens.
 
 ## Done: a sheet of the colors in SVG (0.14.0)
 

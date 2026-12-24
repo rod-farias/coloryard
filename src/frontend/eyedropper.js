@@ -4,7 +4,7 @@
 import { formatHex } from './engine/color.js';
 import { averageColor } from './engine/palette.js';
 import { getLocale } from './language.js';
-import { pixelAt } from './pointer.js';
+import { pixelAt, positionsAlong } from './pointer.js';
 
 const LENS = 220; // side of the magnifier, in CSS pixels
 const GAP = 24; // from the pointer to the magnifier
@@ -159,7 +159,7 @@ function choose(more) {
 function follow(event) {
   if (!active) return;
   pointerSeen = true;
-  moveTo(pixelAt(event.clientX, innerWidth, width), pixelAt(event.clientY, innerHeight, height));
+  moveTo(pixelAt(event.clientX, positionsAlong(width, dpr), width), pixelAt(event.clientY, positionsAlong(height, dpr), height));
 }
 addEventListener('mousemove', follow);
 addEventListener('mouseover', (event) => { if (!pointerSeen) follow(event); });
