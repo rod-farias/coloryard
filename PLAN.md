@@ -150,7 +150,6 @@ Pending:
 
 - Try on Wayland the ways to bring an image in (0.8.0) and the color picker (0.9.0).
 - Try a high DPI or scale on Wayland, and on Windows above 150 % (0.10.1): whether the window opens big enough for the Codes and Contrast views, and whether the eyedropper shows the screen at its true size. The fixes of 0.10.1 only act on X11, where WebKit enlarges the page by itself; elsewhere nothing should change.
-- Look at 0.12.1 on Linux.
 - **Edges of logos in the examples**, seen by the maintainer on 2026-12-21: the image inside the mockups, when it is a logo, has edges that are too sharp, which makes the example look a little clumsy. Perhaps they can be softened. It may be an exaggeration: decide after trying more images. To look at first: how the image is made smaller, in `src/frontend/image-reader.js` and in `copyPicture` of `src/frontend/dom.js`, where the browser then scales the canvas again.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen. On 2026-12-23, with simulated clicks in the same virtual machine at 125 %, 16 out of 16 clicks in the corners picked the color at the first try, so the eyedropper itself does not seem to lose them.
@@ -165,7 +164,7 @@ Later, once the repository is public: build the Windows app with GitHub Actions,
 
 ## Done: fixes for Windows (0.12.1)
 
-Found and checked by Claude on 2026-12-23 in the real app, in the Windows 11 virtual machine, with simulated clicks and keys. Not tried on Linux.
+Found and checked by Claude on 2026-12-23 in the real app, in the Windows 11 virtual machine, with simulated clicks and keys. Then checked on Linux X11 at 96 DPI with `tools/offscreen.sh`, with nothing to fix: **Codes**, **Combinations** and **Contrast** fit without a scroll bar, in English and Spanish and with a full row of recent colors; the website example in English takes two lines; and after the file dialog of **Choose an image**, cancelled or with a file, Ctrl+V reaches the page and the log shows no errors. Pasting a copied picture was not tried on Linux, and the maintainer has not looked at it on their screen yet.
 
 - **Colors:** **Codes**, **Combinations** and **Contrast** had a scroll bar for 1 px at 100 %. The example in **Contrast** has 4 px less above and below, so they fit with about 3 px to spare, and about 5 at 125 %, in both languages and with a full row of recent colors.
 - **Website example, in English:** a shorter text, because its link went to a third line and the card almost touched the bottom.
