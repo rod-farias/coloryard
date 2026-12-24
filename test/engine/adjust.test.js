@@ -95,3 +95,13 @@ test('dark backgrounds become the closest light one', () => {
   const { l, h } = rgbToOklch(asBackground(parseHex('#1f4e9e')));
   assert.ok(l >= 0.9 && l < 0.91 && Math.abs(h - rgbToOklch(parseHex('#1f4e9e')).h) < 3, `${l} ${h}`);
 });
+
+test('the other colors of a file move with the warmth, as the palette does', () => {
+  const found = { error: parseHex('#9b2226'), series: [parseHex('#6a4c93')] };
+  const [faithful] = buildProposals([parseHex('#1982c4')], {}, found);
+  const same = adjustSystem(faithful, { ...UNADJUSTED, primary: parseHex('#1982c4') });
+  assert.equal(formatHex(same.roles.error), '#9b2226');
+  const warmer = adjustSystem(faithful, { ...UNADJUSTED, warmth: 0.6 });
+  assert.notEqual(formatHex(warmer.roles.error), '#9b2226');
+  assert.ok(rgbToOklch(warmer.roles.error).c > 0.1, 'still a red');
+});

@@ -134,6 +134,52 @@ export function readStylesheet(text) {
   return { found, chosen: choose(found) };
 }
 
+// Variables named for the colors of a state, as in most frameworks: --bs-danger,
+// $success, --color-warning. Lighter or darker versions have longer names.
+// The color must look the part too, or a red warning would be taken for an error:
+// [name, from hue, to hue] in OKLCH, which may go round past 360.
+const STATES = {
+  success: [/(^|[-_$@])(success|positive)(-colou?r|-base|-500|-default)?$/i, 115, 200],
+  warning: [/(^|[-_$@])(warning|warn|caution)(-colou?r|-base|-500|-default)?$/i, 45, 115],
+  error: [/(^|[-_$@])(error|danger|negative|critical)(-colou?r|-base|-500|-default)?$/i, 345, 45],
+};
+const withinHues = (h, from, to) => (from < to ? h >= from && h <= to : h >= from || h <= to);
+const MAX_SERIES = 6; // as many as the charts have
+const SERIES_HUE_GAP = 30; // degrees between the hues of two chart series
+// Paler ones are backgrounds, such as that of a notice; a chart would darken them into
+// another color.
+const MAX_SERIES_LIGHTNESS = 0.85;
+const hueGap = (a, b) => Math.min(Math.abs(a - b) % 360, 360 - (Math.abs(a - b) % 360));
+
+// The colors found beyond those of the palette, for what the palette does not give:
+// chart series, the most used first, and the colors of states named as such. They
+// are the option `found` of buildSystem, or null when there are none.
+export function moreColors(found, palette) {
+  const taken = new Set(palette.map(formatHex));
+  const vivid = found.filter(({ rgb }) => rgbToOklch(rgb).c >= VIVID);
+  const more = {};
+  for (const [state, [pattern, from, to]] of Object.entries(STATES)) {
+    const named = vivid.find(({ rgb, names }) => names.some((name) => pattern.test(name)) && withinHues(rgbToOklch(rgb).h, from, to));
+    if (named) more[state] = named;
+  }
+  // Charts should not look like a row of alerts: the colors of states go last. Each
+  // series has a hue of its own, apart from the vivid colors of the palette and from
+  // the other series: four blues make a poor chart, however light or dark.
+  const states = new Set(Object.values(more));
+  const hues = palette.map(rgbToOklch).filter(({ c }) => c >= VIVID).map(({ h }) => h);
+  const series = [];
+  for (const color of vivid.filter(({ rgb }) => !taken.has(formatHex(rgb))).sort((a, b) => states.has(a) - states.has(b))) {
+    const { l, h } = rgbToOklch(color.rgb);
+    if (series.length < MAX_SERIES && l <= MAX_SERIES_LIGHTNESS && hues.every((other) => hueGap(other, h) >= SERIES_HUE_GAP)) {
+      series.push(color.rgb);
+      hues.push(h);
+    }
+  }
+  for (const state of Object.keys(more)) more[state] = more[state].rgb;
+  if (series.length) more.series = series;
+  return Object.keys(more).length ? more : null;
+}
+
 const lab = ({ rgb }) => {
   const { l, c, h } = rgbToOklch(rgb), angle = h * Math.PI / 180;
   return [l, c * Math.cos(angle), c * Math.sin(angle)];

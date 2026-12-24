@@ -23,6 +23,14 @@ for (let i = 0; i < 60; i++) {
   PALETTES.push(Array.from({ length: 1 + i % 5 }, () => next().toString(16).padStart(6, '0')).join(' '));
 }
 const SYSTEMS = PALETTES.flatMap((text) => ['exact', 'even'].map((scale) => [`${text} (${scale})`, buildSystem(palette(text), { scale })]));
+// With more colors of a file, as a style sheet gives them: any colors, also pale or
+// dark ones, for the chart series and the states.
+const color = () => parseHex(next().toString(16).padStart(6, '0'));
+for (let i = 0; i < 40; i++) {
+  const found = { series: Array.from({ length: i % 7 }, color), ...(i % 2 && { success: color(), warning: color() }), ...(i % 3 && { error: color() }) };
+  const text = PALETTES[i % PALETTES.length], scale = i % 4 ? 'exact' : 'even';
+  SYSTEMS.push([`${text} with ${JSON.stringify(found, (key, value) => (value?.r === undefined ? value : formatHex(value)))}`, buildSystem(palette(text), { scale, found })]);
+}
 
 // [text, its background, minimum ratio]
 const READABLE = [
@@ -118,6 +126,16 @@ test('pastel palettes get lively chart colors, and muted ones stay muted', () =>
     assert.ok(averageChroma(text) > 0.115, text);
   }
   assert.ok(averageChroma('3d6b8e') < 0.1);
+});
+
+test('more colors of a file go to the states and charts, kept as they are', () => {
+  const found = { success: parseHex('#2a9d8f'), warning: parseHex('#e9c46a'), error: parseHex('#c1121f'), series: palette('7b2cbf 3a86ff') };
+  const system = buildSystem(palette('1d3557 e63946'), { found });
+  assert.deepEqual(['success', 'warning', 'error'].map((role) => hex(system, role)), ['#2a9d8f', '#e9c46a', '#c1121f']);
+  const charts = system.charts.map(formatHex);
+  for (const color of ['#7b2cbf', '#3a86ff']) assert.ok(charts.includes(color), `${color} in ${charts}`);
+  // Without them, the states are computed.
+  assert.notEqual(hex(buildSystem(palette('1d3557 e63946')), 'success'), '#2a9d8f');
 });
 
 test('a palette has one to five colors', () => {

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { formatHex } from '../../src/frontend/engine/color.js';
-import { readStylesheet } from '../../src/frontend/engine/stylesheet.js';
+import { moreColors, readStylesheet } from '../../src/frontend/engine/stylesheet.js';
 
 const chosen = (css) => readStylesheet(css).chosen.map(formatHex);
 const found = (css) => readStylesheet(css).found.map(({ rgb }) => formatHex(rgb));
@@ -127,4 +127,24 @@ test('grays only give the most used one, and nothing gives nothing', () => {
 test('a variable that points at itself or is never defined does not hang', () => {
   const css = `:root { --a: var(--b); --b: var(--a); } body { color: var(--a); background: var(--missing, #3d5a80); }`;
   assert.deepEqual(found(css), ['#3d5a80']);
+});
+
+test('the other colors of a sheet are for charts, and those named for states for states', () => {
+  const css = `:root { --bs-primary: #0d6efd; --bs-success: #198754; --bs-warning: #ffc107; --bs-danger: #dc3545;
+      --bs-danger-bg-subtle: #f8d7da; --purple: #6f42c1; --gray: #6c757d;
+      --teal: #20c997; --orange: #fd7e14; }
+    .btn { background: var(--bs-primary); } .tag { color: var(--purple); } .muted { color: var(--gray); }
+    .note { border-color: var(--teal); }`;
+  const { found, chosen } = readStylesheet(css);
+  const more = moreColors(found, chosen);
+  assert.deepEqual([more.success, more.warning, more.error].map(formatHex), ['#198754', '#ffc107', '#dc3545']);
+  const series = more.series.map(formatHex);
+  // Blue, purple and teal are in the palette. The green of success is too close to the
+  // teal, the pale red is a background, and the colors of states come last.
+  assert.deepEqual(series, ['#fd7e14', '#ffc107', '#dc3545']);
+});
+
+test('a sheet with no more colors than the palette gives nothing more', () => {
+  const { found, chosen } = readStylesheet('body { background: #fafafa; color: #222; } a { color: #1d4ed8; }');
+  assert.equal(moreColors(found, chosen), null);
 });

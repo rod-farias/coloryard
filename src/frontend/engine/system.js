@@ -15,6 +15,7 @@ const MAX_DARKENING = 0.08;
 // Distance from which a soft status background is seen over the areas around it.
 const SOFT_DISTANCE = 0.05;
 const STATUS_HUES = { success: 150, warning: 75, error: 27 };
+const STATUS_STEPS = { success: 600, warning: 400, error: 600 }; // of their computed scales
 
 const hueGap = (from, to) => ((to - from + 540) % 360) - 180; // signed, -180 to 180
 // Work with the rounded HEX values that people end up with, or a contrast of
@@ -100,7 +101,10 @@ function readableOn(rgb, backgrounds, ratio) {
 //   background  rgb to use instead of the page background; it must be very light
 //   grayTint    rgb that tints the grays instead of the primary color
 //   parts       result of chooseParts, to keep it when the colors have changed
-export function buildSystem(input, { scale = 'exact', accent: givenAccent, background: givenBackground, grayTint, parts } = {}) {
+//   found       more colors of the source, beyond the palette, to use instead of
+//               computing them: { series: [rgb], success, warning, error }, all optional.
+//               They are kept as they are where they can be read, like the palette.
+export function buildSystem(input, { scale = 'exact', accent: givenAccent, background: givenBackground, grayTint, parts, found = {} } = {}) {
   if (input.length < 1 || input.length > 5) throw new RangeError('a palette has one to five colors');
   const palette = input.map(rounded);
   const items = describe(palette), chosen = parts ?? chooseParts(palette);
@@ -110,7 +114,9 @@ export function buildSystem(input, { scale = 'exact', accent: givenAccent, backg
     accent: buildScale(givenAccent ? rounded(givenAccent) : accent?.rgb ?? inventAccent(primary), scale),
     gray: buildGrays(grayTint ?? primary.rgb),
   };
-  for (const [name, hue] of Object.entries(STATUS_HUES)) scales[name] = buildScale(statusColor(hue, primary), 'even');
+  for (const [name, hue] of Object.entries(STATUS_HUES)) {
+    scales[name] = found[name] ? buildScale(rounded(found[name]), scale) : buildScale(statusColor(hue, primary), 'even');
+  }
 
   const background = givenBackground ? rounded(givenBackground) : light?.rgb ?? stepOf(scales.gray, 50);
   const surface = WHITE; // cards, tables, dialogs
@@ -124,7 +130,8 @@ export function buildSystem(input, { scale = 'exact', accent: givenAccent, backg
     borderStrong: readableOn(stepOf(scales.gray, 500), grounds, CONTRAST.graphics), // form fields
     link: readableOn(stepOf(scales.primary, scales.primary.base), grounds, CONTRAST.text),
   };
-  const families = { primary: scales.primary.base, accent: scales.accent.base, success: 600, warning: 400, error: 600 };
+  const families = { primary: scales.primary.base, accent: scales.accent.base };
+  for (const [name, step] of Object.entries(STATUS_STEPS)) families[name] = found[name] ? scales[name].base : step;
   const statusStep = softStatusStep(scales, [...grounds, stepOf(scales.primary, 100)]);
   for (const [name, step] of Object.entries(families)) {
     const suffix = name[0].toUpperCase() + name.slice(1);
@@ -136,7 +143,8 @@ export function buildSystem(input, { scale = 'exact', accent: givenAccent, backg
     roles[name + 'Soft'] = soft;
     roles['on' + suffix + 'Soft'] = readableOn(stepOf(scales[name], 800), [soft], CONTRAST.text);
   }
-  const series = [roles.primary, roles.accent, ...palette.filter((rgb) => rgb !== primary.rgb && rgb !== accent?.rgb && rgb !== dark?.rgb && rgbToOklch(rgb).c >= VIVID)];
+  const series = [roles.primary, roles.accent, ...palette.filter((rgb) => rgb !== primary.rgb && rgb !== accent?.rgb && rgb !== dark?.rgb && rgbToOklch(rgb).c >= VIVID),
+    ...(found.series ?? []).map(rounded)];
   return {
     roles, scales,
     charts: buildChartColors(series, surface),

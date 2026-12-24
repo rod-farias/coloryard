@@ -9,7 +9,7 @@ import { MAX_COLORS } from './engine/palette.js';
 const SHOWN_NAMES = 3; // variables named in the tooltip of a color
 const LIGHT = 0.7; // lightness of a color from which its number is written in black
 
-// `onChange` receives the new colors. Returns { open, draw, hasSource }.
+// `onChange` receives the new colors. Returns { open, draw, hasSource, found }.
 export function createSourcePanel(onChange) {
   let source = null; // { name, found: [{ rgb, names }], chosen: [rgb] }
   let colors = [], t = null;
@@ -79,6 +79,7 @@ export function createSourcePanel(onChange) {
 
   return {
     hasSource: () => source !== null,
+    found: () => source.found, // see readStylesheet
     // Shows what a file gave. The caller sets its colors next. name: null when pasted.
     open(newSource) {
       source = newSource;

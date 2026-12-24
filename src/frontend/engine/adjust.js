@@ -46,6 +46,12 @@ export function asBackground(rgb) {
   return l >= MIN_PAGE_LIGHTNESS ? rgb : toRgb({ l: MIN_PAGE_LIGHTNESS + 0.001, c, h });
 }
 
+// The colors of the source beyond the palette move as the palette does.
+const moveFound = ({ series, ...status }, move) => ({
+  ...(series && { series: series.map(move) }),
+  ...Object.fromEntries(Object.entries(status).map(([name, rgb]) => [name, move(rgb)])),
+});
+
 // `proposal` is an entry of buildProposals. Adjustments:
 //   primary, accent, background   rgb chosen by the person, or null. They are kept
 //                                 exactly, except for a background that is too dark.
@@ -62,5 +68,6 @@ export function adjustSystem({ system, palette, options }, adjustments) {
     accent: accent ?? move(system.roles.accent),
     background: asBackground(background ?? move(system.roles.background)),
     grayTint: move(toRgb({ ...tint, l: 0.6, c: Math.min(tint.c, GRAY_CHROMA) })),
+    ...(options.found && { found: moveFound(options.found, move) }),
   });
 }

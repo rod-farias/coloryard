@@ -60,3 +60,12 @@ test('yellow accents are light, not olive', () => {
 test('every proposal has its text', () => {
   for (const [, proposals] of RESULTS) for (const { id } of proposals) assert.ok(en.proposals[id]?.name);
 });
+
+test('only the faithful proposal takes the other colors of a file', () => {
+  const found = { error: parseHex('#9b2226'), series: palette('6a4c93') };
+  const [faithful, ...others] = buildProposals(palette('1982c4 8ac926'), {}, found);
+  assert.equal(faithful.id, 'faithful');
+  assert.equal(formatHex(faithful.system.roles.error), '#9b2226');
+  assert.ok(faithful.system.charts.map(formatHex).includes('#6a4c93'));
+  for (const other of others) assert.equal(other.options.found, undefined, other.id);
+});

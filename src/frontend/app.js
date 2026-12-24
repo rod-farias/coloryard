@@ -14,7 +14,7 @@ import { exportSvg } from './engine/sheet.js';
 import { exportAse, exportGpl, namedColors } from './engine/swatches.js';
 import { buildProposals } from './engine/proposals.js';
 import { randomColor } from './engine/random.js';
-import { readStylesheet } from './engine/stylesheet.js';
+import { moreColors, readStylesheet } from './engine/stylesheet.js';
 import { saveFile } from './files.js';
 import { createHistory } from './history.js';
 import { drawEyedropper, drawGear } from './icons.js';
@@ -392,7 +392,9 @@ function showMode(newMode) {
   if (newMode !== mode) popover.close();
   mode = newMode;
   start = starts[mode];
-  proposals = start.length > 0 ? buildProposals(start) : [];
+  // A file has more colors than the palette, for the faithful proposal.
+  const more = mode === 'file' && sourcePanel.hasSource() ? moreColors(sourcePanel.found(), start) : null;
+  proposals = start.length > 0 ? buildProposals(start, {}, more) : [];
   drawStart();
   drawProposals();
 }

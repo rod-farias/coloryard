@@ -67,8 +67,10 @@ const VARIANTS = {
 
 // Returns PROPOSAL_COUNT entries { id, system, palette, options }, the faithful one
 // first. The last two are what buildSystem received, for adjust.js to start from.
-// The `options` given here are those of buildSystem and apply to all of them.
-export function buildProposals(palette, options = {}) {
+// The `options` given here are those of buildSystem and apply to all of them. `found`
+// is the option of buildSystem with more colors of the source, only for the faithful
+// one: the others change the colors on purpose.
+export function buildProposals(palette, options = {}, found = null) {
   const { source } = buildSystem(palette, options);
   const main = rgbToOklch(palette[source.primary]), gray = main.c < VIVID;
   const second = source.accent === null ? null : rgbToOklch(palette[source.accent]);
@@ -78,7 +80,7 @@ export function buildProposals(palette, options = {}) {
   for (const id of order) {
     if (proposals.length === PROPOSAL_COUNT) break;
     const [colors, extra] = VARIANTS[id](palette, gray ? { ...main, h: NEUTRAL_HUE } : main, second);
-    const all = { ...options, ...extra }, system = buildSystem(colors, all);
+    const all = { ...options, ...extra, ...(id === 'faithful' && found && { found }) }, system = buildSystem(colors, all);
     if (proposals.every((other) => systemDifference(system, other.system) >= MIN_DIFFERENCE)) proposals.push({ id, system, palette: colors, options: all });
   }
   return proposals;
