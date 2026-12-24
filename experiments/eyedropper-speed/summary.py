@@ -15,7 +15,7 @@ STEPS = {
     'drawn': ('Image drawn', 'Coloryard'),
     'shown': ('Screenshot deleted, window shown', 'Coloryard'),
     'fullscreen': ('Window at full screen', 'desktop'),
-    'pointer': ('WAIT FOR THE POINTER (up to 500 ms)', 'Coloryard'),
+    'pointer': ('WAIT FOR THE POINTER (up to 250 ms)', 'Coloryard'),
     'lens': ('Magnifier visible', 'Coloryard'),
 }
 runs = []

@@ -152,7 +152,7 @@ Not recommended for now: reading the colors of a website from its address.
 Pending:
 
 - On Wayland, what 0.15.3 lists as not tried: above all several monitors, and in GNOME the style sheets, the color picker and the exported files.
-- The eyedropper takes longest to open in GNOME, as the maintainer noticed by hand on 2026-12-24. To be measured before changing anything: how much goes to the screenshot of the portal, and how much to Coloryard, which may wait up to 0.5 s for the desktop to tell where the pointer is; see `experiments/eyedropper-speed/`. In the experiment of 2026-12-19 it took 0.7 to 0.9 s, except the first time.
+- After 0.15.3, the eyedropper waits less for the pointer on Wayland (see that section): try it in GNOME and KDE Plasma, that the magnifier does not appear in the middle and then jump.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too, with the first built app: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen. On 2026-12-23, with simulated clicks in the same virtual machine at 125 %, 16 out of 16 clicks in the corners picked the color at the first try, so the eyedropper itself does not seem to lose them.
 
@@ -186,6 +186,12 @@ Known limits, from the portal of Plasma: the arrow of the mouse is drawn in the 
 Not tried: several monitors, **Use this color**, replacing a color found, and the colors of states of `site.css`; in GNOME, also the style sheets, the color picker and saving files. In GNOME the first simulated click after opening a window was lost, also in a window that is not of Coloryard; by hand it works, see below.
 
 Then checked by the maintainer by hand in GNOME, on 2026-12-24: the first click after opening the window works, and so do dragging an image and copying and pasting one. The eyedropper works well, but GNOME is where it takes longest to open.
+
+**Speed in GNOME**, measured by the maintainer on 2026-12-24 with `experiments/eyedropper-speed/`, in an Ubuntu 26.04 virtual machine that seems to draw without a graphics card, at 1920×1080 and 100 %, ten openings with the permission already given:
+
+- The usual opening takes 1.25 s (median), and 0.87 s of it is the screenshot that GNOME takes, out of reach of Coloryard. The first took 2.14 s, and the one after 70 s without use, when the window has to be made again, 1.75 s.
+- **Changed after 0.15.3, no version yet:** the wait for the desktop to tell where the pointer is goes from 500 to 250 ms at most. It only ran out in the first opening; in the other nine the answer took 61 to 109 ms. If it comes later, the magnifier starts in the middle and moves to the pointer.
+- Left as they are: closing the hidden window after a minute, as it takes about 100 MB, and the 80 ms to hide the main window, or it would be in the picture.
 
 ## Done: the brand color of a style sheet leads (0.15.2)
 

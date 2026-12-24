@@ -22,3 +22,9 @@ In the real session, from a normal terminal, **not** one inside a Snap or Flatpa
 
 It keeps only times, sizes and messages of the app, never the image. Running it in Plasma too gives a
 comparison.
+
+## What we learned
+
+In GNOME, about 70 % of the time is the screenshot of the desktop. The wait for the
+pointer only ran out in the first opening, and was then lowered from 500 to 250 ms. The
+figures are in PLAN.md, under 0.15.3.

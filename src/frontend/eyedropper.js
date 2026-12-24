@@ -11,7 +11,7 @@ const LENS = 220; // side of the magnifier, in CSS pixels
 const GAP = 24; // from the pointer to the magnifier
 const MIN_CELLS = 5, MAX_CELLS = 41; // image pixels across the magnifier: always odd
 const FULLSCREEN_FRAMES = 180; // how long to wait for the window to grow
-const POINTER_WAIT_MS = 500; // on Wayland, for the pointer to show where it is
+const POINTER_WAIT_MS = 250; // on Wayland, for the pointer to show where it is; GNOME took up to 110
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 const $ = (id) => document.getElementById(id);
