@@ -144,7 +144,7 @@ The code is disposable.
 
 To be chosen with the maintainer. Proposed, in this order:
 
-1. The main color of a style sheet: the app chooses the primary color by how much it stands out, not by how much the site uses it, so the brand color of a sheet may end up as an accent or a chart color. The weights of `readStylesheet` already say which color the site uses most.
+1. The main color of a style sheet: the app chooses the primary color by how much it stands out, not by how much the site uses it, so the brand color of a sheet may end up as an accent or a chart color. The weights of `readStylesheet` already say which color the site uses most. Proposed to the maintainer on 2026-12-24, waiting for approval: only in **From a file**, color 1 (the first vivid one, the most used) is the primary in all six proposals, through the `parts` option of `buildSystem`; accent, background and text are chosen as now; if the person changes color 1, the new one is the primary. Not for images for now: there color 1 covers the most area, often the background of a logo.
 2. Office themes: reading the theme colors of `.pptx`, `.potx`, `.thmx`, `.docx` and `.xlsx` in **From a file**, after an experiment on whether WebKitGTK and WebView2 can unzip them (DecompressionStream).
 3. Palette files in **From a file**: `.gpl`, `.ase`, `.soc` and JSON tokens.
 

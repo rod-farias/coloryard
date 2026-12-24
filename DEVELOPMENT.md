@@ -69,13 +69,17 @@ another: ask it to run the tests of this section for Windows, GNOME or KDE.
   one: 200 % or a fractional one on Wayland, above 150 % on Windows.
 - Images to try are in `tools/test-images/`: the same logo as PNG, JPEG, WebP, GIF, BMP
   and SVG, whose colors are exactly `#ffffff`, `#1f4e9e` and `#f5b700` (nearly, in the
-  JPEG), and `transparent.png`, the logo without a background.
+  JPEG), and `transparent.png`, the logo without a background. `site.css` is a style
+  sheet: **From a file** finds 9 colors, without those of its dark theme, and chooses
+  `#0b6e4f #f2a541 #7b2cbf #fbf8f1 #1d2a33`; in the detail of **Faithful**, Success,
+  Warning and Error are `#2a9d8f #e9c46a #c1121f`.
 - Screenshots and input:
   - **Windows:** `tools/windows.ps1` runs a scenario; its first lines explain how. It
     uses the visible screen, and the app keeps its usual data, so use a virtual machine.
   - **KDE:** `spectacle -b -n -f -o file.png` for screenshots; clicks and keys with
     `ydotool`, which needs access to `/dev/uinput`, set up once by the maintainer with
-    `sudo`. Images to paste with `wl-copy < file.png` (package `wl-clipboard`).
+    `sudo`. Images to paste with `wl-copy < file.png` (package `wl-clipboard`), and
+  text with `wl-copy < tools/test-images/site.css`.
   - **GNOME:** the most closed; to be found out. If nothing works, ask the maintainer
     for the screenshots.
 - Scenarios are disposable: keep them out of the repository. Look at every screenshot.
@@ -92,6 +96,7 @@ machine; see that section of PLAN.md. What is left there:
 - The panel beside a color, in check 3.
 - WebP, GIF and BMP in check 4, and pasting a picture copied in Chrome.
 - Check 6, export.
+- Check 7, style sheets.
 - Scales above 150 %, with checks 1 and 5.
 
 The full list is for Wayland. A physical Windows PC waits for the first built `.exe`
@@ -124,11 +129,11 @@ The full list is for Wayland. A physical Windows PC waits for the first built `.
    or the Tailwind theme on the clipboard; each **Save…** opens a save dialog with the
    name of the palette and writes the file. In LibreOffice, opening the `.oxt` installs
    the palette in the color menus; on Windows, also by a double click.
-7. **Style sheets** (0.15.0): **From a file** with a `.css` file, through the button
-   and by dragging it from the file manager onto the window; a dragged image must go
-   to **From an image** instead. Copy the text of a style sheet in a text editor and
-   paste it with Ctrl+V in **From a file**. Clicking a color found replaces the chosen
-   one.
+7. **Style sheets** (0.15.0): **From a file** with `site.css`, through the button and
+   by dragging it from the file manager onto the window, with the results above; a
+   dragged image must go to **From an image** instead. Open `site.css` in a text
+   editor, copy all its text and paste it with Ctrl+V in **From a file**. Clicking a
+   color found replaces the chosen one.
 
 ### Afterwards
 

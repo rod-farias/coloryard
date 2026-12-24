@@ -1,0 +1,21 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+   A style sheet to try From a file. See DEVELOPMENT.md, check 7. */
+:root {
+  --brand: #0b6e4f;
+  --paper: #fbf8f1;
+  --ink: #1d2a33;
+  --sun: #f2a541;
+  --success: #2a9d8f;
+  --warning: #e9c46a;
+  --danger: #c1121f;
+  --plum: #7b2cbf;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #10161a; --ink: #eeeeee; }
+}
+body { background: var(--paper); color: var(--ink); }
+header, .button { background-color: var(--brand); color: white; }
+a { color: var(--brand); }
+.badge { background: var(--sun); }
+.tag { color: var(--plum); }
+.alert { border: 1px solid var(--danger); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); }
