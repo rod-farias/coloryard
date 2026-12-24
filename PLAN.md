@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-24): version 0.13.0 goes from one to five colors, or an image, to a saved palette, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1 have been tried on Windows 11, and nothing on Wayland. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-24): version 0.14.0 goes from one to five colors, or an image, to a saved palette, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1 have been tried on Windows 11, and nothing on Wayland. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -71,7 +71,6 @@ An Office color theme has 12 slots: two dark, two light, six accents and two for
 
 - **Palette families:** related palettes that share grays and status colors but have distinct main colors, so that one system is not confused with another. Optionally, a fixed corporate color. The data model should allow for this from the start.
 - **Dark palettes**, decided with the maintainer on 2026-12-23: light or dark is an important design choice for the user, to be compared at a glance. The engine works out, for each palette, its dark roles too (background, cards, text, borders, and main and accent adjusted to contrast on a dark background), with chart colors that can be told apart on it. A **Light / Dark** switch goes in the palette view, on the title line, and changes the three mockups and the color list at once; later perhaps on the proposal cards too. It does not go in the top bar, which can get full. The theme of the interface itself stays in Settings. Steps: the dark roles in the engine, with contrast tests; the switch and the mockups; the exports (CSS with both; what an Office theme allows).
-- Export a sheet of the colors as SVG, with swatches, names and codes. The other formats of this item, and LibreOffice, came in 0.13.0.
 - Gradients between colors
 - Import colors from existing CSS or SVG files
 
@@ -160,6 +159,12 @@ Not from Coloryard: in the Windows virtual machine the pointer disappears near t
 Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its option that moves full-screen windows to a workspace of their own, the eyedropper goes to a new workspace, and when a color is picked the main window comes back there instead of on the original one. Coloryard cannot tell its window apart from other full-screen windows (tinyjs has no window types), and covering the screen without full screen could leave the XFCE panel above the frozen image. To be fixed in xfspaces, by bringing back the windows of the same application when full screen ends.
 
 All the tests on Windows so far were in a QEMU virtual machine. Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
+
+## Done: a sheet of the colors in SVG (0.14.0)
+
+Asked for by the maintainer on 2026-12-24, and approved after looking at it. A **Color sheet** row in the Export window, under Design programs, saves an image 1200 px wide, painted with the background and text colors of the palette: its name, then the 11 roles and the 6 chart colors, six in a row, each with its name in the language of the interface, HEX and RGB. See `src/frontend/engine/sheet.js`. The rows of the window are closer, so that it still fits the default window, with about 32 px to spare above and below.
+
+Checked with `tools/offscreen.sh` on X11 at 96 DPI, in English and Spanish: the window, and a sheet saved through the real dialog, which Inkscape draws as the app does. Texts use the fonts of the system. Not tried: inserting it in office programs, Windows, and very long names, which do not wrap.
 
 ## Done: more export formats (0.13.0)
 
