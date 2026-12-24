@@ -10,6 +10,7 @@ import { colorName, uniqueName } from './engine/names.js';
 import { formatPalette, MAX_COLORS, parsePalette } from './engine/palette.js';
 import { exportPptx } from './engine/pptx.js';
 import { exportOxt } from './engine/libreoffice.js';
+import { exportSvg } from './engine/sheet.js';
 import { exportAse, exportGpl, namedColors } from './engine/swatches.js';
 import { buildProposals } from './engine/proposals.js';
 import { randomColor } from './engine/random.js';
@@ -193,6 +194,7 @@ const EXPORTS = {
   design: {
     gpl: { save: (name) => text(exportGpl(swatches(), name)) },
     ase: { save: () => exportAse(swatches()) },
+    svg: { save: (name) => text(exportSvg(open.result, { title: name, subtitle: t.exports.sheetSubtitle, colors: t.ui.colors, charts: t.ui.charts, roles: t.roles, chart: t.exports.chart })) },
   },
   web: {
     css: { copy: () => exportCss(open.result) },

@@ -48,7 +48,7 @@ dialog h2 { margin-bottom: 16px; }
 #export-name { margin: 0 0 4px; color: var(--ui-muted); }
 #export-dialog .dialog-buttons { margin-top: 14px; }
 #export-groups h3 { margin: 12px 0 4px; font-size: 14px; color: var(--ui-muted); }
-.export-row { display: flex; align-items: center; gap: 16px; padding: 7px 0; border-top: 1px solid var(--ui-line); }
+.export-row { display: flex; align-items: center; gap: 16px; padding: 5px 0; border-top: 1px solid var(--ui-line); }
 .export-row div { flex: 1; }
 .export-row p { margin: 2px 0 0; color: var(--ui-muted); font-size: 13px; }
 .export-row button { flex: none; min-width: 96px; }
