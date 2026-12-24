@@ -9,6 +9,7 @@ import { exportCss, exportTailwind, exportTokens } from './engine/css.js';
 import { colorName, uniqueName } from './engine/names.js';
 import { formatPalette, MAX_COLORS, parsePalette } from './engine/palette.js';
 import { exportPptx } from './engine/pptx.js';
+import { exportOxt } from './engine/libreoffice.js';
 import { exportAse, exportGpl, namedColors } from './engine/swatches.js';
 import { buildProposals } from './engine/proposals.js';
 import { randomColor } from './engine/random.js';
@@ -185,7 +186,10 @@ const swatches = () => namedColors(open.result, { roles: t.roles, chart: t.expor
 // The formats of the Export window, by group. Each one is saved as a file of its type,
 // or copied.
 const EXPORTS = {
-  slides: { pptx: { save: powerPoint } },
+  slides: {
+    pptx: { save: powerPoint },
+    oxt: { save: (name) => exportOxt(swatches(), name, { language: getLanguage() }) },
+  },
   design: {
     gpl: { save: (name) => text(exportGpl(swatches(), name)) },
     ase: { save: () => exportAse(swatches()) },
