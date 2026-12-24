@@ -66,7 +66,7 @@ another: ask it to run the tests of this section for Windows, GNOME or KDE.
 - Set up the computer as above, and install Claude Code. On Wayland, start Claude Code
   and the app from a normal terminal, not from VS Code installed as a Snap.
 - First round at a scale of 100 %; the maintainer then changes the scale for a second
-  one: 150 % on Windows, 200 % or a fractional one on Wayland.
+  one: 200 % or a fractional one on Wayland, above 150 % on Windows.
 - Images to try are in `tools/test-images/`: the same logo as PNG, JPEG, WebP, GIF, BMP
   and SVG, whose colors are exactly `#ffffff`, `#1f4e9e` and `#f5b700` (nearly, in the
   JPEG), and `transparent.png`, the logo without a background.
@@ -85,6 +85,17 @@ another: ask it to run the tests of this section for Windows, GNOME or KDE.
 ### Checks
 
 At each scale; how it looks on X11 is described in the “Done” sections of PLAN.md.
+
+On Windows most of this was tried for 0.12.1, at 100, 125 and 150 %, in the QEMU virtual
+machine; see that section of PLAN.md. What is left there:
+
+- The panel beside a color, in check 3.
+- WebP, GIF and BMP in check 4, and pasting a picture copied in Chrome.
+- Check 6, export.
+- Scales above 150 %, with checks 1 and 5.
+
+The full list is for Wayland. A physical Windows PC waits for the first built `.exe`
+(PLAN.md, “Later”).
 
 1. **Window:** it opens with room for a page of 1180×720 (larger with the scale). In
    **Colors**, the **Codes**, **Combinations** and **Contrast** tabs need no vertical
