@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-24): version 0.15.1 goes from one to five colors, an image or a style sheet to a saved palette, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1 and 0.15.1 have been tried on Windows 11, and nothing on Wayland. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-24): version 0.15.2 goes from one to five colors, an image or a style sheet to a saved palette, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1 and 0.15.1 have been tried on Windows 11, and nothing on Wayland. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -165,7 +165,7 @@ Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its
 
 All the tests on Windows so far were in a QEMU virtual machine. Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
 
-## Done: the brand color of a style sheet leads (after 0.15.1, no version yet)
+## Done: the brand color of a style sheet leads (0.15.2)
 
 Approved by the maintainer on 2026-12-24, after comparing the six proposals of `site.css` before and after. The app chose the primary color by how much it stands out, so the brand color of a sheet could end up as an accent or a chart color: with `site.css`, the purple `#7b2cbf` instead of the green `#0b6e4f`.
 
