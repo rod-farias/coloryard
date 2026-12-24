@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-23): version 0.12.0 goes from one to five colors, or an image, to a saved palette, exported to PowerPoint, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; the images of 0.8.0 and the picker of 0.9.0 have not been tried there yet. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-23): version 0.12.1 goes from one to five colors, or an image, to a saved palette, exported to PowerPoint, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1 have been tried on Windows 11, and nothing on Wayland. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -148,19 +148,33 @@ To be chosen with the maintainer.
 
 Pending:
 
-- Try the ways to bring an image in (0.8.0) and the color picker (0.9.0) on Wayland and on Windows, where the sliders have a style of their own. On Windows 11 at 125 %, on 2026-12-23, the button, dropping and pasting a file worked with PNG, JPG and SVG, and so did pasting a copied picture and a screenshot, with the right colors each time. The sliders have only been looked at there, not moved.
-- **Focus after choosing a file, on Windows:** when the file dialog of the button closed, with or without a file, the page did not get the keys until it was clicked. Fixed on 2026-12-23 in `src/backend/windows.js` and checked in the real app. Saving a PowerPoint file does not have the problem: its dialog comes from tinyjs, and the page gets the keys after saving and after cancelling.
-- Not from Coloryard: in the Windows virtual machine its agent, `vdagent`, keeps the clipboard busy for about 5 seconds after a picture is copied. Pasting before that fails, and Coloryard says that it could not read the image.
-- Try a high DPI or scale on Wayland and on Windows (0.10.1): whether the window opens big enough for the Codes and Contrast views, and whether the eyedropper shows the screen at its true size. The fixes of 0.10.1 only act on X11, where WebKit enlarges the page by itself; elsewhere nothing should change. On Windows 11 at 100 %, **Codes**, **Combinations** and **Contrast** needed a scroll bar for 1 px; since 2026-12-23 they fit, with about 3 px to spare, in both languages and with a full row of recent colors. They fit at 125 % too, where the window opens at its full size. The eyedropper shows the screen at its true size at 125 %, checked pixel by pixel on 2026-12-23: the picked pixel is at most 1 px from the pointer, and exact on the edges. Only when the pointer has not moved since the magnifier opened, the last row and column may stay 1 px short. Still to be checked on Windows: scales above 125 %.
+- Try on Wayland the ways to bring an image in (0.8.0), and on Wayland and Windows the sliders of the color picker (0.9.0), which have a style of their own. On Windows they have only been looked at.
+- Try a high DPI or scale on Wayland, and on Windows above 125 % (0.10.1): whether the window opens big enough for the Codes and Contrast views, and whether the eyedropper shows the screen at its true size. The fixes of 0.10.1 only act on X11, where WebKit enlarges the page by itself; elsewhere nothing should change.
+- Look at 0.12.1 on Linux.
 - **Edges of logos in the examples**, seen by the maintainer on 2026-12-21: the image inside the mockups, when it is a logo, has edges that are too sharp, which makes the example look a little clumsy. Perhaps they can be softened. It may be an exaggeration: decide after trying more images. To look at first: how the image is made smaller, in `src/frontend/image-reader.js` and in `copyPicture` of `src/frontend/dom.js`, where the browser then scales the canvas again.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen. On 2026-12-23, with simulated clicks in the same virtual machine at 125 %, 16 out of 16 clicks in the corners picked the color at the first try, so the eyedropper itself does not seem to lose them.
+
+Not from Coloryard: the agent of the Windows virtual machine, `vdagent`, keeps the clipboard busy for about 5 seconds after a picture is copied. Pasting before that fails, and Coloryard says that it could not read the image.
 
 Not from Coloryard: in the Windows virtual machine the pointer disappears near the left edge of the screen, at any scale. It happens in Notepad too, so it comes from the virtual machine. In Coloryard the magnifier goes on working.
 
 Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its option that moves full-screen windows to a workspace of their own, the eyedropper goes to a new workspace, and when a color is picked the main window comes back there instead of on the original one. Coloryard cannot tell its window apart from other full-screen windows (tinyjs has no window types), and covering the screen without full screen could leave the XFCE panel above the frozen image. To be fixed in xfspaces, by bringing back the windows of the same application when full screen ends.
 
 Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
+
+## Done: fixes for Windows (0.12.1)
+
+Found and checked by Claude on 2026-12-23 in the real app, in the Windows 11 virtual machine, with simulated clicks and keys. Not tried on Linux.
+
+- **Colors:** **Codes**, **Combinations** and **Contrast** had a scroll bar for 1 px at 100 %. The example in **Contrast** has 4 px less above and below, so they fit with about 3 px to spare, and about 5 at 125 %, in both languages and with a full row of recent colors.
+- **Website example, in English:** a shorter text, because its link went to a third line and the card almost touched the bottom.
+- **Focus:** when the file dialog of **Choose an image** closed, with or without a file, the page did not get the keys until it was clicked, so Ctrl+V did nothing. Fixed in `src/backend/windows.js`. The dialog to save a PowerPoint file comes from tinyjs and does not have the problem.
+
+Checked too, at 125 %, with nothing to fix:
+
+- **Images:** the button, dropping and pasting a file, with PNG, JPG and SVG, and pasting a copied picture and a screenshot, give the right colors.
+- **Eyedropper:** it shows the screen at its true size, pixel by pixel. The picked pixel is at most 1 px from the pointer in each direction, and exact on the edges; only when the pointer has not moved since the magnifier opened, the last row and column may stay 1 px short.
 
 ## Done: a tidier palette view (0.12.0)
 
