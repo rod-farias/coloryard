@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-24): version 0.14.0 goes from one to five colors, or an image, to a saved palette, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1 have been tried on Windows 11, and nothing on Wayland. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-24): version 0.15.0 goes from one to five colors, an image or a style sheet to a saved palette, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1 have been tried on Windows 11, and nothing on Wayland. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -142,7 +142,13 @@ The code is disposable.
 
 ## Next step
 
-To be chosen with the maintainer.
+To be chosen with the maintainer. Proposed, in this order:
+
+1. The main color of a style sheet: the app chooses the primary color by how much it stands out, not by how much the site uses it, so the brand color of a sheet may end up as an accent or a chart color. The weights of `readStylesheet` already say which color the site uses most.
+2. Office themes: reading the theme colors of `.pptx`, `.potx`, `.thmx`, `.docx` and `.xlsx` in **From a file**, after an experiment on whether WebKitGTK and WebView2 can unzip them (DecompressionStream).
+3. Palette files in **From a file**: `.gpl`, `.ase`, `.soc` and JSON tokens.
+
+Not recommended for now: reading the colors of a website from its address.
 
 Pending:
 
@@ -159,6 +165,16 @@ Not from Coloryard: in the Windows virtual machine the pointer disappears near t
 Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its option that moves full-screen windows to a workspace of their own, the eyedropper goes to a new workspace, and when a color is picked the main window comes back there instead of on the original one. Coloryard cannot tell its window apart from other full-screen windows (tinyjs has no window types), and covering the screen without full screen could leave the XFCE panel above the frozen image. To be fixed in xfspaces, by bringing back the windows of the same application when full screen ends.
 
 All the tests on Windows so far were in a QEMU virtual machine. Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
+
+## Done: palettes from a style sheet (0.15.0)
+
+Asked for by the maintainer on 2026-12-24, and approved after trying it with the style sheet of a real site, whose faithful proposal came out very close to the site itself.
+
+- **Reading** (`src/frontend/engine/stylesheet.js`): CSS, SCSS and LESS, also minified. Colors in HEX, `rgb()`, `hsl()`, `oklch()` and CSS names, and variables (`--x`, `$x`, `@x`) followed to their color. What counts is where and how often a color is used: backgrounds more than text, text more than borders and shadows; a variable that is only defined counts little, and one named as a brand color (`primary`, `brand`, `accent`…) counts double. Comments, strings, `url()` and translucent colors are left out, and so are dark themes (`prefers-color-scheme: dark`, `[data-theme="dark"]`, `.dark`), which would take the place of the light one. Colors that can hardly be told apart count as one. Up to three vivid colors are chosen, different from each other, and then a page background and a text color when they are not plain white and black.
+- **From a file**, a third way to start: drop, choose or paste a sheet. The panel shows every color found, the most used first, and the chosen ones numbered, as with an image; any of them can be replaced. A dropped file goes to the image or to the sheet by its kind. `image-input.js` became `file-input.js`.
+- **The faithful proposal** of a sheet takes more of its colors (the `found` option of `buildSystem`): the colors of states, from variables named `success`, `warning`, `danger`, `error` and the like when their hue suits, and the chart series, from its other vivid colors, each of a hue of its own, without pale backgrounds, and the states last. Contrast is still corrected where needed. Adjustments move them like the palette, and saved palettes keep them.
+
+Checked with `tools/offscreen.sh` on X11 at 96 DPI, in English and Spanish: pasting a sheet copied inside the app, choosing a real file through the file dialog (60 colors), replacing a color, and the detail of the faithful proposal. Real sheets of the system (Transmission, Greybird, Yaru, doxygen, gitweb, CUPS, LibreOffice help) read in 2 to 70 ms. Not tried: dropping a file, pasting text copied in another program, the dark theme, Windows and Wayland. `color-mix()` and `light-dark()` are not read.
 
 ## Done: a sheet of the colors in SVG (0.14.0)
 

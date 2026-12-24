@@ -6,16 +6,17 @@ Una aplicación de escritorio liviana, para Linux y Windows, que convierte un co
 inicial, una imagen o una paleta ya hecha en un sistema de colores completo y
 utilizable para sitios web, aplicaciones y presentaciones.
 
-> **Etapa inicial:** todavía no hay nada para descargar. En la versión 0.14.0 partes
-> de uno a cinco colores, escritos, tomados de la pantalla o encontrados en una
-> imagen, como tu logo, comparas seis sistemas de colores completos, con textos
-> legibles y colores para gráficos que las personas daltónicas pueden distinguir,
-> ajustas el que más te guste, lo guardas y lo exportas: a PowerPoint como colores
-> del tema, a los menús de color de LibreOffice, como paleta para GIMP, Inkscape,
-> Krita, los programas de Adobe o Affinity, o como CSS, un tema de Tailwind o design
-> tokens, o como lámina de colores en SVG. Una herramienta de color convierte
-> códigos entre programas, encuentra colores por nombre y combinaciones, y revisa el
-> contraste. El [plan](PLAN.md) está en inglés.
+> **Etapa inicial:** todavía no hay nada para descargar. En la versión 0.15.0 partes
+> de uno a cinco colores, escritos, tomados de la pantalla, encontrados en una
+> imagen, como tu logo, o leídos de la hoja de estilos de un sitio web, comparas
+> seis sistemas de colores completos, con textos legibles y colores para gráficos
+> que las personas daltónicas pueden distinguir, ajustas el que más te guste, lo
+> guardas y lo exportas: a PowerPoint como colores del tema, a los menús de color de
+> LibreOffice, como paleta para GIMP, Inkscape, Krita, los programas de Adobe o
+> Affinity, o como CSS, un tema de Tailwind o design tokens, o como lámina de
+> colores en SVG. Una herramienta de color convierte códigos entre programas,
+> encuentra colores por nombre y combinaciones, y revisa el contraste. El
+> [plan](PLAN.md) está en inglés.
 
 ## Probar el motor
 
