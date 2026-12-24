@@ -81,8 +81,20 @@ another: ask it to run the tests of this section for Windows, GNOME or KDE.
     `ydotool`, which needs access to `/dev/uinput`, set up once by the maintainer with
     `sudo`. Images to paste with `wl-copy < file.png` (package `wl-clipboard`), and
   text with `wl-copy < tools/test-images/site.css`.
-  - **GNOME:** the most closed; to be found out. If nothing works, ask the maintainer
-    for the screenshots.
+  - **GNOME:** the most closed. In an invisible session, as below, it can be done; in the
+    real one, ask the maintainer for the screenshots.
+  - **Either of them, in an invisible session**, as for 0.15.3, without `sudo` and without
+    using the screen: start `kwin_wayland --virtual` or `gnome-shell --headless` inside
+    `systemd-run --user` and `dbus-run-session`, with a home and a runtime folder of its own,
+    as `experiments/eyedropper-wayland/measure/headless-gnome.sh` does. The home needs a
+    `Pictures` folder. In KWin, `KWIN_WAYLAND_NO_PERMISSION_CHECKS=1` and
+    `KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1` allow the Wayland protocol `fake_input` and the
+    D-Bus interface `org.kde.KWin.ScreenShot2`; `kscreen-doctor` changes the scale. In
+    GNOME, use the D-Bus interfaces `org.gnome.Mutter.RemoteDesktop` and
+    `org.gnome.Shell.Screenshot`; the second needs a small extension, only in that home,
+    that sets `global.context.unsafe_mode`. At the end, stop `dbus-daemon` first and the
+    desktop last: otherwise the portal of Plasma starts again without a screen, fails, and
+    Ubuntu shows an error window to the person at the computer.
 - Scenarios are disposable: keep them out of the repository. Look at every screenshot.
 - Coordinates in the scenarios are pixels of the page at 96 DPI, as in the screenshots
   of `tools/offscreen.sh`; `tools/windows.ps1` multiplies them by the scale.
@@ -94,7 +106,8 @@ At each scale; how it looks on X11 is described in the “Done” sections of PL
 On Windows most of this was tried in the QEMU virtual machine: for 0.12.1 at 100, 125 and
 150 %, and for 0.15.1 at 100 and 175 %; see those sections of PLAN.md. Nothing is left there.
 
-The full list is for Wayland. A physical Windows PC waits for the first built `.exe`
+The full list is for Wayland, where most of it was tried for 0.15.3; see what is left in
+that section of PLAN.md. A physical Windows PC waits for the first built `.exe`
 (PLAN.md, “Later”).
 
 1. **Window:** it opens with room for a page of 1180×720 (larger with the scale). In
@@ -106,7 +119,7 @@ The full list is for Wayland. A physical Windows PC waits for the first built `.
    line, the mockups not cut, and the color list starting level with the slide.
 3. **Color picker** (0.9.0): the sliders and the number fields look right (Windows draws
    sliders its own way); dragging the area, the hue and a slider changes the color. In
-   the panel beside a color, **Cancel** brings the color back, **OK** and Esc keep it.
+   the panel beside a color, **Cancel** and Esc bring the color back, **OK** and a click outside keep it.
    **Choose with the full tool** and **Use this color** go back to the same place.
 4. **Images** (0.8.0): **From an image** with each of the six formats, through the
    button and its file dialog; the colors found must be those above, and SVG is the

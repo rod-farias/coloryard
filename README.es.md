@@ -6,7 +6,7 @@ Una aplicación de escritorio liviana, para Linux y Windows, que convierte un co
 inicial, una imagen o una paleta ya hecha en un sistema de colores completo y
 utilizable para sitios web, aplicaciones y presentaciones.
 
-> **Etapa inicial:** todavía no hay nada para descargar. En la versión 0.15.2 partes
+> **Etapa inicial:** todavía no hay nada para descargar. En la versión 0.15.3 partes
 > de uno a cinco colores, escritos, tomados de la pantalla, encontrados en una
 > imagen, como tu logo, o leídos de la hoja de estilos de un sitio web, comparas
 > seis sistemas de colores completos, con textos legibles y colores para gráficos

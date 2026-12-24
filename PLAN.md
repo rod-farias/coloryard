@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-24): version 0.15.2 goes from one to five colors, an image or a style sheet to a saved palette, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1 and 0.15.1 have been tried on Windows 11, and nothing on Wayland. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-24): version 0.15.3 goes from one to five colors, an image or a style sheet to a saved palette, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1 and 0.15.1 have been tried on Windows 11, and those under 0.15.3 on Wayland. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -151,9 +151,7 @@ Not recommended for now: reading the colors of a website from its address.
 
 Pending:
 
-- Try on Wayland the ways to bring an image in (0.8.0) and the color picker (0.9.0).
-- Try a high DPI or scale on Wayland (0.10.1): whether the window opens big enough for the Codes and Contrast views, and whether the eyedropper shows the screen at its true size. The fixes of 0.10.1 only act on X11, where WebKit enlarges the page by itself; elsewhere nothing should change.
-- Look at 0.15.1 on Wayland: that the eyedropper still picks the pixel under the pointer and reaches the four edges, above all with a scaled screen.
+- On Wayland, what 0.15.3 lists as not tried: above all several monitors, the real speed, and in GNOME the images, style sheets, color picker and exported files.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too, with the first built app: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen. On 2026-12-23, with simulated clicks in the same virtual machine at 125 %, 16 out of 16 clicks in the corners picked the color at the first try, so the eyedropper itself does not seem to lose them.
 
@@ -164,6 +162,27 @@ Not from Coloryard: in the Windows virtual machine the pointer disappears near t
 Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its option that moves full-screen windows to a workspace of their own, the eyedropper goes to a new workspace, and when a color is picked the main window comes back there instead of on the original one. Coloryard cannot tell its window apart from other full-screen windows (tinyjs has no window types), and covering the screen without full screen could leave the XFCE panel above the frozen image. To be fixed in xfspaces, by bringing back the windows of the same application when full screen ends.
 
 All the tests on Windows so far were in a QEMU virtual machine. Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
+
+## Done: tests and fixes on Wayland (0.15.3)
+
+Found and checked by Claude on 2026-12-24 in the real app, with simulated clicks and keys, in invisible sessions of KDE Plasma 6.6 and GNOME 50, each with its real portal and one monitor. The maintainer approved both fixes, both for Plasma:
+
+- **A no the first time:** the app said that it could not capture the screen, without **Ask again**, because Plasma answers a no with the code of a failure. **Fixed** in `src/backend/portal.js`: after a failure, it checks whether the desktop remembers a no. Checked in Plasma and GNOME, in English.
+- **Black at the bottom edge:** in 7 of 20 screenshots, the portal left up to two of the last rows partly transparent, and they were picked as black. **Fixed** in `src/frontend/gaps.js`: those pixels take the color of the one above. Checked in Plasma at 100 %: 27 clicks on the last row, 9 of them in a gap, all as expected. Not tried with a scale, nor again in GNOME, on X11 or on Windows.
+
+With nothing to fix, in Plasma:
+
+- **Window:** **Codes**, **Combinations** and **Contrast** fit without a scroll bar at 100 %, in English, and at 150 %, in Spanish. The **Choosing** bar fits in the top bar, looked at in English at 100 %.
+- **Eyedropper**, over a background where every pixel has a color of its own, nine clicks at each scale: exact at 100 %, except for one click in a gap like those above; at 150 and 200 % the four corners are reached and the others are at most 1 px from the pointer. The permission is asked for only once, Esc cancels, and no screenshot is left behind.
+- **Images and style sheets:** the six formats, `transparent.png` and `site.css` through the file dialog, and an image and `site.css` dragged from Dolphin, also onto the wrong tab. Pasting an image, a file copied in Dolphin and text copied in KWrite.
+- **Color picker:** the area, the hue and a slider, dragged; in the panel, **Cancel**, **OK**, Esc and **Choose with the full tool**.
+- **Export:** the window fits in both languages, the six files are saved with the name of the palette, and CSS and Tailwind are copied. LibreOffice opens the `.pptx` and installs the `.oxt`.
+
+In GNOME: the window, the three views and **Export…** fit at 150 %, in Spanish. The eyedropper is exact at 100 %, in seven clicks, and at 150 % it reaches the four corners, with the others at most 1 px away.
+
+Known limits, from the portal of Plasma: the arrow of the mouse is drawn in the frozen image and hides the colors under it, and without the folder of pictures of the person (`~/Pictures`) the capture fails even with permission.
+
+Not tried: several monitors, the speed on a real screen, **Use this color**, replacing a color found, and the colors of states of `site.css`; in GNOME, also the images, the style sheets, the color picker and saving files. In GNOME the first simulated click after opening a window was lost, also in a window that is not of Coloryard; to be looked at by hand.
 
 ## Done: the brand color of a style sheet leads (0.15.2)
 
