@@ -6,7 +6,7 @@ import { formatHex, parseHex } from '../../src/frontend/engine/color.js';
 import { parsePalette } from '../../src/frontend/engine/palette.js';
 import { exportPptx } from '../../src/frontend/engine/pptx.js';
 import { buildProposals } from '../../src/frontend/engine/proposals.js';
-import { computeResult, createPalette, formatLibrary, parseLibrary } from '../../src/frontend/library.js';
+import { computeResult, createPalette, darkOf, formatLibrary, parseLibrary } from '../../src/frontend/library.js';
 import { chooseParts } from '../../src/frontend/engine/system.js';
 import en from '../../src/frontend/locales/en.js';
 
@@ -49,6 +49,26 @@ test('a saved palette keeps its colors even if the engine would now give others'
   const file = JSON.parse(formatLibrary([palettes[0]]));
   file.palettes[0].result.roles.accent = '#123456';
   assert.equal(formatHex(parseLibrary(JSON.stringify(file)).palettes[0].result.roles.accent), '#123456');
+});
+
+test('the dark version is saved, and worked out when it is missing or damaged', () => {
+  const [palette] = palettes, dark = hexes(darkOf(palette.result));
+  const read = (change) => {
+    const file = JSON.parse(formatLibrary([palette]));
+    change(file.palettes[0].result);
+    const { palettes: [found], complete } = parseLibrary(JSON.stringify(file));
+    assert.equal(complete, true);
+    return found.result;
+  };
+  assert.deepEqual(hexes(darkOf(read(() => {}))), dark);
+  assert.equal(formatHex(darkOf(read((result) => { result.dark.roles.accent = '#123456'; })).roles.accent), '#123456');
+  for (const change of [
+    (result) => { delete result.dark; }, (result) => { result.dark.roles.text = '#12'; },
+    (result) => { delete result.dark.roles.link; }, (result) => { result.dark.charts.pop(); }, (result) => { result.dark = 'none'; },
+  ]) assert.deepEqual(hexes(darkOf(read(change))), dark, String(change));
+  // After an adjustment, the dark version is that of the new colors.
+  const adjusted = computeResult(palette.base, ADJUSTED);
+  assert.notDeepEqual(hexes(darkOf(adjusted)), dark);
 });
 
 test('without a file, the library is empty and complete', () => {

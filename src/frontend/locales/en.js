@@ -28,6 +28,8 @@ export default {
     exported: 'Saved: {what}',
     exportFailed: 'Could not save the file.',
     adjust: 'Adjust',
+    adjustDark: 'You adjust the light version, and the dark one follows it.',
+    version: 'Version',
     adjustHint: 'Colors you choose stay fixed. The sliders move the others.',
     warmth: 'Warmth',
     cooler: 'Cooler',

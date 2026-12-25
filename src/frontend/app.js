@@ -28,7 +28,7 @@ import { createSourcePanel } from './source-panel.js';
 import { readImage } from './image-reader.js';
 import { getLanguage, getLocale, saveLanguage } from './language.js';
 import { applyTheme, getTheme } from './theme.js';
-import { computeResult, createPalette, formatLibrary, parseLibrary } from './library.js';
+import { computeResult, createPalette, darkOf, formatLibrary, parseLibrary } from './library.js';
 import en from './locales/en.js';
 import { application, slide, summary, website } from './mockups.js';
 import { hideNotice, notify } from './notice.js';
@@ -65,6 +65,7 @@ let view = 'start'; // or 'color', 'library' or 'detail'
 // was created by a drag still under way, so its name is not final. `picture` is the
 // image inside the mockups, or null; the library does not keep it.
 let open = null;
+let isDark = false; // the version that the detail view shows, for as long as the app is open
 
 const fill = (key, what) => t.ui[key].replace('{what}', what);
 
@@ -283,11 +284,14 @@ function drawDetail(options) {
   if (palette && document.activeElement !== $('palette-name')) $('palette-name').value = palette.name;
   $('detail-about').textContent = palette ? fill('basedOn', proposal?.name ?? base.id) : proposal.about;
   $('back-text').textContent = t.ui[returnTo.view === 'library' ? 'backToLibrary' : 'back'];
-  panel.draw(result, t, options);
+  for (const input of $('versions').querySelectorAll('input')) input.checked = (input.value === 'dark') === isDark;
+  // The adjustments are made on the light version, and the dark one follows.
+  panel.draw(result, t, { ...options, isDark });
+  const seen = isDark ? darkOf(result) : result;
   $('views').replaceChildren(...Object.entries({ website, application, slide }).map(([name, html]) =>
-    element('figure', {}, element('figcaption', { textContent: t.ui[name] }), mockup(html(t.sample, picture !== null), result, picture))));
-  $('colors').replaceChildren(...SHOWN_ROLES.map((role) => colorItem(t.roles[role], result.roles[role])));
-  $('charts').replaceChildren(...result.charts.map((rgb, i) => colorItem(String(i + 1), rgb)));
+    element('figure', {}, element('figcaption', { textContent: t.ui[name] }), mockup(html(t.sample, picture !== null), seen, picture))));
+  $('colors').replaceChildren(...SHOWN_ROLES.map((role) => colorItem(t.roles[role], seen.roles[role])));
+  $('charts').replaceChildren(...seen.charts.map((rgb, i) => colorItem(String(i + 1), rgb)));
 }
 
 function draw(options) {
@@ -557,6 +561,7 @@ $('show-start').addEventListener('click', () => show('start'));
 $('show-color').addEventListener('click', () => show('color'));
 $('show-library').addEventListener('click', () => show('library'));
 $('back').addEventListener('click', goBack);
+$('versions').addEventListener('change', (event) => { isDark = event.target.value === 'dark'; draw(); });
 $('save').addEventListener('click', () => { addToLibrary(open, { automatic: false }); draw(); $('back').focus(); });
 $('palette-name').addEventListener('change', renamePalette);
 $('palette-name').addEventListener('keydown', (event) => { if (event.key === 'Enter') $('palette-name').blur(); });

@@ -28,6 +28,8 @@ export default {
     exported: 'Guardado: {what}',
     exportFailed: 'No se pudo guardar el archivo.',
     adjust: 'Ajustar',
+    adjustDark: 'Los ajustes se hacen en la versión clara, y la oscura la sigue.',
+    version: 'Versión',
     adjustHint: 'Los colores que elijas quedan fijos. Los controles mueven los demás.',
     warmth: 'Calidez',
     cooler: 'Más fría',

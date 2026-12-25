@@ -102,12 +102,14 @@ export function createAdjustPanel(getHistory, { onChange, onDone }, pickFromScre
     change(UNADJUSTED);
   });
 
-  let texts;
-  const showMessage = () => { $('adjust-message').textContent = texts.ui[message ?? 'adjustHint']; };
+  let texts, onDark = false;
+  const showMessage = () => { $('adjust-message').textContent = texts.ui[message ?? (onDark ? 'adjustDark' : 'adjustHint')]; };
 
-  // `system` is the adjusted one, and `t` the locale. `fresh` forgets old messages.
-  function draw(system, t, { fresh = false } = {}) {
+  // `system` is the adjusted one, and `t` the locale. `fresh` forgets old messages, and
+  // `isDark` says that the dark version is on show, which the adjustments also change.
+  function draw(system, t, { fresh = false, isDark = false } = {}) {
     texts = t;
+    onDark = isDark;
     if (fresh) message = null;
     shown = system.roles;
     const history = getHistory(), { now } = history;

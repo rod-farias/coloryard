@@ -142,7 +142,7 @@ The code is disposable.
 
 ## Next step
 
-Step 2 of the dark palettes, 0.18.0; see below.
+Step 3 of the dark palettes, 0.18.0; see below.
 
 Not recommended for now: reading the colors of a website from its address.
 
@@ -166,8 +166,10 @@ All the tests on Windows so far were in a QEMU virtual machine. Later, once the 
 Design approved by the maintainer on 2026-12-25, after looking at a prototype. The dark version comes from the finished light one, `{ roles, charts }`, so palettes already saved get one too and their light version does not change.
 
 1. [x] **Engine** (`src/frontend/engine/dark.js`) and `npm run preview`, to be looked at by the maintainer. The text of the light version is the background when it is dark enough; if not, a nearly black one with its tint. Cards are a little lighter. The main color and the accent are kept when they can be seen, and made lighter if not. Each chart series keeps its place and its hue, and changes only its lightness; the hue turns up to 24° if that is not enough.
-2. [ ] **Window:** a **Light / Dark** switch on the title line of the palette view, for the three mockups and the list of colors at once, and **My palettes**. Adjustments are made on the light version and the dark one follows. The six proposals stay light.
+2. [x] **Window:** a **Light / Dark** switch at the end of the title line of the palette view, for the three mockups and the list of colors at once. It keeps its choice while the app is open. Adjustments are made on the light version, a hint says so, and the dark one follows. The cards of the proposals and of **My palettes** stay light. The library file also keeps the dark version of each palette (`result.dark`), so that a later engine does not change it; palettes saved before get one when they are read, and older versions of the app ignore it.
 3. [ ] **Exports:** CSS, Tailwind and tokens with both versions, the dark one by the setting of the system or with `data-theme="dark"`; the other formats with the version in view, as an Office theme holds only one, and with “Dark” in the name.
+
+Step 2 was checked with `tools/offscreen.sh` on X11 at 96 DPI: the switch in both languages, by mouse and by keyboard; adjusting in the dark version; saving, and opening the palette in the dark after a restart; an image with transparency; and the dark theme of the app. Not tried: Windows, Wayland and other scales. An image keeps its own colors, so a dark logo without a background is hard to see on the dark version.
 
 Left for later: changing a color only in the dark version.
 

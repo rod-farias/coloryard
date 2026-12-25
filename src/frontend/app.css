@@ -125,12 +125,22 @@ dialog h2 { margin-bottom: 16px; }
 .choose:focus-visible { outline: 0; }
 .choose:focus-visible::after { outline: 3px solid var(--ui-text); outline-offset: 2px; }
 
-/* Back, the name, what it is and Save on one line; what it is goes under them when the
+/* Back, the name, what it is, Save and the version on one line; what it is goes under them when the
    room is short. As tall with a name to read as with one to edit, so that nothing jumps. */
 .title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-height: 42px; margin-bottom: 14px; }
 .title h2 { font-size: 22px; outline: 0; }
 #palette-name { width: 420px; max-width: 100%; margin-left: -9px; padding: 3px 8px; font-size: 22px; font-weight: 700; }
 #detail-about { flex: 1 1 240px; margin: 0; color: var(--ui-muted); }
+/* Light or dark: two radio buttons that look like one switch. Last on its line, so that it
+   stays in place when Save goes. */
+#versions { display: flex; padding: 3px; border: 1px solid var(--ui-line); border-radius: 8px; background: var(--ui-panel); }
+#versions label { position: relative; cursor: pointer; }
+#versions input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+#versions span { display: block; padding: 3px 12px; border-radius: 5px; color: var(--ui-muted); }
+#versions :checked + span { background: var(--ui-text); color: var(--ui-panel); }
+#versions label:hover span { color: var(--ui-text); }
+#versions label:hover :checked + span { color: var(--ui-panel); }
+#versions :focus-visible + span { outline: 3px solid var(--ui-text); outline-offset: 5px; }
 /* Two columns: the colors take the place beside the third view. */
 .layout { display: grid; gap: 18px; }
 #views { display: contents; }
