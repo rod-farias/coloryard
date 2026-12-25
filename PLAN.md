@@ -70,7 +70,6 @@ An Office color theme has 12 slots: two dark, two light, six accents and two for
 ### Later
 
 - **Palette families:** related palettes that share grays and status colors but have distinct main colors, so that one system is not confused with another. Optionally, a fixed corporate color. The data model should allow for this from the start.
-- **Dark palettes**, decided with the maintainer on 2026-12-23: light or dark is an important design choice for the user, to be compared at a glance. The engine works out, for each palette, its dark roles too (background, cards, text, borders, and main and accent adjusted to contrast on a dark background), with chart colors that can be told apart on it. A **Light / Dark** switch goes in the palette view, on the title line, and changes the three mockups and the color list at once; later perhaps on the proposal cards too. It does not go in the top bar, which can get full. The theme of the interface itself stays in Settings. Steps: the dark roles in the engine, with contrast tests; the switch and the mockups; the exports (CSS with both; what an Office theme allows).
 - Gradients between colors
 - Import colors from existing CSS or SVG files
 
