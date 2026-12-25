@@ -5,8 +5,8 @@
 // colors of a framework that the site never uses, so what counts is where and how often
 // each one is used, not how often it is written.
 import { formatHex, parseColor, rgbToOklch } from './color.js';
+import { VIVID, choose, merge } from './found.js';
 import { NAMED_COLORS } from './named-colors.js';
-import { MAX_COLORS } from './palette.js';
 
 // How much one use is worth, by property: areas say more about a site than text, and
 // text more than lines and shadows.
@@ -22,14 +22,6 @@ const BRAND_BOOST = 2; // uses of a variable named as a brand color are worth th
 const BRAND = /(^|[-_])(primary|brand|accent|main|secondary|theme|highlight)(-colou?r|-base|-500|-default)?$/i;
 const DARK_WEIGHT = 0.25; // of a use inside a dark theme, a second look at the same site
 const MAX_DEPTH = 5; // of variables that point at other variables
-
-// Distances in Oklab, as in image.js: 0.02 is hardly visible.
-const SAME_COLOR = 0.02;
-const MIN_DISTANCE = 0.09; // two chosen colors are at least this far apart
-const MIN_SCORE = 0.15; // against the best color, for one more to be chosen
-const VIVID = 0.04; // chroma from which a color is not a gray
-const MAX_VIVID = 3; // vivid colors chosen at first; 2 or 3 are enough for a palette
-const LIGHT = 0.93, DARK = 0.36; // lightness of a page background and of text
 
 const NAMES = new Map(NAMED_COLORS.map(({ css, rgb }) => [css, rgb]));
 // Names only as whole words: not "red" in --red or in red-500.
@@ -178,49 +170,4 @@ export function moreColors(found, palette) {
   for (const state of Object.keys(more)) more[state] = more[state].rgb;
   if (series.length) more.series = series;
   return Object.keys(more).length ? more : null;
-}
-
-const lab = ({ rgb }) => {
-  const { l, c, h } = rgbToOklch(rgb), angle = h * Math.PI / 180;
-  return [l, c * Math.cos(angle), c * Math.sin(angle)];
-};
-const distance = (a, b) => Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]));
-
-// Colors that can hardly be told apart count as one: the most used of them.
-function merge(colors) {
-  const groups = [];
-  for (const color of colors.toSorted((a, b) => b.weight - a.weight)) {
-    const same = groups.find((group) => distance(group, color) < SAME_COLOR);
-    if (!same) { groups.push({ ...color, names: [...color.names] }); continue; }
-    same.weight += color.weight;
-    same.uses += color.uses;
-    for (const name of color.names) if (!same.names.includes(name)) same.names.push(name);
-  }
-  return groups.sort((a, b) => b.weight - a.weight);
-}
-
-// Up to three vivid colors, the most used ones that look different, then the page
-// background and the text when they are colors of their own and not plain white and
-// black, which the palette makes anyway. Without vivid colors, the most used one.
-function choose(found) {
-  const describe = (color) => ({ color, ...rgbToOklch(color.rgb) });
-  const items = found.map(describe);
-  const chosen = [];
-  const pick = (pool, max) => {
-    for (const item of pool) {
-      if (chosen.length >= max) return;
-      if (chosen.length && item.color.weight < MIN_SCORE * chosen[0].color.weight) return;
-      if (chosen.every((other) => distance(other.color, item.color) >= MIN_DISTANCE)) chosen.push(item);
-    }
-  };
-  pick(items.filter(({ c }) => c >= VIVID), MAX_VIVID);
-  if (!chosen.length) return found.slice(0, 1).map(({ rgb }) => rgb);
-  const plain = (item) => ['#ffffff', '#000000'].includes(formatHex(item.color.rgb));
-  const best = chosen[0].color.weight;
-  for (const test of [({ l }) => l >= LIGHT, ({ l }) => l <= DARK]) {
-    const item = items.find((candidate) => test(candidate) && !chosen.includes(candidate));
-    if (item && !plain(item) && item.color.weight >= MIN_SCORE * best && chosen.length < MAX_COLORS
-      && chosen.every((other) => distance(other.color, item.color) >= MIN_DISTANCE)) chosen.push(item);
-  }
-  return chosen.map(({ color }) => color.rgb);
 }

@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The colors read from a file, such as a style sheet: the few chosen for the palette,
+// The colors read from a file, a style sheet or an Office document: the few chosen for the palette,
 // numbered as in the image panel, and every color found, to change one of them.
 import { $, button, element } from './dom.js';
 import { formatHex, rgbToOklch } from './engine/color.js';
 import { MAX_COLORS } from './engine/palette.js';
 
-const SHOWN_NAMES = 3; // variables named in the tooltip of a color
+const SHOWN_NAMES = 3; // variables or theme colors named in the tooltip of a color
 const LIGHT = 0.7; // lightness of a color from which its number is written in black
 
 // `onChange` receives the new colors. Returns { open, draw, hasSource, found }.
 export function createSourcePanel(onChange) {
-  let source = null; // { name, found: [{ rgb, names }], chosen: [rgb] }
+  // { name, found: [{ rgb, names }], chosen: [rgb], notice: key in t.source or null, isOffice }
+  let source = null;
   let colors = [], t = null;
   let chosen = 0; // index of the color to change; after the last one, to add another
   let message = null;
@@ -43,11 +44,18 @@ export function createSourcePanel(onChange) {
 
   const sameColors = (some, others) => some.map(formatHex).join() === others.map(formatHex).join();
 
+  // 'accent2 lighter', a color of an Office theme, as the person knows it.
+  function themeName(name) {
+    const [slot, shade] = name.split(' '), [, number] = /^accent(\d)$/.exec(slot) ?? [];
+    const base = number ? t.source.accent.replace('{n}', number) : t.source[slot];
+    return shade ? t.source[shade].replace('{color}', base) : base;
+  }
+
   function drawFound() {
     const numbers = new Map(colors.map((rgb, index) => [formatHex(rgb), index + 1]));
     $('source-found').replaceChildren(...source.found.map(({ rgb, names }) => {
       const hex = formatHex(rgb), number = numbers.get(hex);
-      const label = [hex, ...names.slice(0, SHOWN_NAMES)].join(' · ') + (names.length > SHOWN_NAMES ? ' …' : '');
+      const label = [hex, ...names.slice(0, SHOWN_NAMES).map((name) => (source.isOffice ? themeName(name) : name))].join(' · ') + (names.length > SHOWN_NAMES ? ' …' : '');
       const color = button(number ? String(number) : '', () => pick(rgb), { title: label, ariaLabel: label });
       color.style.background = hex;
       color.classList.toggle('used', number !== undefined);
@@ -71,6 +79,8 @@ export function createSourcePanel(onChange) {
     });
     $('source-name').textContent = source.name ?? t.ui.sourcePasted;
     $('source-count').textContent = t.ui[source.found.length === 1 ? 'sourceFoundOne' : 'sourceFound'].replace('{n}', source.found.length);
+    $('source-notice').hidden = !source.notice;
+    $('source-notice').textContent = source.notice ? t.source[source.notice] : '';
     drawFound();
     $('source-again').ariaDisabled = String(sameColors(colors, source.chosen));
     $('source-message').textContent = message

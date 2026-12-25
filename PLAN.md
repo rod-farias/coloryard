@@ -144,7 +144,7 @@ The code is disposable.
 
 To be chosen with the maintainer. Proposed, in this order:
 
-1. Office themes: reading the theme colors of `.pptx`, `.potx`, `.thmx`, `.docx` and `.xlsx` in **From a file**, after an experiment on whether WebKitGTK and WebView2 can unzip them (DecompressionStream). It works in both (2026-12-25). The theme leaves out the colors given directly to text, backgrounds and shapes, so the experiment also lists the colors really used, the most important first (approved on 2026-12-25). Tried on Windows with files of Microsoft Office, simple and complex, the same day: it agrees with what Office shows, after three corrections; the README of the experiment lists what is not read. Repeated on Linux, with the same lists. The design in the app is still to be proposed. See `experiments/office-theme/`.
+1. Office files in **From a file**: approved on 2026-12-25 and written, to be tried by the maintainer and published as 0.16.0. See below.
 2. Palette files in **From a file**: `.gpl`, `.ase`, `.soc` and JSON tokens.
 
 Not recommended for now: reading the colors of a website from its address.
@@ -162,6 +162,17 @@ Not from Coloryard: in the Windows virtual machine the pointer disappears near t
 Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its option that moves full-screen windows to a workspace of their own, the eyedropper goes to a new workspace, and when a color is picked the main window comes back there instead of on the original one. Coloryard cannot tell its window apart from other full-screen windows (tinyjs has no window types), and covering the screen without full screen could leave the XFCE panel above the frozen image. To be fixed in xfspaces, by bringing back the windows of the same application when full screen ends.
 
 All the tests on Windows so far were in a QEMU virtual machine. Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
+
+## In progress: palettes from Office files (0.16.0)
+
+Design approved by the maintainer on 2026-12-25, after `experiments/office-theme/`, which was tried on Windows and Linux with files saved by Microsoft Office. **From a file** also takes PowerPoint, Word and Excel files, their templates and `.thmx` themes.
+
+- **Reading** (`src/frontend/engine/office/`): the colors really used in fills, text, lines, tables, charts and SmartArt, given directly or through the theme and seen with their shade, the most important first. The README of the experiment says how they are counted and what is not read, such as pictures.
+- **Choice** (`src/frontend/engine/found.js`, shared with style sheets): up to three vivid colors that look different, with one shade of each theme color; black and white do not compete with them. Then a background and a text color, when they are colors of their own.
+- **A document without vivid colors** gives those of its theme, with a notice. Another one says when it is a standard theme of Office or LibreOffice, which nobody chose.
+- **Files that cannot be read:** those with a password and those of old versions (`.ppt`, `.doc`, `.xls`) get a message that says what to do.
+
+Checked with `tools/offscreen.sh` on X11 at 96 DPI, through the file dialog: a presentation in English, with the tooltips and the detail of **Faithful**; in Spanish, a document without colors and a file with the header of a protected one; and `site.css`, as before. Not tried in the app: dragging and pasting a file, very large files, Windows and Wayland. Left for later: counting the area of each shape.
 
 ## Done: tests and fixes on Wayland (0.15.3)
 

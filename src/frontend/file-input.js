@@ -12,12 +12,16 @@ const TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'i
 const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
 const STYLESHEETS = ['css', 'scss', 'sass', 'less', 'txt'];
+// The last row, of old versions, cannot be read, but the person is told what to do.
+const OFFICE = ['pptx', 'pptm', 'potx', 'potm', 'ppsx', 'ppsm', 'thmx', 'docx', 'docm', 'dotx', 'dotm', 'xlsx', 'xlsm', 'xltx', 'xltm',
+  'ppt', 'pps', 'pot', 'doc', 'dot', 'xls', 'xlt'];
 
-// 'image', 'stylesheet' or null, by its type or else by the end of its name.
+// 'image', 'stylesheet', 'office' or null, by its type or else by the end of its name.
 export function kindOf({ name, type }) {
   const extension = name.includes('.') ? name.split('.').pop().toLowerCase() : '';
   if (type.startsWith('image/') || extension in TYPES) return 'image';
   if (type === 'text/css' || STYLESHEETS.includes(extension)) return 'stylesheet';
+  if (OFFICE.includes(extension)) return 'office';
   return null;
 }
 

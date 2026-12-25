@@ -135,6 +135,12 @@ that section of PLAN.md. A physical Windows PC waits for the first built `.exe`
    dragged image must go to **From an image** instead. Open `site.css` in a text
    editor, copy all its text and paste it with Ctrl+V in **From a file**. Clicking a
    color found replaces the chosen one.
+8. **Office files** (not published yet): **From a file** with the files of
+   `experiments/office-theme/samples/`, through the button and by dragging them.
+   `complex.pptx` chooses `#156082 #196b24 #e97132`, `complex.xlsx` the same three with the
+   last two swapped, and `sample2.xlsx` `#da9694 #ffff00 #244062`. The tooltip of a color
+   says from which color of the theme it comes. A new document with only black text gives
+   the colors of its theme with a notice, and a file with a password, a message.
 
 ### Afterwards
 
@@ -146,7 +152,7 @@ approved, update the lines of PLAN.md that say what has not been tried there.
 
 | Folder | Content |
 |---|---|
-| `src/frontend/engine/` | Colors only, with no interface: conversions, contrast, scales, color systems, proposals, adjustments, colors from an image or a style sheet, codes of other programs, named colors, combinations, export (CSS, PowerPoint) |
+| `src/frontend/engine/` | Colors only, with no interface: conversions, contrast, scales, color systems, proposals, adjustments, colors from an image, a style sheet or an Office file (`office/`), codes of other programs, named colors, combinations, export (CSS, PowerPoint) |
 | `src/frontend/` | The interface. `app.js` joins the pieces; `eyedropper.*` is the magnifier, a window of its own; `file-input.js` brings an image or a file in; `image-*.js` read an image and show it, and `source-panel.js` shows the colors of a file; `color-tool.js` is the Color tab, with `color-picker.js`, `harmony-view.js` and `contrast-view.js`; `color-popover.js` has the same controls in a panel beside a color |
 | `src/frontend/locales/` | All the texts, in English and Spanish |
 | `src/backend/` | What a page cannot do: capture the screen, read a pasted image and write the library file |

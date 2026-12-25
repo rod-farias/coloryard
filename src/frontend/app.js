@@ -15,6 +15,7 @@ import { exportAse, exportGpl, namedColors } from './engine/swatches.js';
 import { buildProposals } from './engine/proposals.js';
 import { randomColor } from './engine/random.js';
 import { chooseParts } from './engine/system.js';
+import { OfficeError, readOffice } from './engine/office/office.js';
 import { moreColors, readStylesheet } from './engine/stylesheet.js';
 import { saveFile } from './files.js';
 import { createHistory } from './history.js';
@@ -395,7 +396,7 @@ function showMode(newMode) {
   start = starts[mode];
   // A file has more colors than the palette, for the faithful proposal.
   const more = mode === 'file' && sourcePanel.hasSource() ? moreColors(sourcePanel.found(), start) : null;
-  // The first color of a style sheet is the one that the site uses most, so it leads.
+  // The first color of a file is the one that it uses most, so it leads.
   const options = mode === 'file' && start.length > 0 ? { parts: chooseParts(start, 0) } : {};
   proposals = start.length > 0 ? buildProposals(start, options, more) : [];
   drawStart();
@@ -411,7 +412,7 @@ function applyLanguage() {
 
 // --- Images
 
-let reading = 0; // to ignore an image when another one comes after it
+let reading = 0; // to ignore an image or a file when another one comes after it
 
 async function useImage(file) {
   const turn = ++reading;
@@ -435,28 +436,39 @@ async function useImage(file) {
 function useFile(file) {
   const kind = kindOf(file);
   if (kind === 'image') return useImage(file);
-  if (kind === 'stylesheet') return file.text().then((text) => useText(text, file.name), (error) => {
-    console.error(error);
-    notify(t.ui.sourceFailed);
-  });
+  if (kind) return useSource(file, kind === 'office' ? readOffice : async () => readStylesheet(await file.text()));
   notify(t.ui.sourceKind, { long: true });
 }
 
-// name: null for pasted text.
-function useText(text, name = null) {
-  const { found, chosen } = readStylesheet(text);
-  if (!found.length) return notify(t.ui.sourceNone);
+async function useSource(file, read) {
+  const turn = ++reading;
+  notify(t.ui.sourceReading, { long: true });
+  try {
+    const source = await read(file);
+    if (turn === reading) openSource({ name: file.name, isOffice: read === readOffice, ...source });
+  } catch (error) {
+    console.error(error);
+    if (turn !== reading) return;
+    if (error instanceof OfficeError) notify(t.source[error.reason], { long: true });
+    else notify(t.ui.sourceFailed);
+  }
+}
+
+// source: see source-panel.js
+function openSource(source) {
+  if (!source.found.length) return notify(t.ui.sourceNone);
   hideNotice();
   if (view !== 'start') show('start');
-  sourcePanel.open({ name, found, chosen });
-  setStart(chosen, 'file');
+  sourcePanel.open(source);
+  setStart(source.chosen, 'file');
   if ($('source-panel').getBoundingClientRect().top < header.offsetHeight) scrollTo(0, 0);
 }
 
 // Text pasted outside a text field is a style sheet only while that way is shown.
 function pasteText(text) {
   if (view !== 'start' || mode !== 'file') return false;
-  useText(text);
+  reading++;
+  openSource({ name: null, ...readStylesheet(text) });
   return true;
 }
 

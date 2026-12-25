@@ -105,7 +105,7 @@ dialog h2 { margin-bottom: 16px; }
 #source-found button { padding: 0; border: 1px solid var(--ui-line); border-radius: 5px; color: #fff; font-size: 12px; font-weight: 700; text-shadow: 0 0 2px #000, 0 0 2px #000; }
 #source-found button.used { outline: 2px solid var(--ui-text); outline-offset: 1px; }
 #source-found button.light { color: #1c1c1c; text-shadow: none; }
-#source-side .source-head { color: var(--ui-text); }
+#source-side .source-head, #source-side #source-notice { color: var(--ui-text); }
 .dropping main { outline: 3px dashed var(--ui-line); outline-offset: -8px; }
 
 #proposals, #palettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; margin-top: 10px; }
