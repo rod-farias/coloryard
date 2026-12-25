@@ -3,7 +3,7 @@
 // In the Color tab: a gradient between two colors, its steps and its CSS.
 import { createColorPair } from './color-pair.js';
 import { $, button, element } from './dom.js';
-import { formatHex } from './engine/color.js';
+import { formatHex, parseHex } from './engine/color.js';
 import { DIRECTIONS, gradientCss, gradientSteps, MIXES, mixesAlike, suggestEnd } from './engine/gradient.js';
 
 const ARROWS = { right: '→', down: '↓', diagonal: '↘', center: '◎' };
@@ -11,9 +11,10 @@ const ARROWS = { right: '→', down: '↓', diagonal: '↘', center: '◎' };
 const SMOOTH = 33;
 
 // `open` and `pickFromScreen` as in color-pair.js, and `copy(text)` copies and tells it.
-// Returns { draw }.
+// Returns { enter, draw }, as in contrast-view.js.
 export function createGradientView({ open, pickFromScreen, copy }) {
-  const colors = { from: null, to: null };
+  const colors = { from: parseHex('#1f4e9e'), to: parseHex('#ffffff') };
+  let entered = false;
   let direction = 'right', mix = 'soft', t = null;
   const pair = createColorPair($('gradient-colors'), colors, { open, pickFromScreen, onChange: drawAll });
   const count = $('gradient-count');
@@ -70,10 +71,15 @@ export function createGradientView({ open, pickFromScreen, copy }) {
   }
 
   return {
+    enter(rgb) {
+      const color = pair.enter(rgb);
+      if (!entered) colors.to = suggestEnd(color);
+      entered = true;
+      return color;
+    },
     draw(rgb, locale) {
       t = locale;
-      colors.to ??= suggestEnd(rgb);
-      pair.link(rgb);
+      if (rgb) pair.link(rgb);
       drawAll();
     },
   };

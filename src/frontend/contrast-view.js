@@ -12,11 +12,12 @@ const ROLES = ['text', 'background'];
 const other = (role) => ROLES.find((name) => name !== role);
 const number = (ratio) => Number(formatRatio(ratio)).toLocaleString(getLanguage());
 
-// `open` and `pickFromScreen` as in color-pair.js. Returns { draw }.
+// `open` and `pickFromScreen` as in color-pair.js. Returns { enter, draw }, also
+// as there; draw() gets null instead of a color while the view is not open.
 export function createContrastView({ open, pickFromScreen }) {
   const pair = { text: parseHex('#1f4e9e'), background: parseHex('#ffffff') };
   let t = null;
-  const { set, swap, link, draw: drawPair } = createColorPair($('contrast-colors'), pair, { open, pickFromScreen, onChange: drawAll });
+  const { set, swap, enter, link, draw: drawPair } = createColorPair($('contrast-colors'), pair, { open, pickFromScreen, onChange: drawAll });
 
   const simulations = DEFICIENCIES.map((id) => {
     const name = element('span'), box = element('div'), ratio = element('span', { className: 'note' });
@@ -57,9 +58,10 @@ export function createContrastView({ open, pickFromScreen }) {
   }
 
   return {
+    enter,
     draw(rgb, locale) {
       t = locale;
-      link(rgb);
+      if (rgb) link(rgb);
       $('contrast-headline').textContent = t.sample.headline;
       $('contrast-lead').textContent = t.sample.lead;
       $('contrast-button').textContent = t.sample.subscribe;

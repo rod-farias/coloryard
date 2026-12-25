@@ -17,6 +17,8 @@ import { readRecent, rememberColor, SHOWN_RECENT, writeRecent } from './recent.j
 const LABELS = { hex: 'HEX', rgb: 'RGB', hsl: 'HSL', oklch: 'OKLCH', csharp: 'C#', xaml: 'XAML', win32: 'Win32', cmyk: 'CMYK' };
 const LISTS = { css: () => true, dotnet: ({ dotnet }) => dotnet !== null, classic: ({ classic }) => classic };
 
+const PAIRS = ['contrast', 'gradient']; // the views with two colors, which they keep
+
 const swatch = (rgb) => {
   const node = element('i');
   node.style.background = formatHex(rgb);
@@ -34,6 +36,8 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
   let message = null; // { key, what }, or null for the hint
   let typing = false;
   let choice = null; // see `choose`
+  let view = 'codes';
+  let waiting = { contrast: rgb, gradient: rgb }; // chosen in other views, for when these open; see `enter`
   const tool = document.querySelector('.tool');
 
   const picker = createColorPicker(
@@ -45,6 +49,7 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
 
   function show(color) {
     rgb = color;
+    if (!PAIRS.includes(view)) waiting = { contrast: rgb, gradient: rgb };
     picker.set(rgb);
     drawColor();
   }
@@ -113,8 +118,24 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
     gradient: createGradientView({ open: (color) => open(color), pickFromScreen, copy }),
     names: { draw() {} }, // the list does not depend on the color
   };
-  let view = 'codes';
-  const tabs = createTabs($('tool-tabs'), (value) => { view = value; drawView(); });
+  const tabs = createTabs($('tool-tabs'), (value) => {
+    if (value === view) return;
+    view = value;
+    if (PAIRS.includes(view)) enter(); else drawView();
+  });
+
+  // Contrast and Gradient open as they were left, and the picker takes the color chosen in
+  // them. A color chosen meanwhile in the other views goes in, as does, while choosing for
+  // a palette, the one of the picker: it must not change with the tab.
+  function enter() {
+    const color = views[view].enter(choice ? rgb : waiting[view]);
+    waiting[view] = null;
+    if (formatHex(color) === formatHex(rgb)) return drawView();
+    message = null;
+    before = start = color; // not a change to go back from
+    localStorage.setItem('color', formatHex(color));
+    show(color);
+  }
 
   // Codes, Combinations, Contrast and Gradient share one place, and those not on show
   // only become invisible: the panel keeps the height of the tallest, so it does not jump
@@ -128,7 +149,7 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
     $('tool-views').hidden = !stacked;
     $('tool-names').hidden = stacked;
     for (const id of STACKED) $(`tool-${id}`).classList.toggle('away', id !== view);
-    for (const id of stacked ? STACKED : [view]) views[id].draw(rgb, t);
+    for (const id of stacked ? STACKED : [view]) views[id].draw(id !== view && PAIRS.includes(id) ? null : rgb, t);
   }
 
   // --- Names
@@ -266,14 +287,24 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
   new ResizeObserver(fit).observe(header);
   addEventListener('resize', fit);
 
+  // A color that comes from elsewhere in the app.
+  function bring(color, options) {
+    waiting = { contrast: color, gradient: color };
+    if (PAIRS.includes(view)) {
+      views[view].enter(color);
+      waiting[view] = null;
+    }
+    open(color, options);
+  }
+
   return {
-    open,
+    open: bring,
     // Shows a bar to take the color back to where it is needed. `newChoice` is
     // { what, rgb, finish }: what() says which color it is, `rgb` is the one it has, and
     // finish() receives the new one, or null when the person cancels. Null ends it.
     choose(newChoice) {
       choice = newChoice;
-      if (choice) open(choice.rgb, { keep: false }); else drawChoice();
+      if (choice) bring(choice.rgb, { keep: false }); else drawChoice();
     },
     draw(locale) {
       const translated = locale !== t;

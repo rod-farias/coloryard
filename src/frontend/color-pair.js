@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// In the Color tab: two colors side by side, for Contrast and Gradient. One of the two is
-// the color of the picker, and either can be.
+// In the Color tab: two colors side by side, for Contrast and Gradient. While the view is
+// open, one of the two is the color of the picker, and either can be. Each view keeps its
+// own two colors.
 import { button, element } from './dom.js';
 import { readCode } from './engine/codes.js';
 import { formatHex } from './engine/color.js';
@@ -10,7 +11,7 @@ import { drawEyedropper } from './icons.js';
 // `colors` is { [role]: rgb } with two roles, and changes here; the first one starts in the
 // picker. `open(rgb)` changes the color of the picker, which must draw this view too,
 // `pickFromScreen(use)` passes one taken with the eyedropper, and `onChange()` draws the
-// view when the picker does not change. Returns { set, swap, link, draw }.
+// view when the picker does not change. Returns { set, swap, enter, link, draw }.
 export function createColorPair(place, colors, { open, pickFromScreen, onChange }) {
   const roles = Object.keys(colors);
   const other = (role) => roles.find((name) => name !== role);
@@ -53,7 +54,16 @@ export function createColorPair(place, colors, { open, pickFromScreen, onChange 
   return {
     set,
     swap,
-    // The color of the picker.
+    // The view opens: returns the color for the picker. `rgb` is a color chosen elsewhere,
+    // which goes in the first place unless it is already the chosen one, or null.
+    enter(rgb) {
+      if (rgb && formatHex(rgb) !== formatHex(colors[linked])) {
+        [linked] = roles;
+        colors[linked] = rgb;
+      }
+      return colors[linked];
+    },
+    // The picker changed.
     link(rgb) { colors[linked] = rgb; },
     // `labels` is { [role]: text, swap }.
     draw(t, labels) {
