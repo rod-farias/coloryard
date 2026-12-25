@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-25): version 0.20.0 goes from one to five colors, an image, a style sheet, an Office file or a palette of another program to a saved palette, in a light and a dark version, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations, contrast and gradients, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1, 0.15.1 and 0.16.0 to 0.20.0 have been tried on Windows 11, and those under 0.15.3 and 0.18.0 on Wayland. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-25): version 0.20.0 goes from one to five colors, an image, a style sheet, an Office file or a palette of another program to a saved palette, in a light and a dark version, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations, contrast and gradients, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1, 0.15.1 and 0.16.0 to 0.20.0 have been tried on Windows 11, and those under 0.15.3, 0.18.0 and “Tests on Wayland up to 0.20.0” on Wayland. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -147,10 +147,9 @@ Not recommended for now: reading the colors of a website from its address.
 
 Pending:
 
-- On Wayland, what 0.15.3 and 0.18.0 list as not tried: above all several monitors, and in GNOME the color picker.
+- In the real Plasma, whether the app follows a dark theme of the system.
 - In GNOME, by hand: change the file several times with **Change the file**. Once, in the tests of 0.18.0, a file did not load; see there.
 - On Windows, the scale of the system itself since 0.16.0, and what 0.17.0 and 0.18.0 list as not tried.
-- On Wayland, 0.18.1, 0.19.0, 0.20.0 and the gradient in PowerPoint.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too, with the first built app: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen. On 2026-12-23, with simulated clicks in the same virtual machine at 125 %, 16 out of 16 clicks in the corners picked the color at the first try, so the eyedropper itself does not seem to lose them.
 
@@ -162,17 +161,41 @@ Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its
 
 All the tests on Windows so far were in a QEMU virtual machine. Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
 
+## Done: tests on Wayland up to 0.20.0
+
+By Claude on 2026-12-25, with `tools/wayland.sh`, in Plasma and GNOME, at 100 % unless noted, and with the export of a gradient to PowerPoint, which came after 0.20.0. Two things were changed in the app, the diagonal and the monitor of the eyedropper. In both, unless noted:
+
+- **Gradient of a palette:** opening it, and going back with Esc to the same place. In Plasma at 150 %, in Spanish, also from the dark version and with the button of the bar.
+- **Gradient:** the view fits without a scroll bar, in English in Plasma and in Spanish in GNOME. The eyedropper gives the exact color in **From** and **To**. Copying a step, all of them and the CSS, and **Contrast** keeping its colors, only in Plasma.
+- **Gradient to PowerPoint:** the eight combinations of direction and mix are saved through the dialog. Those of Plasma, opened in LibreOffice, look as in the app, except for the diagonal, fixed later.
+- **Panel beside a color:** it opens at one side when it does not fit below, and in a very low window the page scrolls. Its first opening may take more than a second to show, as **Export…** does, without a graphics card.
+- **Left from 0.18.0:** an image without a background in the dark mockups. The dark `.oxt` installs with `unopkg`. In GNOME, dragging the area, the hue and a slider of the color picker.
+
+**Fixed: the diagonal**, approved by the maintainer. The app drew it with `to bottom right`, whose angle depends on the shape, and the presentation at 45°, so they differed in a wide shape. Now the app and the CSS have 45° too (`135deg`), which stays the same when the shape is stretched. Working out the angle of each shape was discarded for that reason, and `scaled="1"` because LibreOffice ignores it. Checked in Plasma and GNOME, and a test compares both angles.
+
+**Fixed: the eyedropper with two monitors**, approved by the maintainer. The app looked for the main monitor, but on Wayland tinyjs marks none, so the magnifier opened on the first one of the list. Now it opens on the one where the app is, from `getState().screenId`, which works in tinyjs 0.83.1 but is not in its documentation; without it, the main monitor or the first one, as before. To pick from another monitor, the app has to be moved there first. Checked with two simulated monitors in Plasma and GNOME, moving the app from one to the other between picks: 6 of 6 picks exact, pixel by pixel, at the same scale, and 8 of 8, over squares of 40 units, with one monitor at 100 % and the other at 150 % (133 % in GNOME).
+
+Found, and not fixed:
+
+- **Dark theme of the system:** in GNOME the app follows the theme `Yaru-dark`, but not `color-scheme` alone. In Plasma it did not follow Breeze Dark, but that session does not have all of Plasma, so it proves nothing.
+
+Not tried: real monitors. PowerPoint and Windows were tried apart, see 0.19.0 and 0.20.0.
+
 ## Done: the gradient of a palette (0.20.0)
 
 Design approved by the maintainer on 2026-12-25. A **Gradient** button beside **Export…**, in the colors of a palette or a proposal, opens **Colors › Gradient** from its main color to its accent, those of the version on show, light or dark. The direction, the mix and the steps stay as they were, and so does **Contrast**. The palette does not change.
 
 A bar at the top, like the one for choosing a color, says which palette it is and goes back to it, at the same height of the page; Esc does too. It stays while the person moves inside **Colors**, and goes away on leaving for **Palettes** or **My palettes**.
 
-Checked with `tools/offscreen.sh` on X11: going and coming back by mouse, Enter and Esc, both languages, the dark version, a page 946 px wide, and a saved palette with a long name at 120 DPI. Not tried: Wayland.
+Checked with `tools/offscreen.sh` on X11: going and coming back by mouse, Enter and Esc, both languages, the dark version, a page 946 px wide, and a saved palette with a long name at 120 DPI. Wayland was tried later, see above.
 
 **Windows 11, on 2026-12-25**, in the real window at 100 %, in Spanish, with nothing to fix: opening it from the light and the dark version, by mouse and with Enter; coming back with the button and Esc, to the same place and version; and the bar, which stays inside **Colors** and goes away on leaving.
 
-**A gradient in PowerPoint**, added after 0.20.0 and not in a version yet, tried on the same day. The eight presentations, one for each direction and mix, were saved through the dialog and opened in PowerPoint, with 10 stops of the right colors in the shape and in the background of the second slide. With one of them, the shape keeps its colors pasted in another presentation, and also inserted in another theme; with two, Format Painter takes the gradient. Two were looked at in LibreOffice, and look right. In the first two runs PowerPoint pasted the shape as a picture, also one of its own, and in a third one it did not: not explained, but not from Coloryard.
+**A gradient in PowerPoint**, added after 0.20.0 and not in a version yet, tried on the same day. The eight presentations, one for each direction and mix, were saved through the dialog and opened in PowerPoint, with 10 stops of the right colors in the shape and in the background of the second slide. With one of them, the shape keeps its colors pasted in another presentation, and also inserted in another theme; with two, Format Painter takes the gradient. Two were looked at in LibreOffice, and look right.
+
+Tried again later, with the diagonal at 45°: the eight open in PowerPoint without a repair message; the shape and the background of the second slide differ from the app by 3 of 255 at most in each channel, compared at 640 points each; Format Shape shows the 10 stops; and the eight shapes keep their colors when they are pasted in another presentation.
+
+Not from Coloryard, and not explained: in this virtual machine PowerPoint sometimes pastes the shape as a picture, also a shape of its own. Copying it again works.
 
 ## Done: gradients (0.19.0)
 
@@ -184,7 +207,7 @@ Design approved by the maintainer on 2026-12-25, after trying a sketch. A **Grad
 - **Contrast and Gradient keep their colors apart**, asked for by the maintainer: before, the picker changed the chosen color of both. Each one opens as it was left, and the picker takes its chosen color. A color chosen in the other views goes in as **Text** or **From**. While a color is being chosen for a palette, the picker does not change with the tab.
 - **The border of a chosen button** was uneven at 125 %, as in 0.18.1. It is now an outline in every button that shows what is chosen: directions, mixes, RGB / HSL / OKLCH and the numbered colors of an image or a file.
 
-Checked with `tools/offscreen.sh` on X11: both languages, at 96 and 120 DPI, the borders at 144 too, the dark theme, and copying. At 946 px wide the tabs take two lines and the view scrolls. Not tried: Wayland, and the border of the numbered colors.
+Checked with `tools/offscreen.sh` on X11: both languages, at 96 and 120 DPI, the borders at 144 too, the dark theme, and copying. At 946 px wide the tabs take two lines and the view scrolls. Not tried: the border of the numbered colors. Wayland was tried later, see above.
 
 **Windows 11, on 2026-12-25**, in the real window at 100 %, with nothing to fix: both mixes in the four directions, 3, 5 and 9 steps, copying a step, all of them and the CSS, **Contrast** keeping its colors, the keyboard, the dark theme, both languages, and the eyedropper for **To**, exact in 4 of 4 points. It fits with no scroll bar, also from 125 to 200 %, simulated in WebView2. Once, `tinyjs dev` reloaded the page by itself while the eyedropper was tried; it did not happen again and is not explained.
 
@@ -198,7 +221,7 @@ Three details seen by the maintainer in the window, at 120 DPI (125 %):
 - **The same border** was 3 pixels thick on some sides and 2 on others: it was a shadow, whose thickness is not rounded to whole pixels. It is now an outline, also on the color whose panel is open. Measured at 100, 125 and 150 %: equal on the four sides.
 - **Panel beside a color:** where it does not fit below or above, it opens at one side, so the page does not move. The page only scrolls when no side has room, as in a very low window.
 
-Checked with `tools/offscreen.sh` on X11, in English and in the light theme. On Windows 11, on 2026-12-25 at 100 %, the panel opens whole inside the window from the three colors of a palette. Not tried: Wayland and the dark theme.
+Checked with `tools/offscreen.sh` on X11, in English and in the light theme. On Windows 11, on 2026-12-25 at 100 %, the panel opens whole inside the window from the three colors of a palette. Not tried: the dark theme. On Wayland, the panel was tried later, see above.
 
 ## Done: dark palettes (0.18.0)
 
@@ -230,7 +253,7 @@ Not tried: on Windows, opening the dark `.oxt` by a double click, and the scale 
 - **Dark palettes:** the switch by mouse; saving an adjusted palette and opening it in the dark after a restart; the dark theme of the app; and the six files saved from the dark version. The `.gpl`, `.ase` and `.json` are read again, and LibreOffice shows the `.pptx` dark. The keyboard and undoing, only in GNOME; copying CSS and Tailwind, only in Plasma.
 - **At 150 %:** in Plasma, in Spanish, the dark palette and the **Export…** window fit. The first opening of that window took more than a second, in GNOME too, but these sessions draw without the graphics card.
 
-Not tried on Wayland: several monitors, an image in the dark mockups, the app following a dark theme of the system, and installing the dark `.oxt`.
+What was left on Wayland was tried later, see “Tests on Wayland up to 0.20.0”.
 
 Left for later: changing a color only in the dark version.
 
@@ -521,7 +544,7 @@ Chosen format: a `.pptx` file whose theme holds the palette. It opens with a dou
 3. [x] It reaches the last row and column of a scaled screen
 4. [x] Tried and approved by the maintainer on 2026-12-20, in GNOME and KDE Plasma, in a virtual machine at 100 and 125 %
 
-Known limits: GNOME flashes the screen at each screenshot; with several monitors, Wayland does not tell where the pointer is, so it uses the main one.
+Known limits: GNOME flashes the screen at each screenshot; with several monitors, Wayland does not tell where the pointer is, so it uses the one where the app is (the main one until 0.20.0).
 
 ## Done: Windows (0.5.1)
 
