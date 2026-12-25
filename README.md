@@ -6,16 +6,16 @@ A lightweight desktop app for Linux and Windows that turns a starting color, an
 image or a ready-made palette into a complete, usable color system for websites,
 applications and presentations.
 
-> **Early stage:** there is nothing to download yet. In version 0.17.0 you start from
+> **Early stage:** there is nothing to download yet. In version 0.18.0 you start from
 > one to five colors, typed, picked from the screen, found in an image such as your
-> logo, or read from a PowerPoint, Word or Excel file, a palette of another program or
-> a website's style sheet, compare six complete color systems, with readable text and
-> chart colors that color-blind people can tell apart, adjust the one you like, save
-> it, and export it: to PowerPoint as theme colors, to the color menus of LibreOffice,
-> as a palette for GIMP, Inkscape, Krita, Adobe programs or Affinity, or as CSS, a
-> Tailwind theme or design tokens, or as a sheet of the colors in SVG. A color tool
-> converts codes between programs, finds named colors and combinations, and checks
-> contrast. See the [plan](PLAN.md).
+> logo, or read from a PowerPoint, Word or Excel file, a palette of another program
+> or a website's style sheet, compare six complete color systems, with readable text
+> and chart colors that color-blind people can tell apart, adjust the one you like,
+> see it in light and in dark, save it, and export it: to PowerPoint as theme colors,
+> to the color menus of LibreOffice, as a palette for GIMP, Inkscape, Krita, Adobe
+> programs or Affinity, or as CSS, a Tailwind theme or design tokens, or as a sheet
+> of the colors in SVG. A color tool converts codes between programs, finds named
+> colors and combinations, and checks contrast. See the [plan](PLAN.md).
 
 ## Try the engine
 

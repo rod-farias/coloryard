@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-25): version 0.17.0 goes from one to five colors, an image, a style sheet, an Office file or a palette of another program to a saved palette, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1, 0.15.1, 0.16.0 and 0.17.0 have been tried on Windows 11, and those under 0.15.3 and 0.18.0 on Wayland. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-25): version 0.18.0 goes from one to five colors, an image, a style sheet, an Office file or a palette of another program to a saved palette, in a light and a dark version, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1, 0.15.1, 0.16.0, 0.17.0 and 0.18.0 have been tried on Windows 11, and those under 0.15.3 and 0.18.0 on Wayland. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -141,7 +141,7 @@ The code is disposable.
 
 ## Next step
 
-The dark palettes, 0.18.0, are written, to be tried by the maintainer and published; see below.
+To be chosen with the maintainer.
 
 Not recommended for now: reading the colors of a website from its address.
 
@@ -149,7 +149,7 @@ Pending:
 
 - On Wayland, what 0.15.3 and 0.18.0 list as not tried: above all several monitors, and in GNOME the color picker.
 - In GNOME, by hand: change the file several times with **Change the file**. Once, in the tests of 0.18.0, a file did not load; see there.
-- On Windows, what 0.17.0 lists as not tried.
+- On Windows, what 0.17.0 and 0.18.0 list as not tried.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too, with the first built app: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen. On 2026-12-23, with simulated clicks in the same virtual machine at 125 %, 16 out of 16 clicks in the corners picked the color at the first try, so the eyedropper itself does not seem to lose them.
 
@@ -161,11 +161,11 @@ Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its
 
 All the tests on Windows so far were in a QEMU virtual machine. Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
 
-## In progress: dark palettes (0.18.0)
+## Done: dark palettes (0.18.0)
 
 Design approved by the maintainer on 2026-12-25, after looking at a prototype. The dark version comes from the finished light one, `{ roles, charts }`, so palettes already saved get one too and their light version does not change.
 
-1. [x] **Engine** (`src/frontend/engine/dark.js`) and `npm run preview`, to be looked at by the maintainer. The text of the light version is the background when it is dark enough; if not, a nearly black one with its tint. Cards are a little lighter. The main color and the accent are kept when they can be seen, and made lighter if not. Each chart series keeps its place and its hue, and changes only its lightness; the hue turns up to 24° if that is not enough.
+1. [x] **Engine** (`src/frontend/engine/dark.js`) and `npm run preview`. The text of the light version is the background when it is dark enough; if not, a nearly black one with its tint. Cards are a little lighter. The main color and the accent are kept when they can be seen, and made lighter if not. Each chart series keeps its place and its hue, and changes only its lightness; the hue turns up to 24° if that is not enough.
 2. [x] **Window:** a **Light / Dark** switch at the end of the title line of the palette view, for the three mockups and the list of colors at once. It keeps its choice while the app is open. Adjustments are made on the light version, a hint says so, and the dark one follows. The cards of the proposals and of **My palettes** stay light. The library file also keeps the dark version of each palette (`result.dark`), so that a later engine does not change it; palettes saved before get one when they are read, and older versions of the app ignore it.
 3. [x] **Exports:** CSS, Tailwind and tokens have both versions, whichever is in view. In CSS the dark one applies when the system asks for it, or with `data-theme="dark"` on the `html` element; `data-theme="light"` keeps it light. The tokens have it in a group `dark`. The other formats hold only one version, so they have the one in view, with “Dark” in the name. In PowerPoint, the dark version puts the background in Dark 1 and the master maps the text to Light 1, as the dark themes of Office do.
 

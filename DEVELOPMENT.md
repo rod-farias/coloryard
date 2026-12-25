@@ -98,7 +98,7 @@ At each scale; how it looks on X11 is described in the “Done” sections of PL
 
 On Windows most of this was tried in the QEMU virtual machine: for 0.12.1 at 100, 125 and
 150 %, for 0.15.1 at 100 and 175 %, and for 0.16.0 the Office files. The
-palette files of 0.17.0 were tried in the real window at 100 %. See those sections of
+palette files of 0.17.0 and the dark palettes of 0.18.0 were tried in the real window. See those sections of
 PLAN.md. Left there: the limits of size of 0.16.0, and for 0.17.0 the file dialog,
 dragging from the Explorer and other scales.
 
@@ -149,7 +149,7 @@ that section of PLAN.md. A physical Windows PC waits for the first built `.exe`
    them. Its main color is number 1 and its accent number 2, and the tooltips have the names. A palette
    of GIMP or LibreOffice, such as `Tango.gpl`, gives a notice that its main colors are
    not known. If there is one, an `.ase` saved by an Adobe program or Affinity.
-10. **Dark palettes** (not published yet): in a palette, **Light / Dark** changes the three
+10. **Dark palettes** (0.18.0): in a palette, **Light / Dark** changes the three
    mockups, the colors and the charts. Adjust it in the dark, save it, and open it again
    after a restart. Export the dark version to PowerPoint: the slides are dark, and so is
    another presentation to which its theme is applied (Design › Themes › Browse for Themes).
