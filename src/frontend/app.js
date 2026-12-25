@@ -8,6 +8,7 @@ import { formatHex, parseHex } from './engine/color.js';
 import { exportCss, exportTailwind, exportTokens } from './engine/css.js';
 import { colorName, uniqueName } from './engine/names.js';
 import { formatPalette, MAX_COLORS, parsePalette } from './engine/palette.js';
+import { readPaletteFile } from './engine/palette-file.js';
 import { exportPptx } from './engine/pptx.js';
 import { exportOxt } from './engine/libreoffice.js';
 import { exportSvg } from './engine/sheet.js';
@@ -397,7 +398,7 @@ function showMode(newMode) {
   start = starts[mode];
   // A file has more colors than the palette, for the faithful proposal.
   const more = mode === 'file' && sourcePanel.hasSource() ? moreColors(sourcePanel.found(), start) : null;
-  // The first color of a file is the one that it uses most, so it leads.
+  // The first color of a file is the one that it uses most or names as the main one, so it leads.
   const options = mode === 'file' && start.length > 0 ? { parts: chooseParts(start, 0) } : {};
   proposals = start.length > 0 ? buildProposals(start, options, more) : [];
   drawStart();
@@ -434,10 +435,12 @@ async function useImage(file) {
 
 // --- Files to read colors from
 
+const READERS = { office: readOffice, palette: readPaletteFile, stylesheet: readStylesheetFile };
+
 function useFile(file) {
   const kind = kindOf(file);
   if (kind === 'image') return useImage(file);
-  if (kind) return useSource(file, kind === 'office' ? readOffice : readStylesheetFile);
+  if (kind) return useSource(file, READERS[kind]);
   notify(t.ui.sourceKind, { long: true });
 }
 

@@ -16,12 +16,15 @@ const STYLESHEETS = ['css', 'scss', 'sass', 'less', 'txt'];
 const OFFICE = ['pptx', 'pptm', 'potx', 'potm', 'ppsx', 'ppsm', 'thmx', 'docx', 'docm', 'dotx', 'dotm', 'xlsx', 'xlsm', 'xltx', 'xltm',
   'ppt', 'pps', 'pot', 'doc', 'dot', 'xls', 'xlt'];
 
-// 'image', 'stylesheet', 'office' or null, by its type or else by the end of its name.
+const PALETTES = ['gpl', 'ase', 'soc', 'json'];
+
+// 'image', 'stylesheet', 'office', 'palette' or null, by its type or else by the end of its name.
 export function kindOf({ name, type }) {
   const extension = name.includes('.') ? name.split('.').pop().toLowerCase() : '';
   if (type.startsWith('image/') || extension in TYPES) return 'image';
   if (type === 'text/css' || STYLESHEETS.includes(extension)) return 'stylesheet';
   if (OFFICE.includes(extension)) return 'office';
+  if (PALETTES.includes(extension)) return 'palette';
   return null;
 }
 

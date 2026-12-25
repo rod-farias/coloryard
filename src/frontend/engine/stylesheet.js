@@ -136,13 +136,13 @@ export async function readStylesheetFile(file) {
 }
 
 // Variables named for the colors of a state, as in most frameworks: --bs-danger,
-// $success, --color-warning. Lighter or darker versions have longer names.
+// $success, --color-warning; and in design tokens, color.success. Lighter or darker versions have longer names.
 // The color must look the part too, or a red warning would be taken for an error:
 // [name, from hue, to hue] in OKLCH, which may go round past 360.
 const STATES = {
-  success: [/(^|[-_$@])(success|positive)(-colou?r|-base|-500|-default)?$/i, 115, 200],
-  warning: [/(^|[-_$@])(warning|warn|caution)(-colou?r|-base|-500|-default)?$/i, 45, 115],
-  error: [/(^|[-_$@])(error|danger|negative|critical)(-colou?r|-base|-500|-default)?$/i, 345, 45],
+  success: [/(^|[-_$@.])(success|positive)(-colou?r|-base|-500|-default)?$/i, 115, 200],
+  warning: [/(^|[-_$@.])(warning|warn|caution)(-colou?r|-base|-500|-default)?$/i, 45, 115],
+  error: [/(^|[-_$@.])(error|danger|negative|critical)(-colou?r|-base|-500|-default)?$/i, 345, 45],
 };
 const withinHues = (h, from, to) => (from < to ? h >= from && h <= to : h >= from || h <= to);
 const MAX_SERIES = 6; // as many as the charts have

@@ -7,19 +7,19 @@ import { MAX_COLORS } from './palette.js';
 
 // Distances in Oklab, as in image.js: 0.02 is hardly visible.
 const SAME_COLOR = 0.02;
-const MIN_DISTANCE = 0.09; // two chosen colors are at least this far apart
+export const MIN_DISTANCE = 0.09; // two chosen colors are at least this far apart
 const MIN_SCORE = 0.15; // against the best color, for one more to be chosen
 const MAX_COMPARED = 1000; // colors compared with each other, as the time grows with their square
 export const VIVID = 0.04; // chroma from which a color is not a gray
 const MAX_VIVID = 3; // vivid colors chosen at first; 2 or 3 are enough for a palette
-const LIGHT = 0.93, DARK = 0.36; // lightness of a page background and of text
+export const LIGHT = 0.93, DARK = 0.36; // lightness of a page background and of text
 
 const lab = ({ rgb }) => {
   const { l, c, h } = rgbToOklch(rgb), angle = h * Math.PI / 180;
   return [l, c * Math.cos(angle), c * Math.sin(angle)];
 };
 const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-const distance = (a, b) => gap(lab(a), lab(b));
+export const distance = (a, b) => gap(lab(a), lab(b));
 
 // Thrown for a file that cannot be read for a reason that the person can solve: 'old',
 // 'protected' or 'large', the names of its message in the locales.

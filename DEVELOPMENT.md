@@ -142,6 +142,11 @@ that section of PLAN.md. A physical Windows PC waits for the first built `.exe`
    last two swapped, and `sample2.xlsx` `#da9694 #ffff00 #244062`. The tooltip of a color
    says from which color of the theme it comes. A new document with only black text gives
    the colors of its theme with a notice, and a file with a password, a message.
+9. **Palette files** (not published yet): export a palette for GIMP, for Adobe and as design
+   tokens, and open the three files in **From a file**, through the button and by dragging
+   them. Its main color is number 1 and its accent number 2, and the tooltips have the names. A palette
+   of GIMP or LibreOffice, such as `Tango.gpl`, gives a notice that its main colors are
+   not known. If there is one, an `.ase` saved by an Adobe program or Affinity.
 
 ### Afterwards
 
@@ -153,7 +158,7 @@ approved, update the lines of PLAN.md that say what has not been tried there.
 
 | Folder | Content |
 |---|---|
-| `src/frontend/engine/` | Colors only, with no interface: conversions, contrast, scales, color systems, proposals, adjustments, colors from an image, a style sheet or an Office file (`office/`), codes of other programs, named colors, combinations, export (CSS, PowerPoint) |
+| `src/frontend/engine/` | Colors only, with no interface: conversions, contrast, scales, color systems, proposals, adjustments, colors from an image, a style sheet, an Office file (`office/`) or a palette file, codes of other programs, named colors, combinations, export (CSS, PowerPoint) |
 | `src/frontend/` | The interface. `app.js` joins the pieces; `eyedropper.*` is the magnifier, a window of its own; `file-input.js` brings an image or a file in; `image-*.js` read an image and show it, and `source-panel.js` shows the colors of a file, both with `numbered-colors.js`; `color-tool.js` is the Color tab, with `color-picker.js`, `harmony-view.js` and `contrast-view.js`; `color-popover.js` has the same controls in a panel beside a color |
 | `src/frontend/locales/` | All the texts, in English and Spanish |
 | `src/backend/` | What a page cannot do: capture the screen, read a pasted image and write the library file |

@@ -144,7 +144,7 @@ The code is disposable.
 
 To be chosen with the maintainer. Proposed:
 
-1. Palette files in **From a file**: `.gpl`, `.ase`, `.soc` and JSON tokens.
+1. Palette files in **From a file**: approved on 2026-12-25 and written, to be tried by the maintainer and published as 0.17.0. See below.
 
 Not recommended for now: reading the colors of a website from its address.
 
@@ -161,6 +161,19 @@ Not from Coloryard: in the Windows virtual machine the pointer disappears near t
 Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its option that moves full-screen windows to a workspace of their own, the eyedropper goes to a new workspace, and when a color is picked the main window comes back there instead of on the original one. Coloryard cannot tell its window apart from other full-screen windows (tinyjs has no window types), and covering the screen without full screen could leave the XFCE panel above the frozen image. To be fixed in xfspaces, by bringing back the windows of the same application when full screen ends.
 
 All the tests on Windows so far were in a QEMU virtual machine. Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
+
+## In progress: palette files (0.17.0)
+
+Design approved by the maintainer on 2026-12-25. **From a file** also takes the palettes of other programs (`src/frontend/engine/palette-file.js`), told apart by what they hold: `.gpl` of GIMP, Inkscape and Krita, `.ase` of Adobe programs and Affinity, `.soc` of LibreOffice, and design tokens in `.json`, in the format of the Design Tokens Community Group and in the older one with `value` and `type`.
+
+- **Colors found:** in the order of the file, with their names, and only exact repeats joined, as near shades are there on purpose. Up to 1,000, with a notice when there are more. Translucent colors are left out. CMYK colors are approximate, with a notice.
+- **Choice:** up to five colors are all taken, in their order. Of more, those named as the main ones, in English or Spanish (primary, brand, secondary, accent…), and no other vivid color; or else up to three vivid ones as different from each other as they can be, with a notice that says that the palette does not tell. Then the background and the text, by name or else the grayest ones. Color 1 leads, as with the other files.
+- **An exported palette is not recovered as it was:** its main colors are the start of new proposals. **My palettes** is for that.
+- **Limit** of 5 MB, with the message of style sheets, now the same for both.
+
+Checked outside the window with the 48 palettes of GIMP 3.0 and LibreOffice installed on Linux, and with what Coloryard exports to `.gpl`, `.ase` and `.json`. Checked with `tools/offscreen.sh` on X11 at 96 DPI, through the file dialog: in English, those three files and `Tango.gpl`, with a tooltip; in Spanish, a made-up `.ase` in CMYK and `freecolour-hlc.soc`, with 1,032 colors.
+
+Not tried: an `.ase` saved by Adobe or Affinity, tokens of other tools, dragging and pasting a file, Windows and Wayland. Left for later: `.aco`, `.kpl` and `.oxt`.
 
 ## Done: palettes from Office files (0.16.0)
 

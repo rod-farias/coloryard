@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The colors read from a file, a style sheet or an Office document: the few chosen for the palette,
+// The colors read from a file, a style sheet, an Office document or a palette: the few chosen for the palette,
 // numbered as in the image panel, and every color found, to change one of them.
 import { $, button } from './dom.js';
 import { formatHex, rgbToOklch } from './engine/color.js';
@@ -12,7 +12,7 @@ const LIGHT = 0.7; // lightness of a color from which its number is written in b
 
 // `onChange` receives the new colors. Returns { open, draw, hasSource, found }.
 export function createSourcePanel(onChange) {
-  // { name, found: [{ rgb, names }], chosen: [rgb], notice: key in t.source or null, isOffice }
+  // { name, found: [{ rgb, names }], chosen: [rgb], notice: key in t.source, list of them or null, isOffice }
   let source = null;
   let colors = [], t = null;
   let chosen = 0; // index of the color to change; after the last one, to add another
@@ -69,8 +69,9 @@ export function createSourcePanel(onChange) {
     numbered.draw(colors, chosen, t);
     $('source-name').textContent = source.name ?? t.ui.sourcePasted;
     $('source-count').textContent = t.ui[source.found.length === 1 ? 'sourceFoundOne' : 'sourceFound'].replace('{n}', source.found.length);
-    $('source-notice').hidden = !source.notice;
-    $('source-notice').textContent = source.notice ? t.source[source.notice] : '';
+    const notices = [source.notice ?? []].flat();
+    $('source-notice').hidden = !notices.length;
+    $('source-notice').textContent = notices.map((key) => t.source[key]).join(' ');
     drawFound();
     $('source-again').ariaDisabled = String(sameColors(colors, source.chosen));
     $('source-message').textContent = message
