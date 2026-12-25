@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-25): version 0.17.0 goes from one to five colors, an image, a style sheet, an Office file or a palette of another program to a saved palette, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1, 0.15.1, 0.16.0 and 0.17.0 have been tried on Windows 11, and those under 0.15.3 on Wayland. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-25): version 0.17.0 goes from one to five colors, an image, a style sheet, an Office file or a palette of another program to a saved palette, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1, 0.15.1, 0.16.0 and 0.17.0 have been tried on Windows 11, and those under 0.15.3 and 0.18.0 on Wayland. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -148,7 +148,8 @@ Not recommended for now: reading the colors of a website from its address.
 
 Pending:
 
-- On Wayland, what 0.15.3 lists as not tried: above all several monitors, and in GNOME the style sheets, the color picker and the exported files. The Office files of 0.16.0 and the palette files of 0.17.0 too.
+- On Wayland, what 0.15.3 and 0.18.0 list as not tried: above all several monitors, and in GNOME the color picker.
+- In GNOME, by hand: change the file several times with **Change the file**. Once, in the tests of 0.18.0, a file did not load; see there.
 - On Windows, what 0.17.0 lists as not tried.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too, with the first built app: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen. On 2026-12-23, with simulated clicks in the same virtual machine at 125 %, 16 out of 16 clicks in the corners picked the color at the first try, so the eyedropper itself does not seem to lose them.
@@ -169,7 +170,7 @@ Design approved by the maintainer on 2026-12-25, after looking at a prototype. T
 2. [x] **Window:** a **Light / Dark** switch at the end of the title line of the palette view, for the three mockups and the list of colors at once. It keeps its choice while the app is open. Adjustments are made on the light version, a hint says so, and the dark one follows. The cards of the proposals and of **My palettes** stay light. The library file also keeps the dark version of each palette (`result.dark`), so that a later engine does not change it; palettes saved before get one when they are read, and older versions of the app ignore it.
 3. [x] **Exports:** CSS, Tailwind and tokens have both versions, whichever is in view. In CSS the dark one applies when the system asks for it, or with `data-theme="dark"` on the `html` element; `data-theme="light"` keeps it light. The tokens have it in a group `dark`. The other formats hold only one version, so they have the one in view, with “Dark” in the name. In PowerPoint, the dark version puts the background in Dark 1 and the master maps the text to Light 1, as the dark themes of Office do.
 
-Step 2 was checked with `tools/offscreen.sh` on X11 at 96 DPI: the switch in both languages, by mouse and by keyboard; adjusting in the dark version; saving, and opening the palette in the dark after a restart; an image with transparency; and the dark theme of the app. Not tried: Windows, Wayland and other scales; Windows and other scales were tried later, see below. An image keeps its own colors, so a dark logo without a background is hard to see on the dark version.
+Step 2 was checked with `tools/offscreen.sh` on X11 at 96 DPI: the switch in both languages, by mouse and by keyboard; adjusting in the dark version; saving, and opening the palette in the dark after a restart; an image with transparency; and the dark theme of the app. Not tried: Windows, Wayland and other scales; all three were tried later, see below. An image keeps its own colors, so a dark logo without a background is hard to see on the dark version.
 
 Step 3 was checked the same way: the Export window in both languages, and files saved from the dark version in Spanish. Besides, the presentation opened in LibreOffice, the CSS in Firefox with both values of `data-theme`, and the theme built with Tailwind 4. Fixed on the way: the outline of the squares in the presentation was white instead of gray.
 
@@ -180,7 +181,16 @@ Step 3 was checked the same way: the Export window in both languages, and files 
 - **Corrected: the text of new shapes in PowerPoint.** It was Light 1 on the first accent, below a contrast of 3 in 36 of 72 dark proposals and in 30 of 72 light ones. Now the theme has a default shape (`objectDefaults`), whose text is Light 1 if it reads and, if not, Light 1 or Dark 1, the one that reads better: 3.66 at least in those light proposals and 3.94 in the dark ones. About half are still under 4.5, as the accent is a chart color and neither of the two reads better on it. Checked in PowerPoint with four palettes, in the exported file and with its theme applied to a new one. Shapes drawn before the theme is applied, and the headings of tables, keep Light 1.
 - **Corrected: the switch in a narrow page.** At 175 % it went under the name, at the left. The name field is now narrower when the room is short, so it stays on the line up to 175 %; at 200 % it goes under it, at the right. Checked at 100, 125, 150, 175 and 200 %, simulated in WebView2.
 
-Not tried: on Windows, the keyboard, the save dialog, the clipboard, an image in the mockups, the `.oxt` and the scale of the system itself; and Wayland.
+Not tried: on Windows, the keyboard, the save dialog, the clipboard, an image in the mockups, the `.oxt` and the scale of the system itself.
+
+**Wayland, on 2026-12-25**, with `tools/wayland.sh`, in Plasma and GNOME, in English at 100 % unless noted. Files and dark palettes, with nothing changed in the app:
+
+- **Files, through the dialog:** 12 of them, `site.css`, five of Office (one of 14 MB), a document without colors, and `.gpl`, `.ase`, `.soc` and `.json`. The colors chosen are those that the engine gives outside the window, and the notices show. A damaged file, an empty one, and made-up headers of a protected and of an old one give their message and keep what was there. A `.pptx` and an `.ase` were dragged from Dolphin and from Nautilus. Pasting the text of a style sheet, only in Plasma.
+- **Not explained:** in GNOME, once, `complex.pptx` chosen after `site.css` did not load and gave no message. It did not happen again in 20 more changes of file, five of them that same one. It may be a simulated key or click that was lost.
+- **Dark palettes:** the switch by mouse; saving an adjusted palette and opening it in the dark after a restart; the dark theme of the app; and the six files saved from the dark version. The `.gpl`, `.ase` and `.json` are read again, and LibreOffice shows the `.pptx` dark. The keyboard and undoing, only in GNOME; copying CSS and Tailwind, only in Plasma.
+- **At 150 %:** in Plasma, in Spanish, the dark palette and the **Export…** window fit. The first opening of that window took more than a second, in GNOME too, but these sessions draw without the graphics card.
+
+Not tried on Wayland: several monitors, an image in the dark mockups, the app following a dark theme of the system, and installing the dark `.oxt`.
 
 Left for later: changing a color only in the dark version.
 
@@ -199,7 +209,7 @@ Then with the 40 `.ase` files of <https://github.com/mhulse/swatches>, made for 
 
 Checked on Windows 11 on 2026-12-25, in the real window at 100 %, with 29 files in both languages, given to the page as if chosen, dropped and pasted: what Coloryard exports, the 8 palettes of LibreOffice, `Tango.gpl`, two of those `.ase`, one in CMYK, tokens written as Tokens Studio and Style Dictionary do, damaged, empty and too large files, and `site.css`. Two things were corrected: tokens with neither `type` nor `$type` in a group named `color` or `colors` were not found, and short references, such as `{teal}` for `global.teal`, were not followed, so the main color could be missed. A short reference that fits several tokens is left out.
 
-Not tried: an `.ase` saved by Affinity, tokens saved by other tools (those above were written by hand), on Windows the file dialog, dragging from the Explorer and other scales, and Wayland. Left for later: `.aco`, `.kpl` and `.oxt`.
+Not tried: an `.ase` saved by Affinity, tokens saved by other tools (those above were written by hand), on Windows the file dialog, dragging from the Explorer and other scales. Wayland was tried later, see 0.18.0. Left for later: `.aco`, `.kpl` and `.oxt`.
 
 ## Done: palettes from Office files (0.16.0)
 
@@ -218,7 +228,7 @@ The limits, the same way, in both languages: a style sheet of 1 MB with thousand
 
 Then checked by the maintainer on Windows, on 2026-12-25, with nothing to fix, before the limits were added: dragging and pasting a file, a new document with its notice, the messages for a password and for an old version, removing colors, and `sample4.docx`.
 
-Not tried: Wayland, very large Office files in the window, the limits on Windows, and removing a color with only the keyboard. Left for later: counting the area of each shape.
+Wayland was tried later, see 0.18.0. Not tried: very large Office files in the window, the limits on Windows, and removing a color with only the keyboard. Left for later: counting the area of each shape.
 
 ## Done: tests and fixes on Wayland (0.15.3)
 
@@ -239,7 +249,7 @@ In GNOME: the window, the three views and **Export…** fit at 150 %, in Spanish
 
 Known limits, from the portal of Plasma: the arrow of the mouse is drawn in the frozen image and hides the colors under it (seen by the maintainer too, near the eyedropper button), and without the folder of pictures of the person (`~/Pictures`) the capture fails even with permission.
 
-Not tried: several monitors, **Use this color**, replacing a color found, and the colors of states of `site.css`; in GNOME, also the style sheets, the color picker and saving files. In GNOME the first simulated click after opening a window was lost, also in a window that is not of Coloryard; by hand it works, see below.
+Not tried: several monitors, **Use this color**, replacing a color found, and the colors of states of `site.css`; in GNOME, also the color picker; style sheets and saving files were tried there later, see 0.18.0. In GNOME the first simulated click after opening a window was lost, also in a window that is not of Coloryard; by hand it works, see below.
 
 Then checked by the maintainer by hand in GNOME, on 2026-12-24: the first click after opening the window works, and so do dragging an image and copying and pasting one. The eyedropper works well, but GNOME is where it takes longest to open.
 
