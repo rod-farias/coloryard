@@ -62,7 +62,8 @@ dialog h2 { margin-bottom: 16px; }
 .swatch { position: relative; }
 .color-button { display: block; padding: 5px; }
 .color-button i { display: block; height: 100%; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(128 128 128 / .5); }
-.color-button[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--ui-text); }
+/* An outline and not a shadow: at 125 %, a shadow of 2px is thicker on some sides. */
+.color-button[aria-expanded="true"]:not(:focus-visible) { outline: 2px solid var(--ui-text); }
 .swatch .color-button { width: 64px; height: 40px; }
 /* The place for the next color. */
 .swatch.add .color-button { width: 40px; border-style: dashed; }
@@ -310,7 +311,7 @@ figcaption { height: 22px; margin-bottom: 4px; line-height: 22px; color: var(--u
 .contrast-field b { grid-column: 1; }
 .contrast-field .note { grid-column: 2 / -1; align-self: end; }
 .contrast-swatch { min-height: 40px; padding: 0; }
-.contrast-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ui-text); }
+.contrast-swatch[aria-pressed="true"]:not(:focus-visible) { outline: 2px solid var(--ui-text); }
 .contrast-field input { min-width: 0; font-family: ui-monospace, monospace; }
 .contrast-field [aria-invalid="true"] { border-color: var(--ui-error); }
 /* The example and how color-blind people see it on the left, the results on the right. */
