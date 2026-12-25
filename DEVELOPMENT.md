@@ -97,8 +97,10 @@ another: ask it to run the tests of this section for Windows, GNOME or KDE.
 At each scale; how it looks on X11 is described in the “Done” sections of PLAN.md.
 
 On Windows most of this was tried in the QEMU virtual machine: for 0.12.1 at 100, 125 and
-150 %, for 0.15.1 at 100 and 175 %, and for 0.16.0 the Office files; see those sections of
-PLAN.md. Only the limits of size of 0.16.0 are left there.
+150 %, for 0.15.1 at 100 and 175 %, and for 0.16.0 the Office files. The
+palette files of 0.17.0 were tried in the real window at 100 %. See those sections of
+PLAN.md. Left there: the limits of size of 0.16.0, and for 0.17.0 the file dialog,
+dragging from the Explorer and other scales.
 
 The full list is for Wayland, where most of it was tried for 0.15.3; see what is left in
 that section of PLAN.md. A physical Windows PC waits for the first built `.exe`
@@ -142,7 +144,7 @@ that section of PLAN.md. A physical Windows PC waits for the first built `.exe`
    last two swapped, and `sample2.xlsx` `#da9694 #ffff00 #244062`. The tooltip of a color
    says from which color of the theme it comes. A new document with only black text gives
    the colors of its theme with a notice, and a file with a password, a message.
-9. **Palette files** (not published yet): export a palette for GIMP, for Adobe and as design
+9. **Palette files** (0.17.0): export a palette for GIMP, for Adobe and as design
    tokens, and open the three files in **From a file**, through the button and by dragging
    them. Its main color is number 1 and its accent number 2, and the tooltips have the names. A palette
    of GIMP or LibreOffice, such as `Tango.gpl`, gives a notice that its main colors are

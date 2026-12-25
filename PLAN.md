@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-25): version 0.16.0 goes from one to five colors, an image, a style sheet or an Office file to a saved palette, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1, 0.15.1 and 0.16.0 have been tried on Windows 11, and those under 0.15.3 on Wayland. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-25): version 0.17.0 goes from one to five colors, an image, a style sheet, an Office file or a palette of another program to a saved palette, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1, 0.15.1, 0.16.0 and 0.17.0 have been tried on Windows 11, and those under 0.15.3 on Wayland. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -142,15 +142,14 @@ The code is disposable.
 
 ## Next step
 
-To be chosen with the maintainer. Proposed:
-
-1. Palette files in **From a file**: approved on 2026-12-25 and written, to be tried by the maintainer and published as 0.17.0. See below.
+To be chosen with the maintainer.
 
 Not recommended for now: reading the colors of a website from its address.
 
 Pending:
 
-- On Wayland, what 0.15.3 lists as not tried: above all several monitors, and in GNOME the style sheets, the color picker and the exported files. The Office files of 0.16.0 too.
+- On Wayland, what 0.15.3 lists as not tried: above all several monitors, and in GNOME the style sheets, the color picker and the exported files. The Office files of 0.16.0 and the palette files of 0.17.0 too.
+- On Windows, what 0.17.0 lists as not tried.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too, with the first built app: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen. On 2026-12-23, with simulated clicks in the same virtual machine at 125 %, 16 out of 16 clicks in the corners picked the color at the first try, so the eyedropper itself does not seem to lose them.
 
@@ -162,7 +161,7 @@ Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its
 
 All the tests on Windows so far were in a QEMU virtual machine. Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
 
-## In progress: palette files (0.17.0)
+## Done: palette files (0.17.0)
 
 Design approved by the maintainer on 2026-12-25. **From a file** also takes the palettes of other programs (`src/frontend/engine/palette-file.js`), told apart by what they hold: `.gpl` of GIMP, Inkscape and Krita, `.ase` of Adobe programs and Affinity, `.soc` of LibreOffice, and design tokens in `.json`, in the format of the Design Tokens Community Group and in the older one with `value` and `type`.
 
