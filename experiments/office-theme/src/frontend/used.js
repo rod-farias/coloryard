@@ -98,8 +98,11 @@ class Drawing {
   shape(node, like = []) {
     const props = [node, ...like].map((other) => child(other, 'spPr')), style = child(node, 'style');
     const first = (list, otherwise) => list.reduce((found, item) => found ?? this.fill(item), null) ?? otherwise;
-    this.count.addAll(first(props, this.reference(style, 'fillRef')), FILL, 'fill');
-    this.count.addAll(first(props.map((item) => child(item, 'ln')), this.reference(style, 'lnRef')), LINE, 'line');
+    const fill = first(props, this.reference(style, 'fillRef')), lines = props.map((item) => child(item, 'ln'));
+    this.count.addAll(fill, FILL, 'fill');
+    // An outline of no width around a filled shape is a hair that nobody notices.
+    if (fill.length && lines.find((line) => line?.attrs.w !== undefined)?.attrs.w === '0') return;
+    this.count.addAll(first(lines, this.reference(style, 'lnRef')), LINE, 'line');
   }
   // `inherited(level)` gives the color of the text that has none of its own.
   text(body, inherited) {

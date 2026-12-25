@@ -68,7 +68,11 @@ saved as `.pptx`, the list agrees with what is seen, except as noted below. A sh
 800,000 cells takes 0.2 s in Node, but only its first 8 MB are read. SmartArt, tables in
 slides and shapes in Word and Excel have not been tried with a real file.
 
-**Used colors, on Windows and in files saved by Microsoft Office:** to be tried.
+**Used colors, on a presentation from the web (2026-12-25), by the maintainer:** every color
+of the list is in the document, except one that could not be found: the outline, of no
+width, of a filled shape. Such outlines are no longer counted.
+
+**Used colors, in Word and Excel files saved by Microsoft Office:** to be tried.
 
 ## What we learned
 

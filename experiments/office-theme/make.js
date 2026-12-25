@@ -97,7 +97,8 @@ writeFileSync(join(out, 'used.pptx'), pack([
     shape('', line('', 'New'), '', '<p:style><a:lnRef idx="2"><a:schemeClr val="accent1"><a:shade val="50000"/></a:schemeClr></a:lnRef><a:fillRef idx="1"><a:schemeClr val="accent1"/></a:fillRef><a:fontRef idx="minor"><a:schemeClr val="lt1"/></a:fontRef></p:style>'),
     shape(own('E63946') + '<a:ln><a:noFill/></a:ln>', line(own('E63946'), 'One') + line(own('E63946'), ' ')),
     shape('<a:solidFill><a:srgbClr val="FEDCBA"><a:alpha val="20000"/></a:srgbClr></a:solidFill>'),
-    shape(own('E63946')),
+    // The outline of no width does not count.
+    shape(own('E63946') + `<a:ln w="0">${own('203864')}</a:ln>`),
   ].join('')}</p:spTree>`) + '</p:sld>'],
   ['ppt/charts/chart1.xml', `<c:chartSpace><c:ser><c:spPr>${slot('accent2')}</c:spPr></c:ser><c:ser><c:spPr><a:ln>${own('2A9D8F')}</a:ln></c:spPr></c:ser></c:chartSpace>`],
 ]));
