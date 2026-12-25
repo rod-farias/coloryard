@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The Color tab: one color and, below it, one of four views: its codes in other programs,
-// the colors that combine with it, its contrast with another, and colors by name.
+// The Color tab: one color and, below it, one of five views: its codes in other programs,
+// the colors that combine with it, its contrast with another, a gradient to another, and
+// colors by name.
 import { createColorPicker } from './color-picker.js';
 import { createContrastView } from './contrast-view.js';
 import { $, button, createTabs, element, openDialog, showTabs } from './dom.js';
@@ -9,6 +10,7 @@ import { FORMATS, readCode } from './engine/codes.js';
 import { formatHex, parseHex } from './engine/color.js';
 import { nearestNamed, searchNamed } from './engine/named-colors.js';
 import { colorName } from './engine/names.js';
+import { createGradientView } from './gradient-view.js';
 import { createHarmonyView } from './harmony-view.js';
 import { readRecent, rememberColor, SHOWN_RECENT, writeRecent } from './recent.js';
 
@@ -108,16 +110,17 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
     codes: { draw() {} }, // drawn with the color
     harmony: createHarmonyView({ open: (color) => open(color), create(colors) { remember(); create(colors); } }),
     contrast: createContrastView({ open: (color) => open(color), pickFromScreen }),
+    gradient: createGradientView({ open: (color) => open(color), pickFromScreen, copy }),
     names: { draw() {} }, // the list does not depend on the color
   };
   let view = 'codes';
   const tabs = createTabs($('tool-tabs'), (value) => { view = value; drawView(); });
 
-  // Codes, Combinations and Contrast share one place, and those not on show only become
-  // invisible: the panel keeps the height of the tallest, so it does not jump when the
-  // tab changes. That is why the three are always drawn. The names make a long list of
+  // Codes, Combinations, Contrast and Gradient share one place, and those not on show
+  // only become invisible: the panel keeps the height of the tallest, so it does not jump
+  // when the tab changes. That is why the four are always drawn. The names make a long list of
   // their own.
-  const STACKED = ['codes', 'harmony', 'contrast'];
+  const STACKED = ['codes', 'harmony', 'contrast', 'gradient'];
 
   function drawView() {
     showTabs(tabs, view);

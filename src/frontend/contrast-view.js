@@ -1,59 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// In the Color tab: whether a text can be read on a background. One of the two is the
-// color of the picker, and either can be.
+// In the Color tab: whether a text can be read on a background.
+import { createColorPair } from './color-pair.js';
 import { $, button, element } from './dom.js';
-import { readCode } from './engine/codes.js';
 import { formatHex, parseHex } from './engine/color.js';
 import { CONTRAST, contrastLevels, contrastRatio, ensureContrast, formatRatio } from './engine/contrast.js';
 import { DEFICIENCIES, simulate } from './engine/vision.js';
-import { drawEyedropper } from './icons.js';
 import { getLanguage } from './language.js';
 
 const ROLES = ['text', 'background'];
 const other = (role) => ROLES.find((name) => name !== role);
 const number = (ratio) => Number(formatRatio(ratio)).toLocaleString(getLanguage());
 
-// `open(rgb)` changes the color of the picker, and `pickFromScreen(use)` passes one
-// taken with the eyedropper. Returns { draw }.
+// `open` and `pickFromScreen` as in color-pair.js. Returns { draw }.
 export function createContrastView({ open, pickFromScreen }) {
   const pair = { text: parseHex('#1f4e9e'), background: parseHex('#ffffff') };
-  let linked = 'text'; // the one that is in the picker
   let t = null;
-
-  function set(role, rgb) {
-    if (role === linked) return open(rgb); // which draws this too
-    pair[role] = rgb;
-    drawAll();
-  }
-
-  const fields = ROLES.map((role) => {
-    const name = element('b'), swatch = button('', () => link(role), { className: 'contrast-swatch' });
-    const code = element('input', { type: 'text', spellcheck: false, autocomplete: 'off' });
-    const eyedropper = button('', () => pickFromScreen((rgb) => set(role, rgb)), { className: 'eyedropper' });
-    const place = element('span', { className: 'note' });
-    drawEyedropper(eyedropper);
-    code.addEventListener('change', () => {
-      const found = readCode(code.value);
-      if (found) return set(role, found.rgb);
-      code.ariaInvalid = 'true';
-    });
-    const box = element('div', { className: 'contrast-field' }, name, place, swatch, code, eyedropper);
-    return { role, box, name, swatch, code, eyedropper, place };
-  });
-  const swap = button('⇄', () => {
-    [pair.text, pair.background] = [pair.background, pair.text];
-    linked = other(linked); // the picker keeps its color
-    drawAll();
-  });
-  $('contrast-fields').append(fields[0].box, swap, fields[1].box);
-
-  function link(role) {
-    if (role === linked) return;
-    linked = role;
-    open(pair[role]);
-    drawAll();
-  }
+  const { set, swap, link, draw: drawPair } = createColorPair($('contrast-colors'), pair, { open, pickFromScreen, onChange: drawAll });
 
   const simulations = DEFICIENCIES.map((id) => {
     const name = element('span'), box = element('div'), ratio = element('span', { className: 'note' });
@@ -76,17 +39,7 @@ export function createContrastView({ open, pickFromScreen }) {
   }
 
   function drawAll() {
-    for (const { role, name, swatch, code, eyedropper, place } of fields) {
-      const label = t.ui[role === 'text' ? 'contrastText' : 'contrastBackground'];
-      name.textContent = code.ariaLabel = label;
-      swatch.style.background = code.value = formatHex(pair[role]);
-      code.ariaInvalid = 'false';
-      swatch.ariaPressed = String(role === linked);
-      swatch.ariaLabel = swatch.title = `${label}: ${t.ui.contrastLink}`;
-      eyedropper.ariaLabel = eyedropper.title = `${label}: ${t.ui.toolEyedropper}`;
-      place.textContent = role === linked ? t.ui.contrastLinked : '';
-    }
-    swap.ariaLabel = swap.title = t.ui.contrastSwap;
+    drawPair(t, { text: t.ui.contrastText, background: t.ui.contrastBackground, swap: t.ui.contrastSwap });
     const { ratio, text, largeText, graphics } = contrastLevels(pair.text, pair.background);
     $('contrast-ratio').textContent = `${number(ratio)} : 1`;
     Object.assign($('contrast-example').style, { color: formatHex(pair.text), background: formatHex(pair.background) });
@@ -106,7 +59,7 @@ export function createContrastView({ open, pickFromScreen }) {
   return {
     draw(rgb, locale) {
       t = locale;
-      pair[linked] = rgb;
+      link(rgb);
       $('contrast-headline').textContent = t.sample.headline;
       $('contrast-lead').textContent = t.sample.lead;
       $('contrast-button').textContent = t.sample.subscribe;

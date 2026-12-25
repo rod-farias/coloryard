@@ -141,7 +141,7 @@ The code is disposable.
 
 ## Next step
 
-Gradients between two colors, for 0.19.0. **Proposed:** a view of their own in **Colors**, beside **Contrast**. First a sketch, to be judged by the maintainer before any code.
+Gradients between two colors, for 0.19.0. A view of their own in **Colors**, beside **Contrast**. Design approved by the maintainer on 2026-12-25, after trying a sketch; programmed, to be tried by the maintainer.
 
 Not recommended for now: reading the colors of a website from its address.
 

@@ -107,7 +107,7 @@ that section of PLAN.md. A physical Windows PC waits for the first built `.exe`
 (PLAN.md, “Later”).
 
 1. **Window:** it opens with room for a page of 1180×720 (larger with the scale). In
-   **Colors**, the **Codes**, **Combinations** and **Contrast** tabs need no vertical
+   **Colors**, the **Codes**, **Combinations**, **Contrast** and **Gradient** tabs need no vertical
    scroll bar; **Colors by name** does. The same while a color is chosen for another
    view (**Palettes**, click **Color 1**, **Choose with the full tool**), with the
    **Choosing** bar inside the top bar.
@@ -164,8 +164,8 @@ approved, update the lines of PLAN.md that say what has not been tried there.
 
 | Folder | Content |
 |---|---|
-| `src/frontend/engine/` | Colors only, with no interface: conversions, contrast, scales, color systems, proposals, adjustments, colors from an image, a style sheet, an Office file (`office/`) or a palette file, codes of other programs, named colors, combinations, export (CSS, PowerPoint) |
-| `src/frontend/` | The interface. `app.js` joins the pieces; `eyedropper.*` is the magnifier, a window of its own; `file-input.js` brings an image or a file in; `image-*.js` read an image and show it, and `source-panel.js` shows the colors of a file, both with `numbered-colors.js`; `color-tool.js` is the Color tab, with `color-picker.js`, `harmony-view.js` and `contrast-view.js`; `color-popover.js` has the same controls in a panel beside a color |
+| `src/frontend/engine/` | Colors only, with no interface: conversions, contrast, scales, color systems, proposals, adjustments, colors from an image, a style sheet, an Office file (`office/`) or a palette file, codes of other programs, named colors, combinations, gradients, export (CSS, PowerPoint) |
+| `src/frontend/` | The interface. `app.js` joins the pieces; `eyedropper.*` is the magnifier, a window of its own; `file-input.js` brings an image or a file in; `image-*.js` read an image and show it, and `source-panel.js` shows the colors of a file, both with `numbered-colors.js`; `color-tool.js` is the Color tab, with `color-picker.js`, `harmony-view.js`, `contrast-view.js` and `gradient-view.js`, the last two with the pair of colors of `color-pair.js`; `color-popover.js` has the same controls in a panel beside a color |
 | `src/frontend/locales/` | All the texts, in English and Spanish |
 | `src/backend/` | What a page cannot do: capture the screen, read a pasted image and write the library file |
 | `test/` | Same structure as `src/` |

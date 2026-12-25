@@ -107,6 +107,7 @@
             <button id="tab-codes" type="button" role="tab" value="codes" aria-controls="tool-codes" data-text="codes"></button>
             <button id="tab-harmony" type="button" role="tab" value="harmony" aria-controls="tool-harmony" data-text="harmony"></button>
             <button id="tab-contrast" type="button" role="tab" value="contrast" aria-controls="tool-contrast" data-text="contrast"></button>
+            <button id="tab-gradient" type="button" role="tab" value="gradient" aria-controls="tool-gradient" data-text="gradient"></button>
             <button id="tab-names" type="button" role="tab" value="names" aria-controls="tool-names" data-text="names"></button>
           </div>
         </div>
@@ -123,7 +124,7 @@
             <div id="tones"></div>
           </div>
           <div id="tool-contrast" role="tabpanel" aria-labelledby="tab-contrast">
-            <div id="contrast-fields"></div>
+            <div id="contrast-colors" class="color-pair"></div>
             <div class="contrast-result">
               <div class="contrast-seen">
                 <div id="contrast-example"><h3 id="contrast-headline"></h3><p id="contrast-lead"></p><span id="contrast-button"></span></div>
@@ -137,6 +138,23 @@
                 <div id="contrast-fixes"></div>
               </div>
             </div>
+          </div>
+          <div id="tool-gradient" role="tabpanel" aria-labelledby="tab-gradient">
+            <div id="gradient-colors" class="color-pair"></div>
+            <div id="gradient-show"></div>
+            <div class="gradient-options">
+              <div><span data-text="gradientDirection"></span><div id="gradient-directions" class="picker-modes" role="group" data-label="gradientDirection"></div></div>
+              <div><span data-text="gradientMix"></span><div id="gradient-mixes" class="picker-modes" role="group" data-label="gradientMix"></div></div>
+            </div>
+            <p id="gradient-about" class="hint"></p>
+            <div class="gradient-head">
+              <h3 data-text="gradientSteps"></h3>
+              <input id="gradient-count" type="range" min="3" max="9" value="5" data-label="gradientSteps">
+              <output id="gradient-number" for="gradient-count"></output>
+              <button id="gradient-copy-steps" type="button" data-text="gradientCopyAll"></button>
+            </div>
+            <div id="gradient-steps"></div>
+            <div class="gradient-code"><b>CSS</b><code id="gradient-css"></code><button id="gradient-copy-css" type="button" data-text="gradientCopy"></button></div>
           </div>
         </div>
         <div id="tool-names" role="tabpanel" aria-labelledby="tab-names" hidden>
