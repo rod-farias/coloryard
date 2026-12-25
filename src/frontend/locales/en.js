@@ -175,6 +175,9 @@ export default {
     gradientSteps: 'Steps',
     gradientCopyAll: 'Copy all',
     gradientCopy: 'Copy',
+    visiting: 'Gradient of: {what}',
+    visitLabel: 'Palette of the gradient',
+    visitBack: 'Back to the palette',
   },
   gradient: {
     directions: { right: 'To the right', down: 'Down', diagonal: 'Diagonal', center: 'From the center' },

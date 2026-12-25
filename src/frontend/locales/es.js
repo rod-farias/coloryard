@@ -175,6 +175,9 @@ export default {
     gradientSteps: 'Pasos',
     gradientCopyAll: 'Copiar todos',
     gradientCopy: 'Copiar',
+    visiting: 'Degradado de: {what}',
+    visitLabel: 'Paleta del degradado',
+    visitBack: 'Volver a la paleta',
   },
   gradient: {
     directions: { right: 'Hacia la derecha', down: 'Hacia abajo', diagonal: 'En diagonal', center: 'Desde el centro' },

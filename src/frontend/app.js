@@ -305,6 +305,7 @@ function draw(options) {
   $('eyedropper').title = t.ui.eyedropper;
   $('show-settings').title = t.ui.settings;
   drawLibraryCount();
+  drawVisit();
   const draws = {
     start() { drawStart(); drawProposals(); },
     color: () => colorTool.draw(t),
@@ -337,6 +338,7 @@ function openItem(item, from) {
 function show(name) {
   popover.close();
   endChoice();
+  if (name !== 'color') visit = null;
   if (document.activeElement === $('palette-name')) document.activeElement.blur(); // accepts the name
   view = name;
   open = null;
@@ -391,6 +393,33 @@ function chooseInTool({ anchor, what, rgb, use }) {
     },
   });
   $('tool-code').focus({ preventScroll: true });
+}
+
+// While the Color tab shows the gradient of a palette: how to go back to it.
+let visit = null; // { open, scroll, name }
+
+function drawVisit() {
+  $('visit').hidden = !visit;
+  if (visit) $('visit-what').textContent = $('visit-what').title = fill('visiting', visit.name);
+}
+
+function showGradient() {
+  const { primary, accent } = seenColors().roles, from = { open, scroll: scrollY, name: seenName() };
+  show('color');
+  visit = from;
+  drawVisit();
+  colorTool.openGradient(primary, accent);
+  $('tab-gradient').focus({ preventScroll: true });
+}
+
+function endVisit() {
+  const { scroll } = visit;
+  ({ open } = visit);
+  visit = null;
+  view = 'detail';
+  draw();
+  scrollTo(0, scroll);
+  $('use-gradient').focus({ preventScroll: true });
 }
 
 // Sets the colors of one way to start, and shows it.
@@ -570,6 +599,8 @@ $('save').addEventListener('click', () => { addToLibrary(open, { automatic: fals
 $('palette-name').addEventListener('change', renamePalette);
 $('palette-name').addEventListener('keydown', (event) => { if (event.key === 'Enter') $('palette-name').blur(); });
 $('export').addEventListener('click', openExport);
+$('use-gradient').addEventListener('click', showGradient);
+$('visit-back').addEventListener('click', endVisit);
 $('theme').addEventListener('change', () => applyTheme($('theme').value));
 $('language').addEventListener('change', () => {
   saveLanguage($('language').value);
@@ -578,9 +609,9 @@ $('language').addEventListener('change', () => {
 addEventListener('keydown', (event) => {
   if (document.querySelector('dialog[open]')) return; // it closes with Esc by itself
   // In the search field, Esc clears it first.
-  if (choosing && event.key === 'Escape' && !(event.target.type === 'search' && event.target.value)) {
+  if ((choosing || visit) && event.key === 'Escape' && !(event.target.type === 'search' && event.target.value)) {
     event.preventDefault();
-    return $('choice-cancel').click();
+    return $(choosing ? 'choice-cancel' : 'visit-back').click();
   }
   if (view !== 'detail') return;
   if (event.key === 'Escape') return goBack();

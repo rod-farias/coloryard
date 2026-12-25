@@ -11,7 +11,8 @@ const ARROWS = { right: '→', down: '↓', diagonal: '↘', center: '◎' };
 const SMOOTH = 33;
 
 // `open` and `pickFromScreen` as in color-pair.js, and `copy(text)` copies and tells it.
-// Returns { enter, draw }, as in contrast-view.js.
+// Returns { enter, draw }, as in contrast-view.js, and put(from, to), which changes both
+// colors and returns the one for the picker.
 export function createGradientView({ open, pickFromScreen, copy }) {
   const colors = { from: parseHex('#1f4e9e'), to: parseHex('#ffffff') };
   let entered = false;
@@ -76,6 +77,12 @@ export function createGradientView({ open, pickFromScreen, copy }) {
       if (!entered) colors.to = suggestEnd(color);
       entered = true;
       return color;
+    },
+    put(from, to) {
+      Object.assign(colors, { from, to });
+      pair.reset();
+      entered = true;
+      return from;
     },
     draw(rgb, locale) {
       t = locale;

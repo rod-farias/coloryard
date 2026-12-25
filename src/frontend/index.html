@@ -20,6 +20,10 @@
     <button id="choice-use" type="button" data-text="choiceUse"></button>
     <button id="choice-cancel" type="button" data-text="choiceCancel"></button>
   </div>
+  <div id="visit" role="group" data-label="visitLabel" hidden>
+    <b id="visit-what" role="status"></b>
+    <button id="visit-back" type="button"><span aria-hidden="true">←</span> <span data-text="visitBack"></span></button>
+  </div>
   <button id="show-settings" class="icon" type="button" aria-haspopup="dialog" data-label="settings"></button>
 </header>
 <main>
@@ -205,7 +209,7 @@
     <div class="layout">
     <div id="views"></div>
     <div id="palette-colors">
-    <div class="colors-head"><h3 data-text="colors"></h3><p data-text="colorsHint"></p><button id="export" type="button" aria-haspopup="dialog" data-text="export"></button></div>
+    <div class="colors-head"><h3 data-text="colors"></h3><p data-text="colorsHint"></p><button id="use-gradient" type="button" data-text="gradient"></button><button id="export" type="button" aria-haspopup="dialog" data-text="export"></button></div>
     <ul id="colors"></ul>
     <h3 data-text="charts"></h3>
     <ul id="charts"></ul>

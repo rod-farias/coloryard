@@ -27,7 +27,7 @@ const swatch = (rgb) => {
 
 // `copy(text)` copies and tells it. `pickFromScreen(use)` passes a color taken with the
 // eyedropper, `create(colors)` starts a palette and `notify` shows a message. Returns
-// { draw, open, choose }.
+// { draw, open, openGradient, choose }.
 export function createColorTool({ copy, notify, pickFromScreen, create }) {
   let t = null;
   let rgb = parseHex(localStorage.getItem('color') ?? '') ?? parseHex('#1f4e9e');
@@ -128,7 +128,11 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
   // them. A color chosen meanwhile in the other views goes in, as does, while choosing for
   // a palette, the one of the picker: it must not change with the tab.
   function enter() {
-    const color = views[view].enter(choice ? rgb : waiting[view]);
+    take(views[view].enter(choice ? rgb : waiting[view]));
+  }
+
+  // The view open brings its own color to the picker.
+  function take(color) {
     waiting[view] = null;
     if (formatHex(color) === formatHex(rgb)) return drawView();
     message = null;
@@ -299,6 +303,11 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
 
   return {
     open: bring,
+    // Shows the gradient between two colors.
+    openGradient(from, to) {
+      view = 'gradient';
+      take(views.gradient.put(from, to));
+    },
     // Shows a bar to take the color back to where it is needed. `newChoice` is
     // { what, rgb, finish }: what() says which color it is, `rgb` is the one it has, and
     // finish() receives the new one, or null when the person cancels. Null ends it.

@@ -374,15 +374,18 @@ figcaption { height: 22px; margin-bottom: 4px; line-height: 22px; color: var(--u
 
 /* Choosing a color for another view: in the bar at the top, so it stays in sight and takes
    no room from the page. Its text gets shorter when the room is short, and in a narrow
-   window the bar goes to a row of its own. */
-#choice { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 3px 4px 3px 14px; border: 1px solid var(--ui-text); border-radius: 8px; }
-#choice-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+   window the bar goes to a row of its own. The bar to go back to a palette is the same. */
+#choice, #visit { min-width: 0; display: flex; align-items: center; gap: 12px; padding: 3px 4px 3px 14px; border: 1px solid var(--ui-text); border-radius: 8px; }
+#choice { flex: 1 1 auto; }
+#visit { flex: 0 1 auto; }
+#choice-what, #visit-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .choice-colors { flex: none; display: flex; align-items: center; gap: 6px; margin-right: auto; }
 .choice-colors i { width: 26px; height: 22px; border: 1px solid var(--ui-line); border-radius: 4px; }
-#choice button { flex: none; padding: 3px 12px; }
+#choice button, #visit button { flex: none; padding: 3px 12px; }
 @media (max-width: 1000px) {
   header { flex-wrap: wrap; row-gap: 6px; }
-  #choice { order: 1; flex-basis: 100%; }
+  #choice, #visit { order: 1; flex-basis: 100%; }
+  #visit { justify-content: space-between; }
 }
 #choice-use { background: var(--ui-text); color: var(--ui-page); border-color: var(--ui-text); font-weight: 600; }
 /* They would replace the colors that the person is working on. */

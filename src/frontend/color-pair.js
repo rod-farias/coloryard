@@ -11,7 +11,7 @@ import { drawEyedropper } from './icons.js';
 // `colors` is { [role]: rgb } with two roles, and changes here; the first one starts in the
 // picker. `open(rgb)` changes the color of the picker, which must draw this view too,
 // `pickFromScreen(use)` passes one taken with the eyedropper, and `onChange()` draws the
-// view when the picker does not change. Returns { set, swap, enter, link, draw }.
+// view when the picker does not change. Returns { set, swap, enter, reset, link, draw }.
 export function createColorPair(place, colors, { open, pickFromScreen, onChange }) {
   const roles = Object.keys(colors);
   const other = (role) => roles.find((name) => name !== role);
@@ -63,6 +63,8 @@ export function createColorPair(place, colors, { open, pickFromScreen, onChange 
       }
       return colors[linked];
     },
+    // The first color goes to the picker.
+    reset() { [linked] = roles; },
     // The picker changed.
     link(rgb) { colors[linked] = rgb; },
     // `labels` is { [role]: text, swap }.
