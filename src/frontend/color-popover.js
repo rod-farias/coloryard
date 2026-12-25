@@ -93,17 +93,25 @@ export function createColorPopover({ pickFromScreen, openTool }) {
     }));
   }
 
-  // Below the color or, if it does not fit, above; always inside the window. It is
-  // placed on the page, so it moves with its color.
+  // Below the color or, if it does not fit, above, or else at one side;
+  // always inside the window. Only where none fits does the page scroll.
+  // It is placed on the page, so it moves with its color.
   function place() {
     const at = opened.anchor.getBoundingClientRect(), { width, height } = panel.getBoundingClientRect();
     const wide = document.documentElement.clientWidth, tall = document.documentElement.clientHeight;
-    const above = at.bottom + GAP + height > tall - MARGIN && at.top - GAP - height >= MARGIN;
-    const left = Math.max(MARGIN, Math.min(at.left, wide - width - MARGIN));
-    const top = above ? at.top - GAP - height : at.bottom + GAP;
+    let left = Math.max(MARGIN, Math.min(at.left, wide - width - MARGIN)), top = at.bottom + GAP, scroll = 0;
+    if (top + height > tall - SNUG) {
+      const right = at.right + GAP, before = at.left - GAP - width;
+      const side = right + width <= wide - MARGIN ? right : before >= MARGIN ? before : null;
+      if (at.top - GAP - height >= MARGIN) top = at.top - GAP - height;
+      else if (side !== null && height + 2 * MARGIN <= tall) {
+        left = side;
+        top = Math.min(at.top, tall - MARGIN - height);
+      } else scroll = Math.min(at.top - MARGIN, top + height - tall + MARGIN);
+    }
     panel.style.left = `${left + scrollX}px`;
     panel.style.top = `${top + scrollY}px`;
-    if (!above && top + height > tall - SNUG) scrollBy(0, Math.min(at.top - MARGIN, top + height - tall + MARGIN));
+    if (scroll) scrollBy(0, scroll);
   }
 
   function close({ focus = false } = {}) {
