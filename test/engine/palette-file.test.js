@@ -118,6 +118,22 @@ test('design tokens: types, references, color spaces and older files', async () 
   assert.equal(names[0], 'color.blue.500 + color.brand');
 });
 
+test('older design tokens: without a type in a group of colors, and with short references', async () => {
+  const old = await read(JSON.stringify({
+    color: { base: { red: { value: '#d32f2f' }, sky: { value: 'rgb(3, 169, 244)' } }, brand: { value: '{color.base.sky.value}' }, note: { value: 'not a color' } },
+    size: { value: '#111111' }, // not in a group of colors
+  }));
+  assert.deepEqual([old.hexes, old.names], [['#d32f2f', '#03a9f4'], ['color.base.red', 'color.base.sky + color.brand']]);
+
+  const color = (value) => ({ value, type: 'color' });
+  const global = Object.fromEntries(['#777777', '#d32f2f', '#1976d2', '#388e3c', '#c2185b', '#00796b'].map((hex, i) => ['c' + i, color(hex)]));
+  const short = await read(JSON.stringify({ global, light: { primary: color('{c5}') } }));
+  assert.deepEqual([short.chosen[0], short.notice], ['#00796b', []]);
+  // Two tokens end alike: it is not known which one is meant. Nor in a circle.
+  const unclear = await read(JSON.stringify({ a: { x: color('#d32f2f') }, b: { x: color('#1976d2') }, c: { primary: color('{x}'), y: color('{z}'), z: color('{y}') } }));
+  assert.deepEqual([unclear.hexes, unclear.names], [['#d32f2f', '#1976d2'], ['a.x', 'b.x']]);
+});
+
 test('limits, and files that are not palettes', async () => {
   const many = gpl(...Array.from({ length: MAX_FOUND + 1 }, (_, i) => `#${(i * 97 + 1).toString(16).padStart(6, '0')}`));
   const { found, notice } = await read(many);

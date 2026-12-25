@@ -175,7 +175,9 @@ Checked outside the window with the 48 palettes of GIMP 3.0 and LibreOffice inst
 
 Then with the 40 `.ase` files of <https://github.com/mhulse/swatches>, made for Illustrator and not kept here: all are read, and in the 37 in RGB with a list of their colors beside them, all 3,583 match. A name that only repeats the code of the color is not shown.
 
-Not tried: an `.ase` saved by Affinity, tokens of other tools, dragging and pasting a file, Windows and Wayland. Left for later: `.aco`, `.kpl` and `.oxt`.
+Checked on Windows 11 on 2026-12-25, in the real window at 100 %, with 29 files in both languages, given to the page as if chosen, dropped and pasted: what Coloryard exports, the 8 palettes of LibreOffice, `Tango.gpl`, two of those `.ase`, one in CMYK, tokens written as Tokens Studio and Style Dictionary do, damaged, empty and too large files, and `site.css`. Two things were corrected: tokens with neither `type` nor `$type` in a group named `color` or `colors` were not found, and short references, such as `{teal}` for `global.teal`, were not followed, so the main color could be missed. A short reference that fits several tokens is left out.
+
+Not tried: an `.ase` saved by Affinity, tokens saved by other tools (those above were written by hand), on Windows the file dialog, dragging from the Explorer and other scales, and Wayland. Left for later: `.aco`, `.kpl` and `.oxt`.
 
 ## Done: palettes from Office files (0.16.0)
 

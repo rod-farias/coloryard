@@ -104,13 +104,17 @@ function tokenColor(value) {
 }
 
 // Design Tokens Community Group: { $value, $type }, in groups that may give the type; and
-// { value, type }, as tools wrote them before. A token that points at another one, such as
-// "{color.blue}", is the same color with one more name.
+// { value, type }, as tools wrote them before, or only { value } in a group named color. A
+// token that points at another one, such as "{color.blue}", is the same color with one
+// more name.
+const COLOR_GROUP = /^colou?rs?$/i;
+
 function readTokens(json) {
   const tokens = new Map(); // path -> value
   const visit = (node, path, type) => {
     if (!node || typeof node !== 'object' || Array.isArray(node)) return;
-    const value = node.$value ?? (typeof node.type === 'string' ? node.value : undefined);
+    const isOld = typeof node.type === 'string' || (typeof node.value === 'string' && path.some((name) => COLOR_GROUP.test(name)));
+    const value = node.$value ?? (isOld ? node.value : undefined);
     const own = node.$type ?? (value === undefined ? type : node.type ?? type);
     if (value !== undefined) {
       if (own === undefined || own === 'color') tokens.set(path.join('.'), value);
@@ -119,10 +123,21 @@ function readTokens(json) {
     for (const [key, inner] of Object.entries(node)) if (!key.startsWith('$')) visit(inner, [...path, key], own);
   };
   visit(json, [], undefined);
+  // Some tools leave out the first groups, as in "{blue}": the end of a path is enough when
+  // only one token has it.
+  const ends = new Map(); // end of a path -> path, or null when there are several
+  for (const path of tokens.keys()) {
+    for (let dot = path.indexOf('.'); dot >= 0; dot = path.indexOf('.', dot + 1)) {
+      const end = path.slice(dot + 1);
+      ends.set(end, ends.has(end) ? null : path);
+    }
+  }
+  const find = (target) => (tokens.has(target) ? target : ends.get(target));
   const resolve = (value, seen = []) => {
-    const target = typeof value === 'string' ? /^\{([^{}]+)\}$/.exec(value)?.[1] : undefined;
+    const target = typeof value === 'string' ? /^\{([^{}]+)\}$/.exec(value)?.[1].trim() : undefined;
     if (target === undefined) return tokenColor(value);
-    return seen.includes(target) || !tokens.has(target) ? null : resolve(tokens.get(target), [...seen, target]);
+    const path = find(target) ?? find(target.replace(/\.value$/, '')); // "{color.blue.value}", in older files
+    return !path || seen.includes(path) ? null : resolve(tokens.get(path), [...seen, path]);
   };
   return [...tokens].map(([name, value]) => ({ rgb: resolve(value), name }));
 }
