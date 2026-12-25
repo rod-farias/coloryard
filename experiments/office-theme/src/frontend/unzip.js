@@ -7,7 +7,8 @@ const MAX_INDEX = 16e6;
 
 const read = async (blob, from, length) => new DataView(await blob.slice(from, from + length).arrayBuffer());
 
-async function inflate(blob) {
+// With `cut`, a part that is too large gives its first MAX_PART bytes.
+async function inflate(blob, cut) {
   const reader = blob.stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
   const pieces = [];
   let size = 0;
@@ -15,8 +16,10 @@ async function inflate(blob) {
     const { done, value } = await reader.read();
     if (done) return new Blob(pieces);
     size += value.length;
-    if (size > MAX_PART) { reader.cancel().catch(() => {}); throw new Error('part too large'); }
+    if (size > MAX_PART) reader.cancel().catch(() => {});
+    if (size > MAX_PART && !cut) throw new Error('part too large');
     pieces.push(value);
+    if (size > MAX_PART) return new Blob(pieces);
   }
 }
 
@@ -40,7 +43,7 @@ export async function openZip(blob) {
   }
   return {
     names: [...entries.keys()],
-    async text(name) {
+    async text(name, cut = false) {
       const entry = entries.get(name);
       if (!entry) return null;
       if (entry.flags & 1) throw new Error('encrypted');
@@ -49,8 +52,8 @@ export async function openZip(blob) {
       const from = entry.offset + 30 + header.getUint16(26, true) + header.getUint16(28, true);
       const data = blob.slice(from, from + entry.packed);
       if (entry.method !== 0 && entry.method !== 8) throw new Error('unknown compression ' + entry.method);
-      if (entry.method === 0 && entry.packed > MAX_PART) throw new Error('part too large');
-      return (entry.method === 0 ? data : await inflate(data)).text();
+      if (entry.method === 0 && entry.packed > MAX_PART && !cut) throw new Error('part too large');
+      return (entry.method === 0 ? data.slice(0, MAX_PART) : await inflate(data, cut)).text();
     },
   };
 }

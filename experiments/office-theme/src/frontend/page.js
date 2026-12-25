@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { EXPECTED } from './files/expected.js';
+import { EXPECTED, USED } from './files/expected.js';
 import { readTheme } from './theme.js';
+import { readUsed } from './used.js';
 
 const report = (line) => globalThis.tiny?.api.call('report', { line });
 
@@ -19,6 +20,7 @@ async function show(name, file, expected) {
       chip.style.background = color;
       section.append(chip);
     }
+    await showUsed(section, name, file, expected !== undefined);
     // The colors of the person's own files stay on the screen.
     if (bad) line += ' ' + JSON.stringify(colors);
   } catch (error) {
@@ -31,6 +33,27 @@ async function show(name, file, expected) {
   section.prepend(title);
   document.getElementById('results').append(section);
   if (expected !== undefined) report(line);
+}
+
+const SHOWN = 24;
+const sorted = (weights) => JSON.stringify(Object.entries(weights).sort());
+async function showUsed(section, name, file, sample) {
+  const start = performance.now(), { used, cut } = await readUsed(file), ms = (performance.now() - start).toFixed(0);
+  const title = document.createElement('div');
+  title.textContent = `Used, the most important first: ${used.length} colors, ${ms} ms${cut ? ', the file is too large to read it all' : ''}`;
+  if (sample && USED[name]) {
+    const right = sorted(Object.fromEntries(used.map(({ hex, weight }) => [hex, weight]))) === sorted(USED[name]);
+    title.textContent = `${right ? 'OK' : 'WRONG'} ${name}, used colors: ${used.length}, ${ms} ms`;
+    title.classList.toggle('bad', !right);
+    report(title.textContent);
+  }
+  section.append(title);
+  for (const { hex, uses, kinds, from } of used.slice(0, SHOWN)) {
+    const item = document.createElement('span'), chip = document.createElement('i');
+    chip.style.background = hex;
+    item.append(chip, hex, document.createElement('br'), `${uses} × ${kinds.join(', ')}`, document.createElement('br'), from.join(', '));
+    section.append(item);
+  }
 }
 
 let support;

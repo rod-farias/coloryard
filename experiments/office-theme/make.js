@@ -71,6 +71,65 @@ writeFileSync(join(out, 'dark.pptx'), pack([
   ['ppt/slideMasters/slideMaster1.xml', '<p:sldMaster><p:clrMap bg1="dk1" tx1="lt1" bg2="dk2" tx2="lt2"/></p:sldMaster>'],
   ['ppt/theme/theme1.xml', theme],
 ]));
+
+// Documents with colors used in known places, for used.js. In each, the colors expected
+// are worked out by hand: 3 for each fill, 2 for each paragraph of text, 1 for a line.
+const [accent1, accent2, accent3] = hexes.slice(4);
+const slot = (name) => `<a:solidFill><a:schemeClr val="${name}"/></a:solidFill>`, own = (hex) => `<a:solidFill><a:srgbClr val="${hex}"/></a:solidFill>`;
+const shape = (props, text = '', ph = '', style = '') => `<p:sp><p:nvSpPr><p:nvPr>${ph}</p:nvPr></p:nvSpPr><p:spPr>${props}</p:spPr>${style}<p:txBody><a:lstStyle/>${text}</p:txBody></p:sp>`;
+const line = (props, text) => `<a:p><a:r><a:rPr>${props}</a:rPr><a:t>${text}</a:t></a:r></a:p>`;
+const slides = (name, body, extra = '') => `<p:${name} ${extra}><p:cSld>${body}</p:cSld>`;
+writeFileSync(join(out, 'used.pptx'), pack([
+  ['_rels/.rels', rels([['officeDocument', 'ppt/presentation.xml']])],
+  ['ppt/presentation.xml', '<p:presentation/>'],
+  ['ppt/_rels/presentation.xml.rels', rels([['slideMaster', 'slideMasters/slideMaster1.xml'], ['slide', 'slides/slide1.xml'], ['theme', 'theme/theme1.xml']])],
+  ['ppt/theme/theme1.xml', theme],
+  ['ppt/slideMasters/_rels/slideMaster1.xml.rels', rels([['theme', '../theme/theme1.xml']])],
+  ['ppt/slideLayouts/_rels/slideLayout1.xml.rels', rels([['slideMaster', '../slideMasters/slideMaster1.xml']])],
+  ['ppt/slides/_rels/slide1.xml.rels', rels([['slideLayout', '../slideLayouts/slideLayout1.xml'], ['chart', '../charts/chart1.xml']])],
+  // A background, a band that every slide shows, and the color of the titles.
+  ['ppt/slideMasters/slideMaster1.xml', slides('sldMaster', `<p:bg><p:bgPr>${slot('bg1')}</p:bgPr></p:bg><p:spTree>${shape(own('112233'))}${shape(own('ABCDEF'), line(own('ABCDEF'), 'Click to edit'), '<p:ph type="body"/>')}</p:spTree>`)
+    + `<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2"/><p:txStyles><p:titleStyle><a:lvl1pPr><a:defRPr>${slot('accent3')}</a:defRPr></a:lvl1pPr></p:titleStyle></p:txStyles></p:sldMaster>`],
+  ['ppt/slideLayouts/slideLayout1.xml', slides('sldLayout', `<p:spTree>${shape('', '', '<p:ph type="ctrTitle"/>')}</p:spTree>`) + '</p:sldLayout>'],
+  ['ppt/slides/slide1.xml', slides('sld', `<p:spTree>${[
+    shape('', line('', 'The title'), '<p:ph type="ctrTitle"/>'),
+    // Fill, line and text from the style, as in a shape just drawn in PowerPoint.
+    shape('', line('', 'New'), '', '<p:style><a:lnRef idx="2"><a:schemeClr val="accent1"><a:shade val="50000"/></a:schemeClr></a:lnRef><a:fillRef idx="1"><a:schemeClr val="accent1"/></a:fillRef><a:fontRef idx="minor"><a:schemeClr val="lt1"/></a:fontRef></p:style>'),
+    shape(own('E63946') + '<a:ln><a:noFill/></a:ln>', line(own('E63946'), 'One') + line(own('E63946'), ' ')),
+    shape('<a:solidFill><a:srgbClr val="FEDCBA"><a:alpha val="20000"/></a:srgbClr></a:solidFill>'),
+    shape(own('E63946')),
+  ].join('')}</p:spTree>`) + '</p:sld>'],
+  ['ppt/charts/chart1.xml', `<c:chartSpace><c:ser><c:spPr>${slot('accent2')}</c:spPr></c:ser><c:ser><c:spPr><a:ln>${own('2A9D8F')}</a:ln></c:spPr></c:ser></c:chartSpace>`],
+]));
+const run = (props, text) => `<w:r><w:rPr>${props}</w:rPr><w:t>${text}</w:t></w:r>`;
+writeFileSync(join(out, 'used.docx'), pack([
+  ['_rels/.rels', rels([['officeDocument', 'word/document.xml']])],
+  ['word/_rels/document.xml.rels', rels([['styles', 'styles.xml'], ['theme', 'theme/theme1.xml'], ['header', 'header1.xml']])],
+  ['word/theme/theme1.xml', theme],
+  ['word/styles.xml', `<w:styles><w:style w:type="paragraph" w:default="1" w:styleId="Normal"/><w:style w:type="paragraph" w:styleId="Heading1"><w:basedOn w:val="Normal"/><w:rPr><w:color w:val="123456" w:themeColor="accent1" w:themeShade="BF"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading2"><w:basedOn w:val="Heading1"/></w:style>
+    <w:style w:type="table" w:styleId="Grid"><w:tblStylePr w:type="firstRow"><w:rPr><w:color w:val="FFFFFF" w:themeColor="background1"/></w:rPr><w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="123456" w:themeFill="accent2"/></w:tcPr></w:tblStylePr><w:tblStylePr w:type="lastRow"><w:tcPr><w:shd w:fill="ABCDEF"/></w:tcPr></w:tblStylePr></w:style></w:styles>`],
+  ['word/header1.xml', `<w:hdr><w:p>${run('<w:color w:val="2A9D8F"/>', 'Header')}</w:p></w:hdr>`],
+  ['word/document.xml', `<w:document><w:body><w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr>${run('', 'A heading')}</w:p><w:p><w:pPr><w:pStyle w:val="Heading2"/></w:pPr>${run('', 'Another')}</w:p>
+    <w:p>${run('', 'Plain, ')}${run('<w:color w:val="E63946"/><w:highlight w:val="yellow"/>', 'red')}${run('<w:color w:val="E63946"/>', ' and more red')}</w:p>
+    <w:tbl><w:tblPr><w:tblStyle w:val="Grid"/><w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0"/></w:tblPr><w:tr><w:tc><w:tcPr><w:shd w:fill="E63946"/></w:tcPr><w:p/></w:tc></w:tr></w:tbl></w:body></w:document>`],
+]));
+writeFileSync(join(out, 'used.xlsx'), pack([
+  ['_rels/.rels', rels([['officeDocument', 'xl/workbook.xml']])],
+  ['xl/workbook.xml', '<workbook/>'],
+  ['xl/_rels/workbook.xml.rels', rels([['worksheet', 'worksheets/sheet1.xml'], ['theme', 'theme/theme1.xml'], ['styles', 'styles.xml']])],
+  ['xl/theme/theme1.xml', theme],
+  ['xl/styles.xml', '<styleSheet><fonts><font><color theme="1"/></font><font><color rgb="FFE63946"/></font></fonts><fills><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor theme="4" tint="0.4"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor indexed="17"/></patternFill></fill></fills>'
+    + '<cellStyleXfs><xf fontId="1" fillId="3"/></cellStyleXfs><cellXfs><xf fontId="0" fillId="0"/><xf fontId="1" fillId="2"/><xf fontId="0" fillId="3"/></cellXfs></styleSheet>'],
+  // Four painted cells with red text, one green without text and one plain.
+  ['xl/worksheets/sheet1.xml', `<worksheet><sheetData><row>${[1, 2, 3, 4].map((n) => `<c r="A${n}" s="1"><v>${n}</v></c>`).join('')}<c r="A5" s="2"/><c r="A6"><v>6</v></c></row></sheetData></worksheet>`],
+  ['xl/worksheets/_rels/sheet1.xml.rels', rels([['table', '../tables/table1.xml']])],
+  ['xl/tables/table1.xml', '<table><tableColumns count="4"/><tableStyleInfo name="TableStyleMedium3" showRowStripes="1"/></table>'],
+]));
+const used = {
+  'used.pptx': { '#e63946': 8, [accent1]: 4, [accent2]: 3, '#2a9d8f': 3, '#112233': 3, '#ffffff': 5, [accent3]: 2 },
+  'used.docx': { [accent1]: 4, '#000000': 2, '#e63946': 5, '#ffff00': 3, [accent2]: 3, '#ffffff': 2, '#2a9d8f': 2 },
+  'used.xlsx': { [accent1]: 6, '#e63946': 4, '#008000': 3, '#000000': 2, [accent2]: 6 },
+};
 writeFileSync(join(out, 'broken.pptx'), readFileSync(join(out, 'libreoffice.pptx')).subarray(0, 3000));
 writeFileSync(join(out, 'old.ppt'), Buffer.from('d0cf11e0a1b11ae10000', 'hex'));
 
@@ -82,7 +141,8 @@ const outside = (file, path) => {
 const system2 = ['#000000', '#ffffff', ...hexes.slice(2)];
 const entries = {
   'stored.pptx': hexes, 'libreoffice.pptx': hexes, 'libreoffice.potx': hexes, 'by-hand.thmx': system2, 'dark.pptx': system2,
+  'used.pptx': system2, 'used.docx': system2, 'used.xlsx': system2,
   'libreoffice.docx': outside('libreoffice.docx', 'word/theme/theme1.xml'), 'libreoffice.xlsx': outside('libreoffice.xlsx', 'xl/theme/theme1.xml'),
 };
-writeFileSync(join(out, 'expected.js'), `// SPDX-License-Identifier: GPL-3.0-or-later\n// Written by make.js\nexport const EXPECTED = {\n${Object.entries(entries).map(([name, list]) => `  '${name}': ${JSON.stringify(list)},`).join('\n')}\n  'broken.pptx': new Error('not a ZIP file'),\n  'old.ppt': new Error('old Office format, or protected with a password'),\n};\n`);
+writeFileSync(join(out, 'expected.js'), `// SPDX-License-Identifier: GPL-3.0-or-later\n// Written by make.js\nexport const EXPECTED = {\n${Object.entries(entries).map(([name, list]) => `  '${name}': ${JSON.stringify(list)},`).join('\n')}\n  'broken.pptx': new Error('not a ZIP file'),\n  'old.ppt': new Error('old Office format, or protected with a password'),\n};\n// What each color of the documents with known colors weighs\nexport const USED = ${JSON.stringify(used, null, 2)};\n`);
 rmSync(box, { recursive: true });
