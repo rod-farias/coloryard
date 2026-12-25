@@ -41,8 +41,8 @@ file...` lists those of any file.
   text, as a dark theme swaps them.
 - `used.js` counts uses: 3 for a fill, 2 for each paragraph of text and 1 for a line. It
   follows styles, layouts, slide masters and table styles, as most colors are not written
-  where they are seen. A theme color made lighter or darker counts as its base color. In
-  Excel, a color counts by the root of its number of cells. It reads up to 8 MB of each
+  where they are seen. A theme color made lighter or darker counts as it is seen, with
+  the formula of each program (`shades.js`), and says so: `accent2 lighter`. In Excel, a color counts by the root of its number of cells. It reads up to 8 MB of each
   part and 40 MB in all, and says when it left something out.
 - Not read: pictures, translucent colors (under 50 %), conditional formats, WordArt and
   shapes in the old VML format, and the newest kinds of charts (such as waterfall).
@@ -73,6 +73,13 @@ of the list is in the document, except one that could not be found: the outline,
 width, of a filled shape. Such outlines are no longer counted.
 
 **Used colors, in Word and Excel files saved by Microsoft Office:** to be tried.
+
+**Shades of the theme, on Linux (2026-12-25):** in a workbook of the maintainer saved by
+Excel, `#DA9694` was missing: the file says "accent 2, 40 % lighter", and the list showed
+the base color, as first decided. Now it shows the shade. The formula for Excel gives
+that color exactly, and 27 of 30 shades of the Office 2007 theme as remembered, not
+measured; the other three are off by two units at most. For Word, the color saved
+beside the shade is used.
 
 ## What we learned
 

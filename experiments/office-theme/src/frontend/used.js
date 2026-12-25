@@ -2,7 +2,8 @@
 //
 // Finds the colors that an Office file really uses in backgrounds, shapes, tables,
 // charts and text, given directly or through its theme, the most used first. A theme
-// color made lighter or darker counts as its base color. Pictures are not read.
+// color made lighter or darker counts as it is seen. Pictures are not read.
+import { drawingShade, excelShade, shadeName, wordShade } from './shades.js';
 import { SLOTS, allRelated, attributes, openOffice, related, schemeOf } from './theme.js';
 
 const FILL = 3, TEXT = 2, LINE = 1; // what a use is worth, as in style sheets
@@ -41,7 +42,8 @@ function* all(node, names, skip = []) {
 const hexOf = (value) => (/^[0-9a-f]{6}$/i.test(value ?? '') ? '#' + value.toLowerCase() : null);
 const isOn = (value) => value === '1' || value === 'true' || value === 'on';
 
-// --- The count. A color is { hex, from }, where from is a slot of the theme or 'direct'.
+// --- The count. A color is { hex, from }, where from is a slot of the theme, such as
+// 'accent2' or 'accent2 lighter', or 'direct'.
 
 class Count {
   colors = new Map();
@@ -57,6 +59,7 @@ class Count {
   // Several colors for one use, as in a gradient, share its weight.
   addAll(colors, weight, kind) { for (const color of colors) this.add(color, weight / colors.length, kind); }
 }
+const shaded = (color, change) => { const hex = change(color.hex); return { hex, from: shadeName(color.from, color.hex, hex) }; };
 const direct = (hex) => (hex ? { hex, from: 'direct' } : null);
 
 // --- DrawingML: the shapes, tables and charts of the three programs
@@ -77,9 +80,9 @@ class Drawing {
     const found = node?.children.find(({ name }) => COLORS.includes(name));
     if (!found || Number(child(found, 'alpha')?.attrs.val ?? 100000) < MIN_ALPHA) return null;
     const { val, lastClr } = found.attrs;
-    if (found.name === 'schemeClr') return this.slot(val);
-    if (found.name === 'prstClr') return direct(PRESET[val]);
-    return direct(hexOf(found.name === 'sysClr' ? lastClr : val));
+    const base = found.name === 'schemeClr' ? this.slot(val) : direct(found.name === 'prstClr' ? PRESET[val] : hexOf(found.name === 'sysClr' ? lastClr : val));
+    const changes = found.children.map(({ name, attrs }) => [name, Number(attrs.val)]);
+    return base && shaded(base, (hex) => drawingShade(hex, changes));
   }
   // The colors that a node such as spPr fills with, or null when it does not say.
   fill(props) {
@@ -216,10 +219,11 @@ const MARKERS = { black: '#000000', white: '#ffffff', red: '#ff0000', green: '#0
 async function document(read, main, count) {
   const theme = await read.theme(main) ?? {}, drawing = new Drawing(count, theme);
   const slot = (name) => { const at = WORD_SLOTS[name] ?? name; return theme[at] ? { hex: theme[at], from: at } : null; };
-  const colorOf = (node) => node && (slot(node.attrs.themeColor) ?? (node.attrs.val === 'auto' ? direct('#000000') : direct(hexOf(node.attrs.val))));
+  const themed = (name, tint, shade, written) => { const base = slot(name); return base && shaded(base, (hex) => wordShade(hex, { tint, shade }, hexOf(written))); };
+  const colorOf = (node) => node && (themed(node.attrs.themeColor, node.attrs.themeTint, node.attrs.themeShade, node.attrs.val) ?? (node.attrs.val === 'auto' ? direct('#000000') : direct(hexOf(node.attrs.val))));
   const shading = (props) => {
     const node = child(props, 'shd');
-    if (node) count.add(slot(node.attrs.themeFill) ?? direct(hexOf(node.attrs.fill)), FILL, 'fill');
+    if (node) count.add(themed(node.attrs.themeFill, node.attrs.themeFillTint, node.attrs.themeFillShade, node.attrs.fill) ?? direct(hexOf(node.attrs.fill)), FILL, 'fill');
   };
   const stylesPath = await related(read.zip, main, 'styles'), sheet = child(stylesPath && await read(stylesPath), 'styles');
   const styles = new Map((sheet?.children ?? []).filter(({ name }) => name === 'style').map((style) => [style.attrs.styleId, style]));
@@ -260,7 +264,7 @@ async function document(read, main, count) {
   for (const path of [main, ...await allRelated(read.zip, main, 'header'), ...await allRelated(read.zip, main, 'footer')]) {
     const root = await read(path);
     for (const node of all(root, ['background', 'tbl', 'tcPr', 'p', 'wsp'])) {
-      if (node.name === 'background') count.add(slot(node.attrs.themeColor) ?? direct(hexOf(node.attrs.color)), FILL, 'background');
+      if (node.name === 'background') count.add(themed(node.attrs.themeColor, node.attrs.themeTint, node.attrs.themeShade, node.attrs.color) ?? direct(hexOf(node.attrs.color)), FILL, 'background');
       else if (node.name === 'tbl') table(node);
       else if (node.name === 'tcPr') shading(node);
       else if (node.name === 'p') paragraph(node);
@@ -285,8 +289,8 @@ async function workbook(read, main, count) {
   const stylesPath = await related(read.zip, main, 'styles'), sheet = child(stylesPath && await read(stylesPath), 'styleSheet');
   const custom = child(sheet, 'colors', 'indexedColors')?.children.map(({ attrs }) => attrs.rgb.slice(-6));
   const colorOf = (node) => {
-    const { rgb, theme: number, indexed } = node?.attrs ?? {};
-    if (number !== undefined) return slot(EXCEL_SLOTS[number]);
+    const { rgb, theme: number, indexed, tint } = node?.attrs ?? {}, base = slot(EXCEL_SLOTS[number]);
+    if (number !== undefined) return base && shaded(base, (hex) => excelShade(hex, Number(tint ?? 0)));
     if (indexed !== undefined) return direct(hexOf(indexed < 64 ? custom?.[indexed] ?? INDEXED[indexed < 8 ? indexed : indexed - 8] : null));
     return direct(hexOf(rgb?.slice(-6)));
   };

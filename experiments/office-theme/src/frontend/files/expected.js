@@ -18,7 +18,8 @@ export const EXPECTED = {
 export const USED = {
   "used.pptx": {
     "#e63946": 8,
-    "#7b2cbf": 4,
+    "#7b2cbf": 3,
+    "#591d8c": 1,
     "#cf840d": 3,
     "#2a9d8f": 3,
     "#112233": 3,
@@ -26,7 +27,7 @@ export const USED = {
     "#0b6e4f": 2
   },
   "used.docx": {
-    "#7b2cbf": 4,
+    "#5c218f": 4,
     "#000000": 2,
     "#e63946": 5,
     "#ffff00": 3,
@@ -35,7 +36,7 @@ export const USED = {
     "#2a9d8f": 2
   },
   "used.xlsx": {
-    "#7b2cbf": 6,
+    "#ae78e0": 6,
     "#e63946": 4,
     "#008000": 3,
     "#000000": 2,

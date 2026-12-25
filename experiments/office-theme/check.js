@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The used colors, in Node:   node check.js [files]
-// Without files, it checks the samples whose colors are known.
+// Without files, it checks the samples whose colors are known, and one shade seen in Excel.
 import { openAsBlob } from 'node:fs';
 import { USED } from './src/frontend/files/expected.js';
+import { excelShade } from './src/frontend/shades.js';
 import { readUsed } from './src/frontend/used.js';
 
+const seen = excelShade('#c0504d', 0.39997558519241921);
+if (seen !== '#da9694') { console.log('WRONG shade of Excel: ' + seen); process.exitCode = 1; }
 const files = process.argv.slice(2), sorted = (weights) => JSON.stringify(Object.entries(weights).sort());
 for (const path of files.length ? files : Object.keys(USED).map((name) => new URL('src/frontend/files/' + name, import.meta.url).pathname)) {
   const start = performance.now(), { used, cut } = await readUsed(await openAsBlob(path)), ms = (performance.now() - start).toFixed(0);

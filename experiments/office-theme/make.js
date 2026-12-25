@@ -126,10 +126,11 @@ writeFileSync(join(out, 'used.xlsx'), pack([
   ['xl/worksheets/_rels/sheet1.xml.rels', rels([['table', '../tables/table1.xml']])],
   ['xl/tables/table1.xml', '<table><tableColumns count="4"/><tableStyleInfo name="TableStyleMedium3" showRowStripes="1"/></table>'],
 ]));
+// The shades of accent 1: half the light, 25 % darker and 40 % lighter.
 const used = {
-  'used.pptx': { '#e63946': 8, [accent1]: 4, [accent2]: 3, '#2a9d8f': 3, '#112233': 3, '#ffffff': 5, [accent3]: 2 },
-  'used.docx': { [accent1]: 4, '#000000': 2, '#e63946': 5, '#ffff00': 3, [accent2]: 3, '#ffffff': 2, '#2a9d8f': 2 },
-  'used.xlsx': { [accent1]: 6, '#e63946': 4, '#008000': 3, '#000000': 2, [accent2]: 6 },
+  'used.pptx': { '#e63946': 8, [accent1]: 3, '#591d8c': 1, [accent2]: 3, '#2a9d8f': 3, '#112233': 3, '#ffffff': 5, [accent3]: 2 },
+  'used.docx': { '#5c218f': 4, '#000000': 2, '#e63946': 5, '#ffff00': 3, [accent2]: 3, '#ffffff': 2, '#2a9d8f': 2 },
+  'used.xlsx': { '#ae78e0': 6, '#e63946': 4, '#008000': 3, '#000000': 2, [accent2]: 6 },
 };
 writeFileSync(join(out, 'broken.pptx'), readFileSync(join(out, 'libreoffice.pptx')).subarray(0, 3000));
 writeFileSync(join(out, 'old.ppt'), Buffer.from('d0cf11e0a1b11ae10000', 'hex'));
