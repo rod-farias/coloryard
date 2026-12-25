@@ -233,7 +233,10 @@ async function document(read, main, count) {
     for (let style = styles.get(id); style && !list.includes(style); style = styles.get(child(style, 'basedOn')?.attrs.val)) list.push(style);
     return list;
   };
-  const styled = (id, path) => chain(id).map((style) => child(style, ...path)).find(Boolean);
+  // In a table style, a path can begin with the type of one of its parts, such as firstRow.
+  const step = (style, [name, ...rest]) => { const part = style.children.find((other) => other.name === 'tblStylePr' && other.attrs.type === name); return part ? child(part, ...rest) : child(style, name, ...rest); };
+  const styled = (id, path) => chain(id).map((style) => step(style, path)).find(Boolean);
+  const inTable = new Map(); // the color that a table style gives to a paragraph
   const defaults = colorOf(child(sheet, 'docDefaults', 'rPrDefault', 'rPr', 'color')) ?? slot('text1') ?? direct('#000000');
 
   const table = (node) => {
@@ -244,7 +247,25 @@ async function document(read, main, count) {
       for (const part of style.children) {
         if (part.name !== 'tblStylePr' || !shown[part.attrs.type]) continue;
         shading(child(part, 'tcPr'));
-        count.add(colorOf(child(part, 'rPr', 'color')), TEXT, 'text');
+      }
+    }
+    // The text of each cell takes the color of the style, unless it has one of its own.
+    // The last part that has a color wins.
+    const text = (type) => colorOf(styled(child(props, 'tblStyle')?.attrs.val, type ? [type, 'rPr', 'color'] : ['rPr', 'color']));
+    const on = (name, bit) => (look[name] ? isOn(look[name]) : Boolean(bits & bit));
+    const [first, last, left, right] = [on('firstRow', 0x20), on('lastRow', 0x40), on('firstColumn', 0x80), on('lastColumn', 0x100)];
+    const rows = [...all(node, ['tr'], ['tbl'])];
+    for (const [y, row] of rows.entries()) {
+      const cells = [...all(row, ['tc'], ['tbl'])];
+      for (const [x, cell] of cells.entries()) {
+        const parts = [null];
+        if (shown.band1Horz) parts.push((y - (first ? 1 : 0)) % 2 ? 'band2Horz' : 'band1Horz');
+        if (last && y === rows.length - 1) parts.push('lastRow');
+        if (first && y === 0) parts.push('firstRow');
+        if (right && x === cells.length - 1) parts.push('lastCol');
+        if (left && x === 0) parts.push('firstCol');
+        const color = parts.reduce((found, type) => text(type) ?? found, null);
+        if (color) for (const paragraph of all(cell, ['p'], ['tbl', 'txbxContent'])) inTable.set(paragraph, color);
       }
     }
   };
@@ -254,7 +275,7 @@ async function document(read, main, count) {
     if (runs.length) shading(child(props, 'shd') ? props : styled(id, ['pPr', 'shd']) && { children: [styled(id, ['pPr', 'shd'])] });
     for (const run of runs) {
       const own = child(run, 'rPr');
-      const color = colorOf(child(own, 'color') ?? styled(child(own, 'rStyle')?.attrs.val, ['rPr', 'color']) ?? styled(id, ['rPr', 'color'])) ?? defaults;
+      const color = colorOf(child(own, 'color') ?? styled(child(own, 'rStyle')?.attrs.val, ['rPr', 'color']) ?? styled(id, ['rPr', 'color'])) ?? inTable.get(node) ?? defaults;
       if (color) seen.set(color.hex, color);
       shading(own);
       count.add(direct(MARKERS[child(own, 'highlight')?.attrs.val]), FILL, 'highlight');
@@ -298,28 +319,58 @@ async function workbook(read, main, count) {
   const fonts = items('fonts').map((font) => colorOf(child(font, 'color')) ?? slot('dk1'));
   const fills = items('fills').map((fill) => {
     const pattern = child(fill, 'patternFill');
-    if (pattern) return pattern.attrs.patternType === 'solid' ? [colorOf(child(pattern, 'fgColor'))].filter(Boolean) : [];
+    if (pattern) {
+      const kind = pattern.attrs.patternType ?? 'none', names = kind === 'none' ? [] : kind === 'solid' ? ['fgColor'] : ['fgColor', 'bgColor'];
+      return names.map((name) => colorOf(child(pattern, name))).filter(Boolean);
+    }
     return [...all(fill, ['stop'])].map((stop) => colorOf(child(stop, 'color'))).filter(Boolean);
   });
-  const formats = items('cellXfs').map(({ attrs }) => ({ text: fonts[attrs.fontId], fill: fills[attrs.fillId] ?? [] }));
+  // The colors of the sides of a cell, each once. Automatic ones, black, are left out.
+  const borders = items('borders').map((border) => [...new Map(border.children
+    .filter(({ attrs }) => (attrs.style ?? 'none') !== 'none').map((side) => colorOf(child(side, 'color'))).filter(Boolean).map((color) => [color.hex, color])).values()]);
+  const formats = items('cellXfs').map(({ attrs }) => ({ text: fonts[attrs.fontId], fill: fills[attrs.fillId] ?? [], border: borders[attrs.borderId] ?? [] }));
+
+  // The color of the headings in the styles of Excel, which are not in the file: measured
+  // in Excel in its 60 styles. Null is the usual color.
+  const headingOf = (name) => {
+    const [, tone, digits] = /^TableStyle(Light|Medium|Dark)(\d+)$/.exec(name ?? '') ?? [], number = Number(digits);
+    if (tone === 'Dark' || (tone === 'Medium' && number <= 21) || (tone === 'Light' && number >= 8 && number <= 14)) return slot('lt1');
+    const accent = tone === 'Light' && number >= 2 && number <= 7 ? slot('accent' + (number - 1)) : null;
+    return accent && shaded(accent, (hex) => excelShade(hex, -0.249977111117893));
+  };
+  const letters = (column) => (column > 0 ? letters(Math.floor((column - 1) / 26)) + String.fromCharCode(65 + (column - 1) % 26) : '');
+  const columnOf = (text) => [...text].reduce((sum, letter) => sum * 26 + letter.charCodeAt(0) - 64, 0);
+  // Gives to `headings`, by cell, the color of the headings of a table.
+  const addHeadings = (headings, table) => {
+    const [, left, top, right] = /^([A-Z]+)(\d+):([A-Z]+)\d+$/.exec(table?.attrs.ref ?? '') ?? [], color = headingOf(child(table, 'tableStyleInfo')?.attrs.name);
+    if (!left || !color || table.attrs.headerRowCount === '0') return;
+    for (let column = columnOf(left); column <= columnOf(right); column++) headings.set(letters(column) + top, color);
+  };
 
   // Of a table of ten thousand rows, one color does not count ten thousand times more
   // than that of its heading: the root of the number of cells.
   const cells = (color, number, weight, kind) => count.add(color, weight * Math.sqrt(number), kind, number);
   for (const path of await allRelated(read.zip, main, 'worksheet')) {
-    const xml = await read.text(path), painted = new Map(), written = new Map();
+    const xml = await read.text(path), painted = new Map(), written = new Map(), lined = new Map(), headings = new Map(), tables = [];
+    for (const part of await allRelated(read.zip, path, 'table')) tables.push(child(await read(part), 'table'));
+    for (const table of tables) addHeadings(headings, table);
     const more = (map, color, number = 1) => { if (color) map.set(color.hex, { color, number: (map.get(color.hex)?.number ?? 0) + number }); };
     for (const [, rest, next] of xml.matchAll(/<(?:\w+:)?c(\s[^>]*)?>(?=(<(?:\w+:)?(?:v|is|f)\b)?)/g)) {
       const format = formats[/\ss="(\d+)"/.exec(rest ?? '')?.[1] ?? 0];
       for (const color of format?.fill ?? []) more(painted, color);
-      if (next && !rest?.endsWith('/')) more(written, format?.text);
+      for (const color of format?.border ?? []) more(lined, color);
+      if (!next || rest?.endsWith('/')) continue;
+      // A color given to the cell goes before that of the table.
+      const heading = headings.size && (!format?.text || format.text.hex === fonts[0]?.hex) ? headings.get(/\sr="([A-Z]+\d+)"/.exec(rest ?? '')?.[1]) : null;
+      more(written, heading || format?.text);
     }
     for (const { color, number } of painted.values()) cells(color, number, FILL, 'fill');
     for (const { color, number } of written.values()) cells(color, number, TEXT, 'text');
+    for (const { color, number } of lined.values()) cells(color, number, LINE, 'line');
     count.add(colorOf({ attrs: attributes(xml.match(/<(?:\w+:)?tabColor\s([^>]*)>/)?.[1] ?? '') }), LINE, 'tab');
 
-    for (const part of await allRelated(read.zip, path, 'table')) {
-      const table = child(await read(part), 'table'), info = child(table, 'tableStyleInfo');
+    for (const table of tables) {
+      const info = child(table, 'tableStyleInfo');
       // The styles of Excel are not in the file. They come in rows of seven: one without
       // color and one for each accent; the last dark ones take the accents two by two.
       const [, tone, number] = /^TableStyle(Light|Medium|Dark)(\d+)$/.exec(info?.attrs.name ?? '') ?? [];

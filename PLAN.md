@@ -144,7 +144,7 @@ The code is disposable.
 
 To be chosen with the maintainer. Proposed, in this order:
 
-1. Office themes: reading the theme colors of `.pptx`, `.potx`, `.thmx`, `.docx` and `.xlsx` in **From a file**, after an experiment on whether WebKitGTK and WebView2 can unzip them (DecompressionStream). It works in both (2026-12-25). The theme leaves out the colors given directly to text, backgrounds and shapes, so the experiment also lists the colors really used, the most important first (approved on 2026-12-25); that list is to be tried on Windows with files of Microsoft Office. See `experiments/office-theme/`.
+1. Office themes: reading the theme colors of `.pptx`, `.potx`, `.thmx`, `.docx` and `.xlsx` in **From a file**, after an experiment on whether WebKitGTK and WebView2 can unzip them (DecompressionStream). It works in both (2026-12-25). The theme leaves out the colors given directly to text, backgrounds and shapes, so the experiment also lists the colors really used, the most important first (approved on 2026-12-25). Tried on Windows with files of Microsoft Office, simple and complex, the same day: it agrees with what Office shows, after three corrections; the README of the experiment lists what is not read. The design in the app is still to be proposed. See `experiments/office-theme/`.
 2. Palette files in **From a file**: `.gpl`, `.ase`, `.soc` and JSON tokens.
 
 Not recommended for now: reading the colors of a website from its address.

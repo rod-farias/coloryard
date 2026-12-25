@@ -19,20 +19,28 @@ function fromHsl({ h, s, l }) {
 const lightness = (hex, change) => { const hsl = toHsl(hex); return fromHsl({ ...hsl, l: clamp(change(hsl.l)) }); };
 
 // Shapes, charts and slides: a list of [name, value], applied in order, such as
-// ['lumMod', 60000], ['lumOff', 40000].
+// ['lumMod', 60000], ['lumOff', 40000]. The colorful SmartArt goes from one accent to
+// another with hueOff, in 60,000ths of a degree, and satOff.
 const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const curved = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
 const light = (hex, change) => toHex(channels(hex).map((v) => curved(change(linear(v / 255))) * 255));
+const HSL_CHANGES = {
+  lumMod: (hsl, part) => ({ ...hsl, l: clamp(hsl.l * part) }),
+  lumOff: (hsl, part) => ({ ...hsl, l: clamp(hsl.l + part) }),
+  satMod: (hsl, part) => ({ ...hsl, s: clamp(hsl.s * part) }),
+  satOff: (hsl, part) => ({ ...hsl, s: clamp(hsl.s + part) }),
+  hueOff: (hsl, part) => ({ ...hsl, h: (((hsl.h + part / 216) % 1) + 1) % 1 }), // a turn is 21,600,000
+};
 export function drawingShade(hex, changes) {
+  let hsl = null; // kept between changes, so as not to round at each one
   for (const [name, value] of changes) {
     const part = value / 100000;
-    if (name === 'lumMod') hex = lightness(hex, (l) => l * part);
-    else if (name === 'lumOff') hex = lightness(hex, (l) => l + part);
-    else if (name === 'satMod') { const hsl = toHsl(hex); hex = fromHsl({ ...hsl, s: clamp(hsl.s * part) }); }
-    else if (name === 'shade') hex = light(hex, (v) => v * part);
-    else if (name === 'tint') hex = light(hex, (v) => v * part + 1 - part);
+    if (HSL_CHANGES[name]) { hsl = HSL_CHANGES[name](hsl ?? toHsl(hex), part); continue; }
+    if (name !== 'shade' && name !== 'tint') continue;
+    if (hsl) { hex = fromHsl(hsl); hsl = null; }
+    hex = light(hex, name === 'shade' ? (v) => v * part : (v) => v * part + 1 - part);
   }
-  return hex;
+  return hsl ? fromHsl(hsl) : hex;
 }
 
 // Word: tint and shade are two hexadecimal digits. `written` is the color that Word

@@ -28,8 +28,8 @@ Below the theme come the colors used, up to 24, each with the number of uses, wh
 text, line, table, chart...) and whether it comes from a slot of the theme or is `direct`.
 Compare them with what you see in the document.
 
-`node check.js` checks the used colors of the three samples in Node, and `node check.js
-file...` lists those of any file.
+`node check.js` checks in Node the used colors of the three samples and some shades seen in
+Office, and `node check.js file...` lists the used colors of any file.
 
 `node make.js` writes the samples again; it needs LibreOffice and `unzip`.
 
@@ -42,10 +42,15 @@ file...` lists those of any file.
 - `used.js` counts uses: 3 for a fill, 2 for each paragraph of text and 1 for a line. It
   follows styles, layouts, slide masters and table styles, as most colors are not written
   where they are seen. A theme color made lighter or darker counts as it is seen, with
-  the formula of each program (`shades.js`), and says so: `accent2 lighter`. In Excel, a color counts by the root of its number of cells. It reads up to 8 MB of each
-  part and 40 MB in all, and says when it left something out.
+  the formula of each program (`shades.js`), and says so: `accent2 lighter`. In Excel, a color
+  counts by the root of its number of cells. The table styles of Excel are not in the
+  file: the color of their headings was measured in its 60 styles. It reads up to 8 MB of
+  each part and 40 MB in all, and says when it left something out.
 - Not read: pictures, translucent colors (under 50 %), conditional formats, WordArt and
-  shapes in the old VML format, and the newest kinds of charts (such as waterfall).
+  shapes in the old VML format, and the newest kinds of charts (such as waterfall). Of the
+  table styles of Excel, neither the bands of the rows nor the text under the headings; of
+  those of Word, neither the fill of the first column nor the borders. Of a chart, only the
+  series: not its titles, axes and grid, usually gray.
 
 ## Results
 
@@ -65,14 +70,29 @@ tried was not noted.
 right, in Node and in the window, in under 30 ms. A presentation of Coloryard gives the
 same list before and after LibreOffice writes it again. In six templates of LibreOffice
 saved as `.pptx`, the list agrees with what is seen, except as noted below. A sheet of
-800,000 cells takes 0.2 s in Node, but only its first 8 MB are read. SmartArt, tables in
-slides and shapes in Word and Excel have not been tried with a real file.
+800,000 cells takes 0.2 s in Node, but only its first 8 MB are read.
 
 **Used colors, on a presentation from the web (2026-12-25), by the maintainer:** every color
 of the list is in the document, except one that could not be found: the outline, of no
 width, of a filled shape. Such outlines are no longer counted.
 
-**Used colors, in Word and Excel files saved by Microsoft Office:** to be tried.
+**Used colors, with Microsoft Office on Windows (2026-12-25):** three files of the
+maintainer, one of each program, and three made with Office itself for this, with SmartArt,
+charts, tables, gradients, patterns, groups and shapes. The window and Node give the same
+lists, in about 0.2 s at most.
+
+- Checked against the pixels that PowerPoint paints, the cells that Excel shows and the PDF
+  of Word. For the Word file of the maintainer, only against the text of the file.
+- Three mistakes were found and corrected. A colorful SmartArt gave greens that are not
+  there, as `hueOff` and `satOff` were not applied; now its colors are exact. Patterns and
+  borders of Excel cells were missing. The headings of tables in Word and Excel, white by
+  the style of the table, counted as black.
+- After the corrections, the only colors found missing are those under “Not read” and an
+  outline of no width, which PowerPoint does draw, as a hair.
+- Not tried: WordArt, other layouts of SmartArt, and other kinds of charts than columns,
+  pie, line and waterfall. The corrections and the new samples have not been run on Linux.
+  The three `used` samples were written on Windows by the code of `make.js`, without its
+  LibreOffice part.
 
 **Shades of the theme, on Linux (2026-12-25):** in a workbook of the maintainer saved by
 Excel, `#DA9694` was missing: the file says "accent 2, 40 % lighter", and the list showed
@@ -92,6 +112,9 @@ beside the shade is used.
   recognize the standard themes and say so.
 - The theme is not enough: colors given directly to text, backgrounds or shapes, outside
   the theme, are not in it. Seen by the maintainer; hence the list of used colors.
+- Black and white usually go first: in a long Word document, black weighs 1198 and the next
+  color 15. The app could take them apart, as text and background, and make the palette
+  with the others.
 - Files protected with a password and the old formats (`.ppt`, `.doc`, `.xls`) begin
   alike and are not ZIP files. They cannot be read, but they can be told apart from a
   broken file.

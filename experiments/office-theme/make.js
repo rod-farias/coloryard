@@ -86,7 +86,9 @@ writeFileSync(join(out, 'used.pptx'), pack([
   ['ppt/theme/theme1.xml', theme],
   ['ppt/slideMasters/_rels/slideMaster1.xml.rels', rels([['theme', '../theme/theme1.xml']])],
   ['ppt/slideLayouts/_rels/slideLayout1.xml.rels', rels([['slideMaster', '../slideMasters/slideMaster1.xml']])],
-  ['ppt/slides/_rels/slide1.xml.rels', rels([['slideLayout', '../slideLayouts/slideLayout1.xml'], ['chart', '../charts/chart1.xml']])],
+  ['ppt/slides/_rels/slide1.xml.rels', rels([['slideLayout', '../slideLayouts/slideLayout1.xml'], ['chart', '../charts/chart1.xml'], ['diagramDrawing', '../diagrams/drawing1.xml']])],
+  // A piece of a colorful SmartArt, as PowerPoint writes it: it paints #14b8b7.
+  ['ppt/diagrams/drawing1.xml', '<dsp:drawing><dsp:spTree><dsp:sp><dsp:spPr><a:solidFill><a:srgbClr val="196B24"><a:hueOff val="3087872"/><a:satOff val="18534"/><a:lumOff val="14119"/><a:alphaOff val="0"/></a:srgbClr></a:solidFill></dsp:spPr></dsp:sp></dsp:spTree></dsp:drawing>'],
   // A background, a band that every slide shows, and the color of the titles.
   ['ppt/slideMasters/slideMaster1.xml', slides('sldMaster', `<p:bg><p:bgPr>${slot('bg1')}</p:bgPr></p:bg><p:spTree>${shape(own('112233'))}${shape(own('ABCDEF'), line(own('ABCDEF'), 'Click to edit'), '<p:ph type="body"/>')}</p:spTree>`)
     + `<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2"/><p:txStyles><p:titleStyle><a:lvl1pPr><a:defRPr>${slot('accent3')}</a:defRPr></a:lvl1pPr></p:titleStyle></p:txStyles></p:sldMaster>`],
@@ -112,25 +114,28 @@ writeFileSync(join(out, 'used.docx'), pack([
   ['word/header1.xml', `<w:hdr><w:p>${run('<w:color w:val="2A9D8F"/>', 'Header')}</w:p></w:hdr>`],
   ['word/document.xml', `<w:document><w:body><w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr>${run('', 'A heading')}</w:p><w:p><w:pPr><w:pStyle w:val="Heading2"/></w:pPr>${run('', 'Another')}</w:p>
     <w:p>${run('', 'Plain, ')}${run('<w:color w:val="E63946"/><w:highlight w:val="yellow"/>', 'red')}${run('<w:color w:val="E63946"/>', ' and more red')}</w:p>
-    <w:tbl><w:tblPr><w:tblStyle w:val="Grid"/><w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0"/></w:tblPr><w:tr><w:tc><w:tcPr><w:shd w:fill="E63946"/></w:tcPr><w:p/></w:tc></w:tr></w:tbl></w:body></w:document>`],
+    <w:tbl><w:tblPr><w:tblStyle w:val="Grid"/><w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0"/></w:tblPr><w:tr><w:tc><w:tcPr><w:shd w:fill="E63946"/></w:tcPr><w:p>${run('', 'White by the style')}</w:p></w:tc><w:tc><w:p>${run('<w:color w:val="2A9D8F"/>', 'Its own')}</w:p></w:tc></w:tr><w:tr><w:tc><w:p>${run('', 'Plain')}</w:p></w:tc></w:tr></w:tbl></w:body></w:document>`],
 ]));
 writeFileSync(join(out, 'used.xlsx'), pack([
   ['_rels/.rels', rels([['officeDocument', 'xl/workbook.xml']])],
   ['xl/workbook.xml', '<workbook/>'],
   ['xl/_rels/workbook.xml.rels', rels([['worksheet', 'worksheets/sheet1.xml'], ['theme', 'theme/theme1.xml'], ['styles', 'styles.xml']])],
   ['xl/theme/theme1.xml', theme],
-  ['xl/styles.xml', '<styleSheet><fonts><font><color theme="1"/></font><font><color rgb="FFE63946"/></font></fonts><fills><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor theme="4" tint="0.4"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor indexed="17"/></patternFill></fill></fills>'
-    + '<cellStyleXfs><xf fontId="1" fillId="3"/></cellStyleXfs><cellXfs><xf fontId="0" fillId="0"/><xf fontId="1" fillId="2"/><xf fontId="0" fillId="3"/></cellXfs></styleSheet>'],
-  // Four painted cells with red text, one green without text and one plain.
-  ['xl/worksheets/sheet1.xml', `<worksheet><sheetData><row>${[1, 2, 3, 4].map((n) => `<c r="A${n}" s="1"><v>${n}</v></c>`).join('')}<c r="A5" s="2"/><c r="A6"><v>6</v></c></row></sheetData></worksheet>`],
+  ['xl/styles.xml', '<styleSheet><fonts><font><color theme="1"/></font><font><color rgb="FFE63946"/></font></fonts><fills><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor theme="4" tint="0.4"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor indexed="17"/></patternFill></fill><fill><patternFill patternType="lightGray"><fgColor rgb="FF880E4F"/><bgColor rgb="FFF8BBD0"/></patternFill></fill></fills>'
+    + '<borders><border><left/></border><border><left style="thin"><color rgb="FF827717"/></left><right style="thin"><color rgb="FF827717"/></right><top style="thin"><color auto="1"/></top><bottom><color rgb="FFABCDEF"/></bottom></border></borders>'
+    + '<cellStyleXfs><xf fontId="1" fillId="3"/></cellStyleXfs><cellXfs><xf fontId="0" fillId="0"/><xf fontId="1" fillId="2"/><xf fontId="0" fillId="3"/><xf fontId="0" fillId="4"/><xf fontId="0" fillId="0" borderId="1"/></cellXfs></styleSheet>'],
+  // Four painted cells with red text, one green without text and one plain. Below, one with
+  // a pattern, one with borders and four headings of a table, one with red text of its own.
+  ['xl/worksheets/sheet1.xml', `<worksheet><sheetData><row>${[1, 2, 3, 4].map((n) => `<c r="A${n}" s="1"><v>${n}</v></c>`).join('')}<c r="A5" s="2"/><c r="A6"><v>6</v></c></row><row><c r="A7" s="3"/><c r="B7" s="4"/></row><row><c r="Z9"><v>1</v></c><c r="AA9"><v>2</v></c><c r="AB9"><v>3</v></c><c r="AC9" s="1"><v>4</v></c></row></sheetData></worksheet>`],
   ['xl/worksheets/_rels/sheet1.xml.rels', rels([['table', '../tables/table1.xml']])],
-  ['xl/tables/table1.xml', '<table><tableColumns count="4"/><tableStyleInfo name="TableStyleMedium3" showRowStripes="1"/></table>'],
+  ['xl/tables/table1.xml', '<table ref="Z9:AC12"><tableColumns count="4"/><tableStyleInfo name="TableStyleMedium3" showRowStripes="1"/></table>'],
 ]));
 // The shades of accent 1: half the light, 25 % darker and 40 % lighter.
 const used = {
-  'used.pptx': { '#e63946': 8, [accent1]: 3, '#591d8c': 1, [accent2]: 3, '#2a9d8f': 3, '#112233': 3, '#ffffff': 5, [accent3]: 2 },
-  'used.docx': { '#5c218f': 4, '#000000': 2, '#e63946': 5, '#ffff00': 3, [accent2]: 3, '#ffffff': 2, '#2a9d8f': 2 },
-  'used.xlsx': { '#ae78e0': 6, '#e63946': 4, '#008000': 3, '#000000': 2, [accent2]: 6 },
+  'used.pptx': { '#e63946': 8, [accent1]: 3, '#591d8c': 1, [accent2]: 3, '#2a9d8f': 3, '#112233': 3, '#ffffff': 5, [accent3]: 2, '#14b8b7': 3 },
+  'used.docx': { '#5c218f': 4, '#000000': 4, '#e63946': 5, '#ffff00': 3, [accent2]: 3, '#ffffff': 2, '#2a9d8f': 4 },
+  // In Excel, by the root of the number of cells: five painted and with red text, three white.
+  'used.xlsx': { '#ae78e0': 3 * Math.sqrt(5), '#e63946': 2 * Math.sqrt(5), '#008000': 3, '#000000': 2, [accent2]: 6, '#ffffff': 2 * Math.sqrt(3), '#880e4f': 3, '#f8bbd0': 3, '#827717': 1 },
 };
 writeFileSync(join(out, 'broken.pptx'), readFileSync(join(out, 'libreoffice.pptx')).subarray(0, 3000));
 writeFileSync(join(out, 'old.ppt'), Buffer.from('d0cf11e0a1b11ae10000', 'hex'));
