@@ -12,7 +12,7 @@ export const MIXES = { soft: 'oklab', vivid: 'oklch' };
 export const DIRECTIONS = {
   right: ['linear', 'to right'],
   down: ['linear', 'to bottom'],
-  diagonal: ['linear', 'to bottom right'],
+  diagonal: ['linear', '135deg'], // not `to bottom right`, whose angle depends on the shape: Office has a fixed one
   center: ['radial', 'circle'],
 };
 

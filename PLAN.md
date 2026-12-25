@@ -147,8 +147,7 @@ Not recommended for now: reading the colors of a website from its address.
 
 Pending:
 
-- **The diagonal gradient in PowerPoint** does not have the angle of the app; see “Tests on Wayland up to 0.20.0”.
-- **On Wayland with two monitors**, the eyedropper may open on the one where the app is not; see there too.
+- **On Wayland with two monitors**, the eyedropper may open on the one where the app is not; see “Tests on Wayland up to 0.20.0”.
 - In PowerPoint, the presentation of a gradient: check 13 of DEVELOPMENT.md.
 - In the real Plasma, whether the app follows a dark theme of the system.
 - In GNOME, by hand: change the file several times with **Change the file**. Once, in the tests of 0.18.0, a file did not load; see there.
@@ -166,17 +165,18 @@ All the tests on Windows so far were in a QEMU virtual machine. Later, once the 
 
 ## Done: tests on Wayland up to 0.20.0
 
-By Claude on 2026-12-25, with `tools/wayland.sh`, in Plasma and GNOME, at 100 % unless noted, and with the export of a gradient to PowerPoint, which came after 0.20.0. Nothing was changed in the app. In both, unless noted:
+By Claude on 2026-12-25, with `tools/wayland.sh`, in Plasma and GNOME, at 100 % unless noted, and with the export of a gradient to PowerPoint, which came after 0.20.0. Only the diagonal was changed in the app. In both, unless noted:
 
 - **Gradient of a palette:** opening it, and going back with Esc to the same place. In Plasma at 150 %, in Spanish, also from the dark version and with the button of the bar.
 - **Gradient:** the view fits without a scroll bar, in English in Plasma and in Spanish in GNOME. The eyedropper gives the exact color in **From** and **To**. Copying a step, all of them and the CSS, and **Contrast** keeping its colors, only in Plasma.
-- **Gradient to PowerPoint:** the eight combinations of direction and mix are saved through the dialog. Those of Plasma, opened in LibreOffice, look as in the app, except for the diagonal.
+- **Gradient to PowerPoint:** the eight combinations of direction and mix are saved through the dialog. Those of Plasma, opened in LibreOffice, look as in the app, except for the diagonal, fixed later.
 - **Panel beside a color:** it opens at one side when it does not fit below, and in a very low window the page scrolls. Its first opening may take more than a second to show, as **Export…** does, without a graphics card.
 - **Left from 0.18.0:** an image without a background in the dark mockups. The dark `.oxt` installs with `unopkg`. In GNOME, dragging the area, the hue and a slider of the color picker.
 
+**Fixed: the diagonal**, approved by the maintainer. The app drew it with `to bottom right`, whose angle depends on the shape, and the presentation at 45°, so they differed in a wide shape. Now the app and the CSS have 45° too (`135deg`), which stays the same when the shape is stretched. Working out the angle of each shape was discarded for that reason, and `scaled="1"` because LibreOffice ignores it. Checked in Plasma and GNOME, and a test compares both angles.
+
 Found, and not fixed:
 
-- **The diagonal:** the app draws it from corner to corner (`to bottom right`), and the presentation at 45°, so they differ in a wide shape.
 - **Two monitors**, simulated: the colors are exact, in three clicks in each desktop, but the magnifier opens on the first monitor of the list. In Plasma the app was on the other one; in GNOME it was the secondary one, with the app on the main one.
 - **Dark theme of the system:** in GNOME the app follows the theme `Yaru-dark`, but not `color-scheme` alone. In Plasma it did not follow Breeze Dark, but that session does not have all of Plasma, so it proves nothing.
 

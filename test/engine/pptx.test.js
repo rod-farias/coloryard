@@ -153,6 +153,16 @@ test('a gradient is a fill in a shape and in a background, and its steps are bes
   }
 });
 
+test('a gradient has the same angle in CSS and in PowerPoint', () => {
+  const words = { 'to right': 90, 'to bottom': 180 };
+  for (const [direction, [kind, way]] of Object.entries(DIRECTIONS)) {
+    if (kind !== 'linear') continue;
+    const slide = texts(unzip(exportGradientPptx({ ...GRADIENT, direction }, { name: 'A', t: en, date: DATE }))).get('ppt/slides/slide1.xml');
+    // CSS counts from the top and Office from the right, both clockwise.
+    assert.equal(Number(slide.match(/<a:lin ang="(\d+)"/)[1]) / 60000 + 90, words[way] ?? parseFloat(way), direction);
+  }
+});
+
 test('mixed in RGB between its stops, the gradient looks the same', () => {
   for (const pair of [['#1f4e9e', '#f5b700'], ['#c2185b', '#2e7d32'], ['#ffffff', '#1f4e9e'], ['#1f4e9e', '#d9622b']]) for (const mix of Object.keys(MIXES)) {
     const [from, to] = pair.map(parseHex), spans = GRADIENT_STOPS - 1;
