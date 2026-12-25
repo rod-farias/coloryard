@@ -99,7 +99,7 @@ At each scale; how it looks on X11 is described in the “Done” sections of PL
 On Windows most of this was tried in the QEMU virtual machine: for 0.12.1 at 100, 125 and
 150 %, for 0.15.1 at 100 and 175 %, and for 0.16.0 the Office files. The
 limits of size of 0.16.0, the palette files of 0.17.0, the dark palettes of 0.18.0 and the
-gradients of 0.19.0 and 0.20.0, also in PowerPoint, were tried in the real window at 100 %.
+gradients of 0.19.0 to 0.21.0, also in PowerPoint, were tried in the real window at 100 %.
 See those sections of PLAN.md. Left there: other scales of the system.
 
 The full list is for Wayland, where most of it was tried for 0.15.3; see what is left in
@@ -159,7 +159,7 @@ that section of PLAN.md. A physical Windows PC waits for the first built `.exe`
 12. **The gradient of a palette** (0.20.0): **Gradient**, beside **Export…**, opens it with
    the main color and the accent, also from the dark version. The bar at the top and Esc go
    back to the same place of the palette.
-13. **A gradient in PowerPoint:** in **Gradient**, **PowerPoint…** saves a presentation, once
+13. **A gradient in PowerPoint** (0.21.0): in **Gradient**, **PowerPoint…** saves a presentation, once
    for each direction and mix. It opens without a repair message; the shape and the
    background of the second slide look as in the app; Format Shape shows 10 editable stops;
    and the shape keeps its colors when it is pasted in another presentation.

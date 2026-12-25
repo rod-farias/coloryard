@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-25): version 0.20.0 goes from one to five colors, an image, a style sheet, an Office file or a palette of another program to a saved palette, in a light and a dark version, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations, contrast and gradients, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1, 0.15.1 and 0.16.0 to 0.20.0 have been tried on Windows 11, and those under 0.15.3, 0.18.0 and “Tests on Wayland up to 0.20.0” on Wayland. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-25): version 0.21.0 goes from one to five colors, an image, a style sheet, an Office file or a palette of another program to a saved palette, in a light and a dark version, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations, contrast and gradients, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1, 0.15.1 and 0.16.0 to 0.21.0 have been tried on Windows 11, and those under 0.15.3, 0.18.0 and “Tests on Wayland up to 0.20.0” on Wayland. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -70,7 +70,7 @@ An Office color theme has 12 slots: two dark, two light, six accents and two for
 ### Later
 
 - **Palette families:** related palettes that share grays and status colors but have distinct main colors, so that one system is not confused with another. Optionally, a fixed corporate color. The data model should allow for this from the start.
-- Gradients of three or more colors, and exporting them (between two colors: done in 0.19.0)
+- Gradients of three or more colors, and exporting them to SVG (between two colors: done in 0.19.0, and to PowerPoint in 0.21.0)
 - Import colors from existing CSS or SVG files
 
 ### Gallery sources
@@ -161,9 +161,21 @@ Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its
 
 All the tests on Windows so far were in a QEMU virtual machine. Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
 
+## Done: a gradient in PowerPoint (0.21.0)
+
+In **Colors › Gradient**, **PowerPoint…** saves a presentation (`exportGradientPptx` in `engine/pptx.js`). The first slide has the gradient in a shape, to copy it or to take it with Format Painter, and its steps; the second one has it as its background. Office mixes in RGB, so the way between the two colors is written in 10 stops, the most that PowerPoint lets edit. They are fixed colors, so they stay the same in another presentation.
+
+The version also has the two things fixed after the tests on Wayland, described below: the diagonal at 45°, as in PowerPoint, and the eyedropper on the monitor of the app.
+
+**Windows 11 and PowerPoint, on 2026-12-25**, with nothing to fix. The eight presentations, one for each direction and mix, were saved through the dialog and opened in PowerPoint, with 10 stops of the right colors in the shape and in the background of the second slide. With one of them, the shape keeps its colors pasted in another presentation, and also inserted in another theme; with two, Format Painter takes the gradient. Two were looked at in LibreOffice, and look right.
+
+Tried again later, with the diagonal at 45°: the eight open in PowerPoint without a repair message; the shape and the background of the second slide differ from the app by 3 of 255 at most in each channel, compared at 640 points each; Format Shape shows the 10 stops; and the eight shapes keep their colors when they are pasted in another presentation.
+
+Not from Coloryard, and not explained: in this virtual machine PowerPoint sometimes pastes the shape as a picture, also a shape of its own. Copying it again works.
+
 ## Done: tests on Wayland up to 0.20.0
 
-By Claude on 2026-12-25, with `tools/wayland.sh`, in Plasma and GNOME, at 100 % unless noted, and with the export of a gradient to PowerPoint, which came after 0.20.0. Two things were changed in the app, the diagonal and the monitor of the eyedropper. In both, unless noted:
+By Claude on 2026-12-25, with `tools/wayland.sh`, in Plasma and GNOME, at 100 % unless noted, and with the export of a gradient to PowerPoint, which came in 0.21.0. Two things were changed in the app, the diagonal and the monitor of the eyedropper. In both, unless noted:
 
 - **Gradient of a palette:** opening it, and going back with Esc to the same place. In Plasma at 150 %, in Spanish, also from the dark version and with the button of the bar.
 - **Gradient:** the view fits without a scroll bar, in English in Plasma and in Spanish in GNOME. The eyedropper gives the exact color in **From** and **To**. Copying a step, all of them and the CSS, and **Contrast** keeping its colors, only in Plasma.
@@ -179,7 +191,7 @@ Found, and not fixed:
 
 - **Dark theme of the system:** in GNOME the app follows the theme `Yaru-dark`, but not `color-scheme` alone. In Plasma it did not follow Breeze Dark, but that session does not have all of Plasma, so it proves nothing.
 
-Not tried: real monitors. PowerPoint and Windows were tried apart, see 0.19.0 and 0.20.0.
+Not tried: real monitors. PowerPoint and Windows were tried apart, see 0.19.0 to 0.21.0.
 
 ## Done: the gradient of a palette (0.20.0)
 
@@ -190,12 +202,6 @@ A bar at the top, like the one for choosing a color, says which palette it is an
 Checked with `tools/offscreen.sh` on X11: going and coming back by mouse, Enter and Esc, both languages, the dark version, a page 946 px wide, and a saved palette with a long name at 120 DPI. Wayland was tried later, see above.
 
 **Windows 11, on 2026-12-25**, in the real window at 100 %, in Spanish, with nothing to fix: opening it from the light and the dark version, by mouse and with Enter; coming back with the button and Esc, to the same place and version; and the bar, which stays inside **Colors** and goes away on leaving.
-
-**A gradient in PowerPoint**, added after 0.20.0 and not in a version yet, tried on the same day. The eight presentations, one for each direction and mix, were saved through the dialog and opened in PowerPoint, with 10 stops of the right colors in the shape and in the background of the second slide. With one of them, the shape keeps its colors pasted in another presentation, and also inserted in another theme; with two, Format Painter takes the gradient. Two were looked at in LibreOffice, and look right.
-
-Tried again later, with the diagonal at 45°: the eight open in PowerPoint without a repair message; the shape and the background of the second slide differ from the app by 3 of 255 at most in each channel, compared at 640 points each; Format Shape shows the 10 stops; and the eight shapes keep their colors when they are pasted in another presentation.
-
-Not from Coloryard, and not explained: in this virtual machine PowerPoint sometimes pastes the shape as a picture, also a shape of its own. Copying it again works.
 
 ## Done: gradients (0.19.0)
 
@@ -211,7 +217,7 @@ Checked with `tools/offscreen.sh` on X11: both languages, at 96 and 120 DPI, the
 
 **Windows 11, on 2026-12-25**, in the real window at 100 %, with nothing to fix: both mixes in the four directions, 3, 5 and 9 steps, copying a step, all of them and the CSS, **Contrast** keeping its colors, the keyboard, the dark theme, both languages, and the eyedropper for **To**, exact in 4 of 4 points. It fits with no scroll bar, also from 125 to 200 %, simulated in WebView2. Once, `tinyjs dev` reloaded the page by itself while the eyedropper was tried; it did not happen again and is not explained.
 
-Left for later: three or more colors, and exporting to PowerPoint or SVG. The button in a palette came in 0.20.0.
+Left for later: three or more colors, and exporting to SVG. The button in a palette came in 0.20.0, and exporting to PowerPoint in 0.21.0.
 
 ## Done: the color panel and the border of the chosen color (0.18.1)
 
