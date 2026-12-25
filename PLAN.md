@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-25): version 0.19.0 goes from one to five colors, an image, a style sheet, an Office file or a palette of another program to a saved palette, in a light and a dark version, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations, contrast and gradients, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1, 0.15.1, 0.16.0, 0.17.0 and 0.18.0 have been tried on Windows 11, and those under 0.15.3 and 0.18.0 on Wayland. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-25): version 0.20.0 goes from one to five colors, an image, a style sheet, an Office file or a palette of another program to a saved palette, in a light and a dark version, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations, contrast and gradients, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1, 0.15.1, 0.16.0, 0.17.0 and 0.18.0 have been tried on Windows 11, and those under 0.15.3 and 0.18.0 on Wayland. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -161,6 +161,14 @@ Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its
 
 All the tests on Windows so far were in a QEMU virtual machine. Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
 
+## Done: the gradient of a palette (0.20.0)
+
+Design approved by the maintainer on 2026-12-25. A **Gradient** button beside **Export…**, in the colors of a palette or a proposal, opens **Colors › Gradient** from its main color to its accent, those of the version on show, light or dark. The direction, the mix and the steps stay as they were, and so does **Contrast**. The palette does not change.
+
+A bar at the top, like the one for choosing a color, says which palette it is and goes back to it, at the same height of the page; Esc does too. It stays while the person moves inside **Colors**, and goes away on leaving for **Palettes** or **My palettes**.
+
+Checked with `tools/offscreen.sh` on X11: going and coming back by mouse, Enter and Esc, both languages, the dark version, a page 946 px wide, and a saved palette with a long name at 120 DPI. Not tried: Windows and Wayland.
+
 ## Done: gradients (0.19.0)
 
 Design approved by the maintainer on 2026-12-25, after trying a sketch. A **Gradient** view in **Colors**, beside **Contrast** (`gradient-view.js`, with the colors worked out in `engine/gradient.js`):
@@ -173,7 +181,7 @@ Design approved by the maintainer on 2026-12-25, after trying a sketch. A **Grad
 
 Checked with `tools/offscreen.sh` on X11: both languages, at 96 and 120 DPI, the borders at 144 too, the dark theme, and copying. At 946 px wide the tabs take two lines and the view scrolls. Not tried: Windows, Wayland, the eyedropper in this view, and the border of the numbered colors.
 
-Left for later: a button in a palette that opens this view with its main color and accent, three or more colors, and exporting to PowerPoint or SVG.
+Left for later: three or more colors, and exporting to PowerPoint or SVG. The button in a palette came in 0.20.0.
 
 ## Done: the color panel and the border of the chosen color (0.18.1)
 

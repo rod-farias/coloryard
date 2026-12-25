@@ -156,6 +156,9 @@ that section of PLAN.md. A physical Windows PC waits for the first built `.exe`
 11. **Gradient** (0.19.0): in **Colors**, both mixes from `#1f4e9e` to `#d9622b`, the four
    directions, and copying a step, all of them and the CSS. Changing **To** does not change
    the colors of **Contrast**. The border of the chosen buttons is even on the four sides.
+12. **The gradient of a palette** (0.20.0): **Gradient**, beside **Export…**, opens it with
+   the main color and the accent, also from the dark version. The bar at the top and Esc go
+   back to the same place of the palette.
 
 ### Afterwards
 
