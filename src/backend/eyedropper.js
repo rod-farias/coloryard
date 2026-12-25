@@ -118,8 +118,17 @@ export function createEyedropper(app, {
     pick.region = screenRegion(pick.shot, pick.screen);
   }
 
+  // The monitor where the app is, asked before it hides, or undefined. `screenId` is not in
+  // the documentation of tinyjs, so it may be missing in another version.
+  async function appScreenId() {
+    try { return (await app.window('main').getState()).screenId; } catch (error) {
+      console.error('Could not tell the monitor of the app:', error);
+    }
+  }
+
   async function captureWithPortal(pick) {
     failAfter(pick, PORTAL_TIMEOUT_MS);
+    const screenId = await appScreenId();
     pick.shot = await portal.capture(async () => {
       if (pick !== current) throw new Error('Cancelled');
       app.hide({ app: false });
@@ -128,8 +137,9 @@ export function createEyedropper(app, {
     if (pick !== current) return;
     failAfter(pick, FREEZE_TIMEOUT_MS);
     const screens = await app.screens();
-    // Wayland does not tell where the pointer is, so it uses the main monitor.
-    pick.screen = screens.find((screen) => screen.primary) ?? screens[0];
+    // Wayland does not tell where the pointer is, so it uses the monitor of the app. Nor does
+    // it always tell which one is the main one.
+    pick.screen = screens.find((screen) => screen.id === screenId) ?? screens.find((screen) => screen.primary) ?? screens[0];
     pick.onlyScreen = screens.length === 1;
     pick.region = portalRegion(pngSize(await readStart(pick.shot.path)), screens, pick.screen);
   }

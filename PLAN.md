@@ -147,7 +147,6 @@ Not recommended for now: reading the colors of a website from its address.
 
 Pending:
 
-- **On Wayland with two monitors**, the eyedropper may open on the one where the app is not; see “Tests on Wayland up to 0.20.0”.
 - In PowerPoint, the presentation of a gradient: check 13 of DEVELOPMENT.md.
 - In the real Plasma, whether the app follows a dark theme of the system.
 - In GNOME, by hand: change the file several times with **Change the file**. Once, in the tests of 0.18.0, a file did not load; see there.
@@ -165,7 +164,7 @@ All the tests on Windows so far were in a QEMU virtual machine. Later, once the 
 
 ## Done: tests on Wayland up to 0.20.0
 
-By Claude on 2026-12-25, with `tools/wayland.sh`, in Plasma and GNOME, at 100 % unless noted, and with the export of a gradient to PowerPoint, which came after 0.20.0. Only the diagonal was changed in the app. In both, unless noted:
+By Claude on 2026-12-25, with `tools/wayland.sh`, in Plasma and GNOME, at 100 % unless noted, and with the export of a gradient to PowerPoint, which came after 0.20.0. Two things were changed in the app, the diagonal and the monitor of the eyedropper. In both, unless noted:
 
 - **Gradient of a palette:** opening it, and going back with Esc to the same place. In Plasma at 150 %, in Spanish, also from the dark version and with the button of the bar.
 - **Gradient:** the view fits without a scroll bar, in English in Plasma and in Spanish in GNOME. The eyedropper gives the exact color in **From** and **To**. Copying a step, all of them and the CSS, and **Contrast** keeping its colors, only in Plasma.
@@ -175,12 +174,13 @@ By Claude on 2026-12-25, with `tools/wayland.sh`, in Plasma and GNOME, at 100 % 
 
 **Fixed: the diagonal**, approved by the maintainer. The app drew it with `to bottom right`, whose angle depends on the shape, and the presentation at 45°, so they differed in a wide shape. Now the app and the CSS have 45° too (`135deg`), which stays the same when the shape is stretched. Working out the angle of each shape was discarded for that reason, and `scaled="1"` because LibreOffice ignores it. Checked in Plasma and GNOME, and a test compares both angles.
 
+**Fixed: the eyedropper with two monitors**, approved by the maintainer. The app looked for the main monitor, but on Wayland tinyjs marks none, so the magnifier opened on the first one of the list. Now it opens on the one where the app is, from `getState().screenId`, which works in tinyjs 0.83.1 but is not in its documentation; without it, the main monitor or the first one, as before. To pick from another monitor, the app has to be moved there first. Checked with two simulated monitors in Plasma and GNOME, moving the app from one to the other between picks: 6 of 6 picks exact, pixel by pixel, at the same scale, and 8 of 8, over squares of 40 units, with one monitor at 100 % and the other at 150 % (133 % in GNOME).
+
 Found, and not fixed:
 
-- **Two monitors**, simulated: the colors are exact, in three clicks in each desktop, but the magnifier opens on the first monitor of the list. In Plasma the app was on the other one; in GNOME it was the secondary one, with the app on the main one.
 - **Dark theme of the system:** in GNOME the app follows the theme `Yaru-dark`, but not `color-scheme` alone. In Plasma it did not follow Breeze Dark, but that session does not have all of Plasma, so it proves nothing.
 
-Not tried: PowerPoint itself, two monitors with different scales, and Windows.
+Not tried: PowerPoint itself, real monitors, and Windows.
 
 ## Done: the gradient of a palette (0.20.0)
 
@@ -533,7 +533,7 @@ Chosen format: a `.pptx` file whose theme holds the palette. It opens with a dou
 3. [x] It reaches the last row and column of a scaled screen
 4. [x] Tried and approved by the maintainer on 2026-12-20, in GNOME and KDE Plasma, in a virtual machine at 100 and 125 %
 
-Known limits: GNOME flashes the screen at each screenshot; with several monitors, Wayland does not tell where the pointer is, so it uses the main one.
+Known limits: GNOME flashes the screen at each screenshot; with several monitors, Wayland does not tell where the pointer is, so it uses the one where the app is (the main one until 0.20.0).
 
 ## Done: Windows (0.5.1)
 

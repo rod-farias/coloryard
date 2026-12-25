@@ -7,7 +7,7 @@ import { Denied } from '../../src/backend/portal.js';
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // A stand-in for tinyjs that writes down what happens.
-function setUp({ capture = async () => ({ path: '/shot.png', width: 100, height: 100 }), answer = { hexes: ['#123456'] }, windows = false, hidesAtOnce = async () => true, fadeDelayMs = 1, portal = null } = {}) {
+function setUp({ capture = async () => ({ path: '/shot.png', width: 100, height: 100 }), answer = { hexes: ['#123456'] }, windows = false, hidesAtOnce = async () => true, fadeDelayMs = 1, portal = null, screens = null, getState = async () => ({}) } = {}) {
   const log = [], placed = [], pushed = [], opened = [];
   const screen = { id: 7, x: 0, y: 0, width: 100, height: 100, scale: 1 };
   let eyedropper;
@@ -18,7 +18,7 @@ function setUp({ capture = async () => ({ path: '/shot.png', width: 100, height:
     open: async () => ({ read: async (bytes) => bytes.set(png), close: async () => {} }),
   };
   const lens = {
-    hide: () => log.push('lens hide'), show: () => log.push('lens show'), setFullscreen: (...args) => placed.push(['setFullscreen', ...args]),
+    getState, hide: () => log.push('lens hide'), show: () => log.push('lens show'), setFullscreen: (...args) => placed.push(['setFullscreen', ...args]),
     setPosition: (...args) => placed.push(['setPosition', ...args]), setSize: (...args) => placed.push(['setSize', ...args]),
     setLevel: (...args) => placed.push(['setLevel', ...args]),
     close: () => { log.push('lens close'); setTimeout(() => eyedropper.closed(), 10); },
@@ -28,7 +28,7 @@ function setUp({ capture = async () => ({ path: '/shot.png', width: 100, height:
   const app = {
     win: { open: (name, options) => { log.push('lens open'); opened.push(options); setTimeout(() => eyedropper.loaded(), 5); } },
     window: () => lens, hide: () => log.push('hide'), show: () => log.push('show'),
-    mousePosition: async () => ({ x: 5, y: 5, screen }), captureScreen: capture, screens: async () => [screen],
+    mousePosition: async () => ({ x: 5, y: 5, screen }), captureScreen: capture, screens: async () => screens ?? [screen],
     files: { grant: async () => 'grant' },
   };
   eyedropper = createEyedropper(app, { idleMs: 60, hideDelayMs: 1, fadeDelayMs, windows, hidesAtOnce, wayland: !!portal, portal });
@@ -121,6 +121,22 @@ test('on Wayland it uses the portal, and works out the scale', async () => {
   assert.deepEqual(placed, [['setFullscreen', true]]);
   assert.deepEqual(pushed[0].region, { x: 0, y: 0, width: 125, height: 125 });
   assert.equal(pushed[0].viewWidth, 100);
+});
+
+test('on Wayland it opens on the monitor of the app or, if that is not known, on the main one or the first', async () => {
+  const portal = { capture: async (hide) => { await hide(); return { path: '/shot.png', since: Date.now() }; } };
+  const two = [{ id: 0, x: 0, y: 0, width: 50, height: 100, scale: 1 }, { id: 1, x: 50, y: 0, width: 50, height: 100, scale: 1 }];
+  const mainSecond = [two[0], { ...two[1], primary: true }];
+  const fails = async () => { throw new Error('no state'); };
+  for (const [screens, getState, expected] of [
+    [two, async () => ({ screenId: 1 }), 1], [mainSecond, async () => ({ screenId: 0 }), 0],
+    [two, async () => ({}), 0], [mainSecond, async () => ({}), 1], [mainSecond, fails, 1], [two, async () => ({ screenId: 9 }), 0],
+  ]) {
+    const { eyedropper, placed, pushed } = setUp({ portal, screens, getState });
+    assert.deepEqual(await eyedropper.pick(), ['#123456']);
+    assert.deepEqual(placed, [['setFullscreen', true, { screen: expected }]]);
+    assert.equal(pushed[0].region.x, expected ? 63 : 0); // the image has 125 pixels for 100 units
+  }
 });
 
 test('when screenshots are not allowed, it says so and gives the app back', async () => {
