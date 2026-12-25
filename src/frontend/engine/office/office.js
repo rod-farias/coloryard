@@ -4,7 +4,7 @@
 // palette. What counts is what is seen, given directly or through the theme. A file that
 // uses no color of its own gives those of its theme.
 import { formatHex, parseHex, rgbToOklch } from '../color.js';
-import { VIVID, choose, merge } from '../found.js';
+import { SourceError, VIVID, choose, merge } from '../found.js';
 import { Count } from './count.js';
 import { workbook } from './excel.js';
 import { allRelated, related, schemeOf } from './parts.js';
@@ -26,11 +26,6 @@ const STANDARD = ['#4f81bd #c0504d', '#5b9bd5 #ed7d31', '#4472c4 #ed7d31', '#156
 // order, then the plain background and text, then the others.
 const THEME_WEIGHTS = { accent1: 12, accent2: 11, accent3: 10, accent4: 9, accent5: 8, accent6: 7, lt1: 4, dk1: 4, dk2: 3, lt2: 3, hlink: 1, folHlink: 1 };
 
-// Thrown for a file that cannot be read for a reason that the person can solve.
-export class OfficeError extends Error {
-  constructor(reason) { super(reason); this.reason = reason; } // 'old' or 'protected'
-}
-
 const isVivid = ({ rgb }) => rgbToOklch(rgb).c >= VIVID;
 
 // from: slots and shades, such as ['accent2 lighter', 'direct'].
@@ -48,7 +43,7 @@ const toFound = ({ hex, weight, uses, from }) => {
 //            'cut' when the file was too large to read it all; or null
 export async function readOffice(file) {
   const start = [...new Uint8Array(await file.slice(0, 4).arrayBuffer())].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-  if (start === NOT_ZIP) throw new OfficeError(OLD.test(file.name ?? '') ? 'old' : 'protected');
+  if (start === NOT_ZIP) throw new SourceError(OLD.test(file.name ?? '') ? 'old' : 'protected');
   const zip = await openZip(file), main = await related(zip, '', 'officeDocument');
   if (!main) throw new Error('not an Office file');
   const count = new Count(), trees = new Map(), themes = new Map();

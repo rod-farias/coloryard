@@ -5,7 +5,7 @@
 // colors of a framework that the site never uses, so what counts is where and how often
 // each one is used, not how often it is written.
 import { formatHex, parseColor, rgbToOklch } from './color.js';
-import { VIVID, choose, merge } from './found.js';
+import { SourceError, VIVID, choose, merge } from './found.js';
 import { NAMED_COLORS } from './named-colors.js';
 
 // How much one use is worth, by property: areas say more about a site than text, and
@@ -21,6 +21,7 @@ const DEFINED_WEIGHT = 0.25; // a variable that is never used, as frameworks hav
 const BRAND_BOOST = 2; // uses of a variable named as a brand color are worth this many
 const BRAND = /(^|[-_])(primary|brand|accent|main|secondary|theme|highlight)(-colou?r|-base|-500|-default)?$/i;
 const DARK_WEIGHT = 0.25; // of a use inside a dark theme, a second look at the same site
+export const MAX_SIZE = 5e6; // bytes of a file, or characters of a pasted text
 const MAX_DEPTH = 5; // of variables that point at other variables
 
 const NAMES = new Map(NAMED_COLORS.map(({ css, rgb }) => [css, rgb]));
@@ -85,7 +86,9 @@ const isVariable = (property) => /^(--|\$|@)/.test(property);
 //   found    every distinct color, the most important first:
 //            { rgb, weight, uses, names }, where names are the variables that hold it
 //   chosen   the colors for a palette, two to five when the sheet has them
+// Throws a SourceError when it is too large.
 export function readStylesheet(text) {
+  if (text.length > MAX_SIZE) throw new SourceError('large');
   const all = declarations(clean(text));
   // Variables: the first definition outside a dark theme wins, as :root comes first and
   // later ones change it for some part of the page.
@@ -124,6 +127,12 @@ export function readStylesheet(text) {
   }
   const found = merge([...colors.values()]);
   return { found, chosen: choose(found) };
+}
+
+// The same for a File, which is not even opened when it is too large.
+export async function readStylesheetFile(file) {
+  if (file.size > MAX_SIZE) throw new SourceError('large');
+  return readStylesheet(await file.text());
 }
 
 // Variables named for the colors of a state, as in most frameworks: --bs-danger,

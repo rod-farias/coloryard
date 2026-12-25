@@ -9,6 +9,7 @@ import { MAX_COLORS } from './palette.js';
 const SAME_COLOR = 0.02;
 const MIN_DISTANCE = 0.09; // two chosen colors are at least this far apart
 const MIN_SCORE = 0.15; // against the best color, for one more to be chosen
+const MAX_COMPARED = 1000; // colors compared with each other, as the time grows with their square
 export const VIVID = 0.04; // chroma from which a color is not a gray
 const MAX_VIVID = 3; // vivid colors chosen at first; 2 or 3 are enough for a palette
 const LIGHT = 0.93, DARK = 0.36; // lightness of a page background and of text
@@ -17,14 +18,22 @@ const lab = ({ rgb }) => {
   const { l, c, h } = rgbToOklch(rgb), angle = h * Math.PI / 180;
   return [l, c * Math.cos(angle), c * Math.sin(angle)];
 };
-const distance = (a, b) => Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]));
+const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const distance = (a, b) => gap(lab(a), lab(b));
+
+// Thrown for a file that cannot be read for a reason that the person can solve: 'old',
+// 'protected' or 'large', the names of its message in the locales.
+export class SourceError extends Error {
+  constructor(reason) { super(reason); this.reason = reason; }
+}
 
 // Colors that can hardly be told apart count as one: the most used of them.
+// With more than MAX_COMPARED, the least used are left out.
 export function merge(colors) {
-  const groups = [];
-  for (const color of colors.toSorted((a, b) => b.weight - a.weight)) {
-    const same = groups.find((group) => distance(group, color) < SAME_COLOR);
-    if (!same) { groups.push({ ...color, names: [...color.names] }); continue; }
+  const groups = [], places = []; // places: the lab of each group
+  for (const color of colors.toSorted((a, b) => b.weight - a.weight).slice(0, MAX_COMPARED)) {
+    const place = lab(color), same = groups[places.findIndex((other) => gap(other, place) < SAME_COLOR)];
+    if (!same) { groups.push({ ...color, names: [...color.names] }); places.push(place); continue; }
     same.weight += color.weight;
     same.uses += color.uses;
     for (const name of color.names) if (!same.names.includes(name)) same.names.push(name);

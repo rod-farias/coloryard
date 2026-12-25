@@ -223,6 +223,7 @@ export default {
     cut: 'The file is very large and was not read whole: some colors may be missing.',
     old: 'That file is of an old version of Office. Open it, save it as .pptx, .docx or .xlsx, and try again.',
     protected: 'That file is protected with a password. Save a copy without it and try again.',
+    large: 'That style sheet is too large: the limit is 5 MB.',
     accent: 'Accent {n}',
     dk1: 'Dark 1',
     lt1: 'Light 1',

@@ -223,6 +223,7 @@ export default {
     cut: 'El archivo es muy grande y no se leyó entero: puede faltar algún color.',
     old: 'Ese archivo es de una versión antigua de Office. Ábrelo, guárdalo como .pptx, .docx o .xlsx, y prueba de nuevo.',
     protected: 'Ese archivo está protegido con contraseña. Guarda una copia sin ella y prueba de nuevo.',
+    large: 'Esa hoja de estilos es demasiado grande: el límite es de 5 MB.',
     accent: 'Énfasis {n}',
     dk1: 'Oscuro 1',
     lt1: 'Claro 1',

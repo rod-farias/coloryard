@@ -15,8 +15,9 @@ import { exportAse, exportGpl, namedColors } from './engine/swatches.js';
 import { buildProposals } from './engine/proposals.js';
 import { randomColor } from './engine/random.js';
 import { chooseParts } from './engine/system.js';
-import { OfficeError, readOffice } from './engine/office/office.js';
-import { moreColors, readStylesheet } from './engine/stylesheet.js';
+import { SourceError } from './engine/found.js';
+import { readOffice } from './engine/office/office.js';
+import { moreColors, readStylesheet, readStylesheetFile } from './engine/stylesheet.js';
 import { saveFile } from './files.js';
 import { createHistory } from './history.js';
 import { drawEyedropper, drawGear } from './icons.js';
@@ -436,7 +437,7 @@ async function useImage(file) {
 function useFile(file) {
   const kind = kindOf(file);
   if (kind === 'image') return useImage(file);
-  if (kind) return useSource(file, kind === 'office' ? readOffice : async () => readStylesheet(await file.text()));
+  if (kind) return useSource(file, kind === 'office' ? readOffice : readStylesheetFile);
   notify(t.ui.sourceKind, { long: true });
 }
 
@@ -449,9 +450,13 @@ async function useSource(file, read) {
   } catch (error) {
     console.error(error);
     if (turn !== reading) return;
-    if (error instanceof OfficeError) notify(t.source[error.reason], { long: true });
-    else notify(t.ui.sourceFailed);
+    sourceError(error);
   }
+}
+
+function sourceError(error) {
+  if (error instanceof SourceError) notify(t.source[error.reason], { long: true });
+  else notify(t.ui.sourceFailed);
 }
 
 // source: see source-panel.js
@@ -468,7 +473,12 @@ function openSource(source) {
 function pasteText(text) {
   if (view !== 'start' || mode !== 'file') return false;
   reading++;
-  openSource({ name: null, ...readStylesheet(text) });
+  try {
+    openSource({ name: null, ...readStylesheet(text) });
+  } catch (error) {
+    console.error(error);
+    sourceError(error);
+  }
   return true;
 }
 

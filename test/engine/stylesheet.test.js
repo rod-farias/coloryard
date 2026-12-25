@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { formatHex } from '../../src/frontend/engine/color.js';
-import { moreColors, readStylesheet } from '../../src/frontend/engine/stylesheet.js';
+import { MAX_SIZE, moreColors, readStylesheet, readStylesheetFile } from '../../src/frontend/engine/stylesheet.js';
 
 const chosen = (css) => readStylesheet(css).chosen.map(formatHex);
 const found = (css) => readStylesheet(css).found.map(({ rgb }) => formatHex(rgb));
@@ -147,4 +147,25 @@ test('the other colors of a sheet are for charts, and those named for states for
 test('a sheet with no more colors than the palette gives nothing more', () => {
   const { found, chosen } = readStylesheet('body { background: #fafafa; color: #222; } a { color: #1d4ed8; }');
   assert.equal(moreColors(found, chosen), null);
+});
+
+test('thousands of different colors do not freeze the window, and the most used one still leads', () => {
+  const hex = (i) => `#${((i * 7919) % 0xffffff).toString(16).padStart(6, '0')}`;
+  const rules = Array.from({ length: 20000 }, (_, i) => `.c${i} { color: ${hex(i)}; }`);
+  // Enough uses to beat the random colors that look alike and are counted together.
+  rules.push('.main { background: #1b4965; }'.repeat(20));
+  const start = performance.now();
+  const { found: all, chosen: few } = readStylesheet(rules.join('\n'));
+  assert.ok(performance.now() - start < 2000);
+  assert.ok(all.length > 100 && all.length <= 1000, String(all.length));
+  assert.equal(formatHex(few[0]), '#1b4965');
+});
+
+test('a style sheet that is too large is refused, and a file without opening it', async () => {
+  const css = 'a { color: #1d4ed8; }'.padEnd(MAX_SIZE);
+  assert.deepEqual(chosen(css), ['#1d4ed8']);
+  assert.throws(() => readStylesheet(`${css} `), { reason: 'large' });
+  assert.deepEqual((await readStylesheetFile(new File([css], 'a.css'))).chosen.map(formatHex), ['#1d4ed8']);
+  const unopened = { size: MAX_SIZE + 1, text: () => assert.fail('it was opened') };
+  await assert.rejects(readStylesheetFile(unopened), { reason: 'large' });
 });
