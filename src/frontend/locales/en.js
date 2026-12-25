@@ -175,6 +175,7 @@ export default {
     gradientSteps: 'Steps',
     gradientCopyAll: 'Copy all',
     gradientCopy: 'Copy',
+    gradientPptx: 'Save a presentation with this gradient, for PowerPoint, LibreOffice and Google',
     visiting: 'Gradient of: {what}',
     visitLabel: 'Palette of the gradient',
     visitBack: 'Back to the palette',
@@ -270,6 +271,7 @@ export default {
     shapesHint: 'Their text is easy to read. Copy and paste them into your slides.',
     strong: 'Strong',
     soft: 'Soft',
+    gradientHint: 'Copy the shape into your slides, or take its gradient with the Format Painter. The next slide has it as its background.',
   },
   sample: {
     articles: 'Articles',

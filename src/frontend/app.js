@@ -9,7 +9,7 @@ import { exportCss, exportTailwind, exportTokens } from './engine/css.js';
 import { colorName, uniqueName } from './engine/names.js';
 import { formatPalette, MAX_COLORS, parsePalette } from './engine/palette.js';
 import { readPaletteFile } from './engine/palette-file.js';
-import { exportPptx } from './engine/pptx.js';
+import { exportGradientPptx, exportPptx } from './engine/pptx.js';
 import { exportOxt } from './engine/libreoffice.js';
 import { exportSvg } from './engine/sheet.js';
 import { exportAse, exportGpl, namedColors } from './engine/swatches.js';
@@ -185,12 +185,13 @@ function openName() {
   return palette?.name ?? `${t.colorNames[colorName(result.roles.primary)]} · ${t.proposals[base.id]?.name ?? base.id}`;
 }
 
-function powerPoint(name) {
+// For spelling in PowerPoint: the region of the system, if it speaks this language.
+function spelling() {
   const code = getLanguage();
-  // For spelling in PowerPoint: the region of the system, if it speaks this language.
-  const language = navigator.language.startsWith(code) ? navigator.language : { en: 'en-US', es: 'es-ES' }[code];
-  return exportPptx(seenColors(), { name, t, language, isDark });
+  return navigator.language.startsWith(code) ? navigator.language : { en: 'en-US', es: 'es-ES' }[code];
 }
+
+const powerPoint = (name) => exportPptx(seenColors(), { name, t, language: spelling(), isDark });
 
 const text = (value) => new TextEncoder().encode(value);
 const swatches = () => namedColors(seenColors(), { roles: t.roles, chart: t.exports.chart });
@@ -217,9 +218,18 @@ const EXPORTS = {
 async function exportAs(format, { save, copy: copied, type = format, hasBoth = false }) {
   $('export-dialog').close();
   if (copied) return copy(copied(), t.exports[format].name);
-  const name = hasBoth ? openName() : seenName();
+  return saveAs(hasBoth ? openName() : seenName(), type, save);
+}
+
+function saveGradient(gradient) {
+  const name = [t.ui.gradient, ...[gradient.from, gradient.to].map((rgb) => formatHex(rgb).slice(1))].join(' ');
+  return saveAs(name, 'pptx', () => exportGradientPptx(gradient, { name, t, language: spelling() }));
+}
+
+// `make(name)` returns the bytes.
+async function saveAs(name, type, make) {
   try {
-    const saved = await saveFile({ name, type, bytes: save(name) });
+    const saved = await saveFile({ name, type, bytes: make(name) });
     if (saved) notify(fill('exported', saved));
   } catch (error) {
     console.error(error);
@@ -570,6 +580,7 @@ const colorTool = createColorTool({
   notify,
   pickFromScreen: pickOne,
   create(colors) { show('start'); setStart(colors, 'colors'); },
+  saveGradient,
 });
 createFileInput(useFile, pasteText, (key) => notify(t.ui[key], { long: true }));
 let changed = null; // the item just adjusted, which may no longer be open

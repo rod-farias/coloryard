@@ -347,11 +347,12 @@ figcaption { height: 22px; margin-bottom: 4px; line-height: 22px; color: var(--u
 .gradient-head input { width: 130px; }
 .gradient-head output { font-weight: 600; }
 .gradient-head button { margin-left: auto; }
-.gradient-head button, .gradient-code button { flex: none; padding: 4px 10px; font-size: 13px; }
+.gradient-head button, .gradient-uses button { flex: none; padding: 4px 10px; font-size: 13px; }
 #gradient-steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
 #gradient-steps .sample { padding-inline: 1px; }
 #gradient-steps .sample i { height: 40px; }
-.gradient-code { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 6px 6px 6px 12px; background: var(--ui-page); border-radius: 8px; }
+.gradient-uses { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.gradient-code { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 12px; background: var(--ui-page); border-radius: 8px; }
 .gradient-code code { flex: 1; min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
 /* Narrow: the colors and the button go under the text. */
 @media (max-width: 760px) {

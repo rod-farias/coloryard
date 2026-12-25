@@ -26,9 +26,10 @@ const swatch = (rgb) => {
 };
 
 // `copy(text)` copies and tells it. `pickFromScreen(use)` passes a color taken with the
-// eyedropper, `create(colors)` starts a palette and `notify` shows a message. Returns
+// eyedropper, `create(colors)` starts a palette, `saveGradient` is the `savePptx`
+// of gradient-view.js and `notify` shows a message. Returns
 // { draw, open, openGradient, choose }.
-export function createColorTool({ copy, notify, pickFromScreen, create }) {
+export function createColorTool({ copy, notify, pickFromScreen, create, saveGradient }) {
   let t = null;
   let rgb = parseHex(localStorage.getItem('color') ?? '') ?? parseHex('#1f4e9e');
   let before = rgb; // the color before the last change, to compare and to go back
@@ -115,7 +116,7 @@ export function createColorTool({ copy, notify, pickFromScreen, create }) {
     codes: { draw() {} }, // drawn with the color
     harmony: createHarmonyView({ open: (color) => open(color), create(colors) { remember(); create(colors); } }),
     contrast: createContrastView({ open: (color) => open(color), pickFromScreen }),
-    gradient: createGradientView({ open: (color) => open(color), pickFromScreen, copy }),
+    gradient: createGradientView({ open: (color) => open(color), pickFromScreen, copy, savePptx: saveGradient }),
     names: { draw() {} }, // the list does not depend on the color
   };
   const tabs = createTabs($('tool-tabs'), (value) => {

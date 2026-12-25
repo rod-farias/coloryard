@@ -10,10 +10,11 @@ const ARROWS = { right: '→', down: '↓', diagonal: '↘', center: '◎' };
 // Enough colors for the gradient to look right even where CSS cannot mix this way.
 const SMOOTH = 33;
 
-// `open` and `pickFromScreen` as in color-pair.js, and `copy(text)` copies and tells it.
+// `open` and `pickFromScreen` as in color-pair.js, `copy(text)` copies and tells it, and
+// `savePptx(gradient)` saves a presentation; see exportGradientPptx in engine/pptx.js.
 // Returns { enter, draw }, as in contrast-view.js, and put(from, to), which changes both
 // colors and returns the one for the picker.
-export function createGradientView({ open, pickFromScreen, copy }) {
+export function createGradientView({ open, pickFromScreen, copy, savePptx }) {
   const colors = { from: parseHex('#1f4e9e'), to: parseHex('#ffffff') };
   let entered = false;
   let direction = 'right', mix = 'soft', t = null;
@@ -46,6 +47,8 @@ export function createGradientView({ open, pickFromScreen, copy }) {
   $('gradient-copy-steps').addEventListener('click', () => copy(steps().join(', ')));
   $('gradient-copy-css').addEventListener('click', () => copy(css()));
 
+  $('gradient-pptx').addEventListener('click', () => savePptx({ ...colors, mix, direction, count: Number(count.value) }));
+
   function drawAll() {
     const { from, to } = colors, smooth = (id) => gradientSteps(from, to, SMOOTH, id);
     pair.draw(t, { from: t.ui.gradientFrom, to: t.ui.gradientTo, swap: t.ui.gradientSwap });
@@ -69,6 +72,7 @@ export function createGradientView({ open, pickFromScreen, copy }) {
       node.ariaLabel = node.title = t.ui.copyCode.replace('{what}', hexes[i]);
     });
     $('gradient-css').textContent = css();
+    $('gradient-pptx').ariaLabel = $('gradient-pptx').title = t.ui.gradientPptx;
   }
 
   return {

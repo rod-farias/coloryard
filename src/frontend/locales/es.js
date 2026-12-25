@@ -175,6 +175,7 @@ export default {
     gradientSteps: 'Pasos',
     gradientCopyAll: 'Copiar todos',
     gradientCopy: 'Copiar',
+    gradientPptx: 'Guardar una presentación con este degradado, para PowerPoint, LibreOffice y Google',
     visiting: 'Degradado de: {what}',
     visitLabel: 'Paleta del degradado',
     visitBack: 'Volver a la paleta',
@@ -270,6 +271,7 @@ export default {
     shapesHint: 'Su texto se lee bien. Cópialas y pégalas en tus diapositivas.',
     strong: 'Intenso',
     soft: 'Suave',
+    gradientHint: 'Copia la forma en tus diapositivas, o toma su degradado con Copiar formato. La diapositiva siguiente lo tiene como fondo.',
   },
   sample: {
     articles: 'Artículos',

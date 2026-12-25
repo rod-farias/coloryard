@@ -3,9 +3,11 @@
 // Exports a color system as a PowerPoint file (.pptx) whose theme holds the
 // palette. PowerPoint, LibreOffice and Google Slides read the theme; PowerPoint can
 // also apply it to another presentation (Design › Themes › Browse for Themes).
-// See experiments/pptx-theme/.
-import { formatHex } from './color.js';
+// See experiments/pptx-theme/. A gradient is exported too, as a fill that PowerPoint can
+// edit.
+import { formatHex, parseHex } from './color.js';
 import { CONTRAST, contrastRatio } from './contrast.js';
+import { gradientSteps } from './gradient.js';
 import { zip } from './zip.js';
 
 // The 12 slots of an Office color scheme, in the order the schema requires.
@@ -61,6 +63,20 @@ const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').repla
 const scheme = (name) => `<a:schemeClr val="${name}"/>`; // tx1, bg1, tx2, bg2, accent1…
 const srgb = (rgb) => `<a:srgbClr val="${formatHex(rgb).slice(1).toUpperCase()}"/>`;
 const solidFill = (color) => `<a:solidFill>${color}</a:solidFill>`;
+
+// Office mixes the colors of a gradient in RGB, so the way between the two is written in
+// this many colors, the most that PowerPoint lets edit.
+export const GRADIENT_STOPS = 10;
+const GRADIENT_WAYS = {
+  right: '<a:lin ang="0" scaled="0"/>',
+  down: '<a:lin ang="5400000" scaled="0"/>',
+  diagonal: '<a:lin ang="2700000" scaled="0"/>',
+  center: '<a:path path="circle"><a:fillToRect l="50000" t="50000" r="50000" b="50000"/></a:path>',
+};
+function gradientFill({ from, to, mix, direction }) {
+  const stops = gradientSteps(from, to, GRADIENT_STOPS, mix);
+  return `<a:gradFill rotWithShape="1"><a:gsLst>${stops.map((rgb, i) => `<a:gs pos="${Math.round(100000 * i / (stops.length - 1))}">${srgb(rgb)}</a:gs>`).join('')}</a:gsLst>${GRADIENT_WAYS[direction]}</a:gradFill>`;
+}
 const xfrm = ({ x, y, w, h }) => `<a:xfrm><a:off x="${Math.round(x)}" y="${Math.round(y)}"/><a:ext cx="${Math.round(w)}" cy="${Math.round(h)}"/></a:xfrm>`;
 
 function relationships(list) {
@@ -96,12 +112,12 @@ function paragraph(language, runs, { align } = {}) {
   }).join('')}</a:p>`;
 }
 
-// A shape or, with `placeholder`, a placeholder.
-function shape(id, { box, placeholder, geometry = 'rect', fill, line, paragraphs = [], anchor, noBullets }) {
+// A shape or, with `placeholder`, a placeholder. `fill` is a color, and `gradient` a whole fill.
+function shape(id, { box, placeholder, geometry = 'rect', fill, gradient, line, paragraphs = [], anchor, noBullets }) {
   const nv = placeholder ? `<p:nvPr><p:ph ${placeholder}/></p:nvPr>` : '<p:nvPr/>';
   const geometryXml = placeholder ? '' : `<a:prstGeom prst="${geometry}"><a:avLst/></a:prstGeom>`;
   const lineXml = line ? `<a:ln w="${line.width * EMU}">${solidFill(line.color)}</a:ln>` : placeholder ? '' : '<a:ln><a:noFill/></a:ln>';
-  const fillXml = fill ? solidFill(fill) : placeholder ? '' : '<a:noFill/>';
+  const fillXml = gradient ? gradient : fill ? solidFill(fill) : placeholder ? '' : '<a:noFill/>';
   const list = noBullets ? '<a:lstStyle><a:lvl1pPr marL="0" indent="0"><a:buNone/></a:lvl1pPr></a:lstStyle>' : '<a:lstStyle/>';
   const body = paragraphs.length || placeholder
     ? `<p:txBody><a:bodyPr wrap="square"${anchor ? ` anchor="${anchor}"` : ''}/>${list}${paragraphs.join('') || '<a:p><a:endParaRPr lang="en-US"/></a:p>'}</p:txBody>`
@@ -139,10 +155,10 @@ const LAYOUTS = [
   ['Title Only', 'titleOnly', [{ box: TITLE_BOX, placeholder: 'type="title"' }]],
   ['Blank', 'blank', []],
 ];
-const TITLE_SLIDE = 1, TITLE_ONLY = 3; // layout numbers
+const TITLE_SLIDE = 1, TITLE_ONLY = 3, BLANK = 4; // layout numbers
 
 const layout = ([name, type, shapes]) => XML + `<p:sldLayout ${NS} type="${type}" preserve="1"><p:cSld name="${name}">${tree(shapes)}</p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`;
-const slide = (shapes) => XML + `<p:sld ${NS}><p:cSld>${tree(shapes)}</p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
+const slide = (shapes, background = '') => XML + `<p:sld ${NS}><p:cSld>${background && `<p:bg><p:bgPr>${background}<a:effectLst/></p:bgPr></p:bg>`}${tree(shapes)}</p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
 const format = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
 
 // --- Slides
@@ -201,6 +217,22 @@ function readyShapesSlide(system, t, language) {
   return slide(shapes);
 }
 
+// The gradient in a shape, and its steps, all in fixed colors, so that they stay the same
+// when they are pasted in another presentation.
+function gradientSlide(gradient, t, language) {
+  const colors = gradientSteps(gradient.from, gradient.to, gradient.count, gradient.mix);
+  const width = WIDTH - 2 * MARGIN, gap = 0.12 * INCH, square = (width - gap * (colors.length - 1)) / colors.length;
+  return slide([
+    { placeholder: 'type="title"', paragraphs: [paragraph(language, [[t.ui.gradient]])] },
+    { box: { x: MARGIN, y: 1.75 * INCH, w: width, h: 2.5 * INCH }, gradient: gradientFill(gradient) },
+    ...colors.flatMap((rgb, i) => [
+      { box: { x: MARGIN + i * (square + gap), y: 4.5 * INCH, w: square, h: 0.7 * INCH }, fill: srgb(rgb), line: { width: 0.75, color: srgb(OUTLINE) } },
+      { box: { x: MARGIN + i * (square + gap), y: 5.2 * INCH, w: square, h: 0.4 * INCH }, anchor: 'ctr', paragraphs: [paragraph(language, [[formatHex(rgb).toUpperCase(), { size: 14, color: scheme('tx1') }]], { align: 'ctr' })] },
+    ]),
+    { box: { x: MARGIN, y: HEIGHT - 1.1 * INCH, w: width, h: 0.7 * INCH }, anchor: 'ctr', paragraphs: [paragraph(language, [[t.pptx.gradientHint, { size: 14, color: scheme('tx1') }]])] },
+  ]);
+}
+
 // --- File
 
 // t: the interface texts (src/frontend/locales); language: a tag such as 'es-ES',
@@ -208,6 +240,25 @@ function readyShapesSlide(system, t, language) {
 export function exportPptx(system, { name, t, language = 'en-US', isDark = false, date = new Date() }) {
   const colors = themeColors(system, isDark), uses = USES[isDark ? 'dark' : 'light'];
   const slides = [[cover(name, t, language), TITLE_SLIDE], [guide(colors, uses, t, language), TITLE_ONLY], [readyShapesSlide(system, t, language), TITLE_ONLY]];
+  return presentation(slides, { colors, uses, name, language, date });
+}
+
+// gradient: { from, to, mix, direction, count }, see gradient.js; count is that of the
+// steps. The first slide has it in a shape and the second one as its background. The theme
+// is plain, with the way from one color to the other as its accents.
+export function exportGradientPptx(gradient, { name, t, language = 'en-US', date = new Date() }) {
+  const accents = gradientSteps(gradient.from, gradient.to, 6, gradient.mix);
+  const colors = {
+    ...Object.fromEntries(Object.entries(PLAIN).map(([slot, hex]) => [slot, parseHex(hex)])),
+    ...Object.fromEntries(accents.map((rgb, i) => [`accent${i + 1}`, rgb])),
+  };
+  const slides = [[gradientSlide(gradient, t, language), TITLE_ONLY], [slide([], gradientFill(gradient)), BLANK]];
+  return presentation(slides, { colors, uses: USES.light, name, language, date });
+}
+
+const PLAIN = { dk1: '#1c1c1c', lt1: '#ffffff', dk2: '#404040', lt2: '#f0f0f0', hlink: '#1f4e9e', folHlink: '#6b3fa0' };
+
+function presentation(slides, { colors, uses, name, language, date }) {
   const iso = date.toISOString().replace(/\.\d+Z$/, 'Z');
   const override = (part, type) => `<Override PartName="/${part}" ContentType="application/vnd.openxmlformats-${type}+xml"/>`;
   return zip([

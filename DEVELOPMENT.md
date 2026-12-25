@@ -159,6 +159,10 @@ that section of PLAN.md. A physical Windows PC waits for the first built `.exe`
 12. **The gradient of a palette** (0.20.0): **Gradient**, beside **Export…**, opens it with
    the main color and the accent, also from the dark version. The bar at the top and Esc go
    back to the same place of the palette.
+13. **A gradient in PowerPoint:** in **Gradient**, **PowerPoint…** saves a presentation, once
+   for each direction and mix. It opens without a repair message; the shape and the
+   background of the second slide look as in the app; Format Shape shows 10 editable stops;
+   and the shape keeps its colors when it is pasted in another presentation.
 
 ### Afterwards
 

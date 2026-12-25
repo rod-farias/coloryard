@@ -6,8 +6,10 @@ import { assertWellFormed, texts, unzip } from './files.js';
 import { formatHex, parseHex } from '../../src/frontend/engine/color.js';
 import { contrastRatio, CONTRAST } from '../../src/frontend/engine/contrast.js';
 import { buildDark } from '../../src/frontend/engine/dark.js';
+import { DIRECTIONS, MIXES, mixColors } from '../../src/frontend/engine/gradient.js';
 import { buildProposals } from '../../src/frontend/engine/proposals.js';
-import { exportPptx, readyShapes, shapeText, THEME_SLOTS, themeColors } from '../../src/frontend/engine/pptx.js';
+import { exportGradientPptx, exportPptx, GRADIENT_STOPS, readyShapes, shapeText, THEME_SLOTS, themeColors } from '../../src/frontend/engine/pptx.js';
+import { colorDistance } from '../../src/frontend/engine/vision.js';
 import { crc32, zip } from '../../src/frontend/engine/zip.js';
 import en from '../../src/frontend/locales/en.js';
 import es from '../../src/frontend/locales/es.js';
@@ -131,4 +133,34 @@ test('the slides are in the language of the interface', () => {
 test('the same palette and date give the same bytes', () => {
   const [, system] = SYSTEMS[1];
   assert.deepEqual(exportPptx(system, { name: 'A', t: en, date: DATE }), exportPptx(system, { name: 'A', t: en, date: DATE }));
+});
+
+const GRADIENT = { from: parseHex('#1f4e9e'), to: parseHex('#f5b700'), mix: 'vivid', direction: 'right', count: 7 };
+
+test('a gradient is a fill in a shape and in a background, and its steps are beside it', () => {
+  for (const mix of Object.keys(MIXES)) for (const direction of Object.keys(DIRECTIONS)) for (const count of [3, 9]) {
+    const files = texts(unzip(exportGradientPptx({ ...GRADIENT, mix, direction, count }, { name: 'A & B', t: es, language: 'es-CL', date: DATE })));
+    for (const [name, text] of files) assertWellFormed(text, name);
+    const [first, second] = [1, 2].map((n) => files.get(`ppt/slides/slide${n}.xml`)), fill = first.match(/<a:gradFill.*?<\/a:gradFill>/)[0];
+    assert.ok(second.includes(`<p:bg><p:bgPr>${fill}<a:effectLst/></p:bgPr></p:bg><p:spTree>`));
+    const stops = [...fill.matchAll(/<a:gs pos="(\d+)"><a:srgbClr val="(\w+)"/g)];
+    assert.equal(stops.length, GRADIENT_STOPS);
+    assert.deepEqual([stops[0], stops.at(-1)].map(([, at, hex]) => [at, hex]), [['0', '1F4E9E'], ['100000', 'F5B700']]);
+    assert.match(fill, direction === 'center' ? /<a:path path="circle">/ : /<a:lin ang="\d+"/);
+    assert.equal([...first.matchAll(/<a:t>#[0-9A-F]{6}<\/a:t>/g)].length, count);
+    assert.ok(first.includes(es.pptx.gradientHint));
+    assert.ok(![...files.keys()].includes('ppt/slides/slide3.xml'));
+  }
+});
+
+test('mixed in RGB between its stops, the gradient looks the same', () => {
+  for (const pair of [['#1f4e9e', '#f5b700'], ['#c2185b', '#2e7d32'], ['#ffffff', '#1f4e9e'], ['#1f4e9e', '#d9622b']]) for (const mix of Object.keys(MIXES)) {
+    const [from, to] = pair.map(parseHex), spans = GRADIENT_STOPS - 1;
+    for (let k = 0; k <= 1; k += 0.01) {
+      const i = Math.min(spans - 1, Math.floor(k * spans)), part = k * spans - i;
+      const [a, b] = [i, i + 1].map((n) => mixColors(from, to, n / spans, mix));
+      const seen = Object.fromEntries(['r', 'g', 'b'].map((c) => [c, a[c] + (b[c] - a[c]) * part]));
+      assert.ok(colorDistance(seen, mixColors(from, to, k, mix)) < 0.03, `${pair} ${mix} ${k} ${colorDistance(seen, mixColors(from, to, k, mix))}`);
+    }
+  }
 });
