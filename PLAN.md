@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-25): version 0.20.0 goes from one to five colors, an image, a style sheet, an Office file or a palette of another program to a saved palette, in a light and a dark version, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations, contrast and gradients, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1, 0.15.1, 0.16.0, 0.17.0 and 0.18.0 have been tried on Windows 11, and those under 0.15.3 and 0.18.0 on Wayland. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-25): version 0.20.0 goes from one to five colors, an image, a style sheet, an Office file or a palette of another program to a saved palette, in a light and a dark version, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations, contrast and gradients, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1, 0.15.1 and 0.16.0 to 0.20.0 have been tried on Windows 11, and those under 0.15.3 and 0.18.0 on Wayland. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -149,7 +149,8 @@ Pending:
 
 - On Wayland, what 0.15.3 and 0.18.0 list as not tried: above all several monitors, and in GNOME the color picker.
 - In GNOME, by hand: change the file several times with **Change the file**. Once, in the tests of 0.18.0, a file did not load; see there.
-- On Windows, what 0.17.0 and 0.18.0 list as not tried.
+- On Windows, the scale of the system itself since 0.16.0, and what 0.17.0 and 0.18.0 list as not tried.
+- On Wayland, 0.18.1, 0.19.0, 0.20.0 and the gradient in PowerPoint.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too, with the first built app: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen. On 2026-12-23, with simulated clicks in the same virtual machine at 125 %, 16 out of 16 clicks in the corners picked the color at the first try, so the eyedropper itself does not seem to lose them.
 
@@ -167,7 +168,11 @@ Design approved by the maintainer on 2026-12-25. A **Gradient** button beside **
 
 A bar at the top, like the one for choosing a color, says which palette it is and goes back to it, at the same height of the page; Esc does too. It stays while the person moves inside **Colors**, and goes away on leaving for **Palettes** or **My palettes**.
 
-Checked with `tools/offscreen.sh` on X11: going and coming back by mouse, Enter and Esc, both languages, the dark version, a page 946 px wide, and a saved palette with a long name at 120 DPI. Not tried: Windows and Wayland.
+Checked with `tools/offscreen.sh` on X11: going and coming back by mouse, Enter and Esc, both languages, the dark version, a page 946 px wide, and a saved palette with a long name at 120 DPI. Not tried: Wayland.
+
+**Windows 11, on 2026-12-25**, in the real window at 100 %, in Spanish, with nothing to fix: opening it from the light and the dark version, by mouse and with Enter; coming back with the button and Esc, to the same place and version; and the bar, which stays inside **Colors** and goes away on leaving.
+
+**A gradient in PowerPoint**, added after 0.20.0 and not in a version yet, tried on the same day. The eight presentations, one for each direction and mix, were saved through the dialog and opened in PowerPoint, with 10 stops of the right colors in the shape and in the background of the second slide. With one of them, the shape keeps its colors pasted in another presentation, and also inserted in another theme; with two, Format Painter takes the gradient. Two were looked at in LibreOffice, and look right. In the first two runs PowerPoint pasted the shape as a picture, also one of its own, and in a third one it did not: not explained, but not from Coloryard.
 
 ## Done: gradients (0.19.0)
 
@@ -179,7 +184,9 @@ Design approved by the maintainer on 2026-12-25, after trying a sketch. A **Grad
 - **Contrast and Gradient keep their colors apart**, asked for by the maintainer: before, the picker changed the chosen color of both. Each one opens as it was left, and the picker takes its chosen color. A color chosen in the other views goes in as **Text** or **From**. While a color is being chosen for a palette, the picker does not change with the tab.
 - **The border of a chosen button** was uneven at 125 %, as in 0.18.1. It is now an outline in every button that shows what is chosen: directions, mixes, RGB / HSL / OKLCH and the numbered colors of an image or a file.
 
-Checked with `tools/offscreen.sh` on X11: both languages, at 96 and 120 DPI, the borders at 144 too, the dark theme, and copying. At 946 px wide the tabs take two lines and the view scrolls. Not tried: Windows, Wayland, the eyedropper in this view, and the border of the numbered colors.
+Checked with `tools/offscreen.sh` on X11: both languages, at 96 and 120 DPI, the borders at 144 too, the dark theme, and copying. At 946 px wide the tabs take two lines and the view scrolls. Not tried: Wayland, and the border of the numbered colors.
+
+**Windows 11, on 2026-12-25**, in the real window at 100 %, with nothing to fix: both mixes in the four directions, 3, 5 and 9 steps, copying a step, all of them and the CSS, **Contrast** keeping its colors, the keyboard, the dark theme, both languages, and the eyedropper for **To**, exact in 4 of 4 points. It fits with no scroll bar, also from 125 to 200 %, simulated in WebView2. Once, `tinyjs dev` reloaded the page by itself while the eyedropper was tried; it did not happen again and is not explained.
 
 Left for later: three or more colors, and exporting to PowerPoint or SVG. The button in a palette came in 0.20.0.
 
@@ -191,7 +198,7 @@ Three details seen by the maintainer in the window, at 120 DPI (125 %):
 - **The same border** was 3 pixels thick on some sides and 2 on others: it was a shadow, whose thickness is not rounded to whole pixels. It is now an outline, also on the color whose panel is open. Measured at 100, 125 and 150 %: equal on the four sides.
 - **Panel beside a color:** where it does not fit below or above, it opens at one side, so the page does not move. The page only scrolls when no side has room, as in a very low window.
 
-Checked with `tools/offscreen.sh` on X11, in English and in the light theme. Not tried: Windows, Wayland and the dark theme.
+Checked with `tools/offscreen.sh` on X11, in English and in the light theme. On Windows 11, on 2026-12-25 at 100 %, the panel opens whole inside the window from the three colors of a palette. Not tried: Wayland and the dark theme.
 
 ## Done: dark palettes (0.18.0)
 
@@ -212,7 +219,9 @@ Step 3 was checked the same way: the Export window in both languages, and files 
 - **Corrected: the text of new shapes in PowerPoint.** It was Light 1 on the first accent, below a contrast of 3 in 36 of 72 dark proposals and in 30 of 72 light ones. Now the theme has a default shape (`objectDefaults`), whose text is Light 1 if it reads and, if not, Light 1 or Dark 1, the one that reads better: 3.66 at least in those light proposals and 3.94 in the dark ones. About half are still under 4.5, as the accent is a chart color and neither of the two reads better on it. Checked in PowerPoint with four palettes, in the exported file and with its theme applied to a new one. Shapes drawn before the theme is applied, and the headings of tables, keep Light 1.
 - **Corrected: the switch in a narrow page.** At 175 % it went under the name, at the left. The name field is now narrower when the room is short, so it stays on the line up to 175 %; at 200 % it goes under it, at the right. Checked at 100, 125, 150, 175 and 200 %, simulated in WebView2.
 
-Not tried: on Windows, the keyboard, the save dialog, the clipboard, an image in the mockups, the `.oxt` and the scale of the system itself.
+Tried later on the same day, at 100 %, with nothing to fix: the switch with the arrow keys, the save dialog with the six formats that are saved, copying CSS and Tailwind, an image in the dark mockups, with and without a background, and the dark `.oxt`, installed in LibreOffice with `unopkg`.
+
+Not tried: on Windows, opening the dark `.oxt` by a double click, and the scale of the system itself.
 
 **Wayland, on 2026-12-25**, with `tools/wayland.sh`, in Plasma and GNOME, in English at 100 % unless noted. Files and dark palettes, with nothing changed in the app:
 
@@ -240,7 +249,7 @@ Then with the 40 `.ase` files of <https://github.com/mhulse/swatches>, made for 
 
 Checked on Windows 11 on 2026-12-25, in the real window at 100 %, with 29 files in both languages, given to the page as if chosen, dropped and pasted: what Coloryard exports, the 8 palettes of LibreOffice, `Tango.gpl`, two of those `.ase`, one in CMYK, tokens written as Tokens Studio and Style Dictionary do, damaged, empty and too large files, and `site.css`. Two things were corrected: tokens with neither `type` nor `$type` in a group named `color` or `colors` were not found, and short references, such as `{teal}` for `global.teal`, were not followed, so the main color could be missed. A short reference that fits several tokens is left out.
 
-Not tried: an `.ase` saved by Affinity, tokens saved by other tools (those above were written by hand), on Windows the file dialog, dragging from the Explorer and other scales. Wayland was tried later, see 0.18.0. Left for later: `.aco`, `.kpl` and `.oxt`.
+Not tried: an `.ase` saved by Affinity, tokens saved by other tools (those above were written by hand), and on Windows other scales. The file dialog, with 7 files of the three kinds, and dragging a `.pptx`, an `.ase` and an image from the Explorer were tried there on 2026-12-25, with nothing to fix. Wayland was tried later, see 0.18.0. Left for later: `.aco`, `.kpl` and `.oxt`.
 
 ## Done: palettes from Office files (0.16.0)
 
@@ -259,7 +268,7 @@ The limits, the same way, in both languages: a style sheet of 1 MB with thousand
 
 Then checked by the maintainer on Windows, on 2026-12-25, with nothing to fix, before the limits were added: dragging and pasting a file, a new document with its notice, the messages for a password and for an old version, removing colors, and `sample4.docx`.
 
-Wayland was tried later, see 0.18.0. Not tried: very large Office files in the window, the limits on Windows, and removing a color with only the keyboard. Left for later: counting the area of each shape.
+Wayland was tried later, see 0.18.0. The limits were tried on Windows on 2026-12-25, in the window: style sheets of 1 and 4.9 MB, with a different color in almost every rule, take 0.4 and 1.2 s, and one of 5.1 MB gives its message; presentations with a part of 10 MB, and with 60 MB in all, unpacked, take less than 0.7 s and give the notice. Not tried: removing a color with only the keyboard. Left for later: counting the area of each shape.
 
 ## Done: tests and fixes on Wayland (0.15.3)
 
