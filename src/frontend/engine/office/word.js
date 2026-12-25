@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The colors used in a Word document, with what its styles give.
-import { FILL, TEXT, direct, shaded } from './count.js';
+import { FILL, MARK, TEXT, direct, shaded } from './count.js';
 import { Drawing, linked } from './drawing.js';
 import { allRelated, related } from './parts.js';
 import { wordShade } from './shades.js';
@@ -64,7 +64,7 @@ export async function wordDocument(read, main, count) {
     }
   };
   const paragraph = (node) => {
-    const props = child(node, 'pPr'), id = child(props, 'pStyle')?.attrs.val ?? normal, seen = new Map();
+    const props = child(node, 'pPr'), id = child(props, 'pStyle')?.attrs.val ?? normal, seen = new Map(), marks = new Set();
     const runs = [...all(node, ['r'], ['p'])].filter((run) => child(run, 't')?.text.trim());
     if (runs.length) shading(child(props, 'shd') ? props : styled(id, ['pPr', 'shd']) && { children: [styled(id, ['pPr', 'shd'])] });
     for (const run of runs) {
@@ -72,9 +72,10 @@ export async function wordDocument(read, main, count) {
       const color = colorOf(child(own, 'color') ?? styled(child(own, 'rStyle')?.attrs.val, ['rPr', 'color']) ?? styled(id, ['rPr', 'color'])) ?? inTable.get(node) ?? defaults;
       if (color) seen.set(color.hex, color);
       shading(own);
-      count.add(direct(MARKERS[child(own, 'highlight')?.attrs.val]), FILL, 'highlight');
+      marks.add(MARKERS[child(own, 'highlight')?.attrs.val]);
     }
     for (const color of seen.values()) count.add(color, TEXT, 'text');
+    for (const hex of marks) count.add(direct(hex), MARK, 'highlight');
   };
   for (const path of [main, ...await allRelated(read.zip, main, 'header'), ...await allRelated(read.zip, main, 'footer')]) {
     const root = await read(path);

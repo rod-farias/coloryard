@@ -167,7 +167,7 @@ All the tests on Windows so far were in a QEMU virtual machine. Later, once the 
 
 Design approved by the maintainer on 2026-12-25, after `experiments/office-theme/`, which was tried on Windows and Linux with files saved by Microsoft Office. **From a file** also takes PowerPoint, Word and Excel files, their templates and `.thmx` themes.
 
-- **Reading** (`src/frontend/engine/office/`): the colors really used in fills, text, lines, tables, charts and SmartArt, given directly or through the theme and seen with their shade, the most important first. The README of the experiment says how they are counted and what is not read, such as pictures.
+- **Reading** (`src/frontend/engine/office/`): the colors really used in fills, text, lines, tables, charts and SmartArt, given directly or through the theme and seen with their shade, the most important first. The README of the experiment says how they are counted and what is not read, such as pictures. Unlike there, the highlighter weighs less than the text, as it marks a review more often than a design (decided with the maintainer).
 - **Choice** (`src/frontend/engine/found.js`, shared with style sheets): up to three vivid colors that look different, with one shade of each theme color; black and white do not compete with them. Then a background and a text color, when they are colors of their own.
 - **A document without vivid colors** gives those of its theme, with a notice. Another one says when it is a standard theme of Office or LibreOffice, which nobody chose.
 - **Files that cannot be read:** those with a password and those of old versions (`.ppt`, `.doc`, `.xls`) get a message that says what to do.

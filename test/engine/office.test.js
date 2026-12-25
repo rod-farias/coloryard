@@ -30,7 +30,14 @@ test('slides: shapes, text, charts, SmartArt and what the master gives', async (
 
 test('Word: styles, tables, marked text and headers', async () => {
   const { weights } = await read(letter, 'a.docx');
-  assert.deepEqual(weights, { '#e63946': 5, '#5c218f': 4, '#000000': 4, '#2a9d8f': 4, '#ffff00': 3, '#cf840d': 3, '#ffffff': 2 });
+  assert.deepEqual(weights, { '#e63946': 5, '#5c218f': 4, '#000000': 4, '#2a9d8f': 4, '#cf840d': 3, '#ffffff': 2, '#ffff00': 1.5 });
+});
+
+test('the highlighter counts once for each paragraph and less than the text', async () => {
+  const runs = ['one ', 'two ', 'three'].map((text) => `<w:r><w:rPr><w:color w:val="C830CC"/><w:highlight w:val="blue"/></w:rPr><w:t>${text}</w:t></w:r>`).join('');
+  const { weights, chosen } = await read(change(letter, 'word/document.xml', () => `<w:document><w:body><w:p>${runs}</w:p></w:body></w:document>`), 'a.docx');
+  assert.deepEqual([weights['#c830cc'], weights['#0000ff']], [2, 1.5]);
+  assert.equal(chosen.at(-1), '#0000ff');
 });
 
 test('Excel: cells by the root of their number, patterns, borders and table styles', async () => {

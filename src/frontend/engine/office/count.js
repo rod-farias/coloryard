@@ -6,6 +6,8 @@ import { shadeName } from './shades.js';
 
 // What a use is worth, as in style sheets: areas more than text, and text more than lines.
 export const FILL = 3, TEXT = 2, LINE = 1;
+// The highlighter marks a review more often than a design: less than the text.
+export const MARK = 1.5;
 
 export class Count {
   colors = new Map();

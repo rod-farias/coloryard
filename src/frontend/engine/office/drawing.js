@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The shapes, tables, charts and SmartArt that the three programs write alike (DrawingML).
-import { FILL, LINE, TEXT, direct, shaded } from './count.js';
+import { FILL, LINE, MARK, TEXT, direct, shaded } from './count.js';
 import { allRelated } from './parts.js';
 import { drawingShade } from './shades.js';
 import { all, child, hexOf, isOn } from './xml.js';
@@ -53,17 +53,18 @@ export class Drawing {
   // `inherited(level)` gives the color of the text that has none of its own.
   text(body, inherited) {
     for (const paragraph of all(body, ['p'])) {
-      const level = `lvl${Number(child(paragraph, 'pPr')?.attrs.lvl ?? 0) + 1}pPr`, seen = new Map();
+      const level = `lvl${Number(child(paragraph, 'pPr')?.attrs.lvl ?? 0) + 1}pPr`, seen = new Map(), marks = new Map();
       for (const run of paragraph.children) {
         if (!['r', 'fld'].includes(run.name) || !child(run, 't')?.text.trim()) continue;
         const props = child(run, 'rPr');
         const color = child(props, 'hlinkClick') ? this.slot('hlink') : (this.fill(props) ?? [inherited(level)])[0];
         if (color) seen.set(color.hex, color);
         const mark = this.color(child(props, 'highlight'));
-        if (mark) this.count.add(mark, FILL, 'highlight');
+        if (mark) marks.set(mark.hex, mark);
       }
       // Once for each paragraph: programs split a line in runs as they like.
       for (const color of seen.values()) this.count.add(color, TEXT, 'text');
+      for (const mark of marks.values()) this.count.add(mark, MARK, 'highlight');
     }
   }
   listStyle(list, level) { return this.fill(child(list, level, 'defRPr'))?.[0]; }
