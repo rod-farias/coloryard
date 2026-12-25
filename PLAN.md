@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-25): version 0.18.0 goes from one to five colors, an image, a style sheet, an Office file or a palette of another program to a saved palette, in a light and a dark version, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1, 0.15.1, 0.16.0, 0.17.0 and 0.18.0 have been tried on Windows 11, and those under 0.15.3 and 0.18.0 on Wayland. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-25): version 0.18.1 goes from one to five colors, an image, a style sheet, an Office file or a palette of another program to a saved palette, in a light and a dark version, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1, 0.15.1, 0.16.0, 0.17.0 and 0.18.0 have been tried on Windows 11, and those under 0.15.3 and 0.18.0 on Wayland. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -141,7 +141,7 @@ The code is disposable.
 
 ## Next step
 
-To be chosen with the maintainer.
+Gradients between two colors, for 0.19.0. **Proposed:** a view of their own in **Colors**, beside **Contrast**. First a sketch, to be judged by the maintainer before any code.
 
 Not recommended for now: reading the colors of a website from its address.
 
@@ -160,6 +160,16 @@ Not from Coloryard: in the Windows virtual machine the pointer disappears near t
 Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its option that moves full-screen windows to a workspace of their own, the eyedropper goes to a new workspace, and when a color is picked the main window comes back there instead of on the original one. Coloryard cannot tell its window apart from other full-screen windows (tinyjs has no window types), and covering the screen without full screen could leave the XFCE panel above the frozen image. To be fixed in xfspaces, by bringing back the windows of the same application when full screen ends.
 
 All the tests on Windows so far were in a QEMU virtual machine. Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
+
+## Done: the color panel and the border of the chosen color (0.18.1)
+
+Three details seen by the maintainer in the window, at 120 DPI (125 %):
+
+- **Contrast:** the thick border of the chosen color was cut at the left by the part that scrolls, which now leaves room around it. The outline of the focus, in **Codes** too, had the same problem.
+- **The same border** was 3 pixels thick on some sides and 2 on others: it was a shadow, whose thickness is not rounded to whole pixels. It is now an outline, also on the color whose panel is open. Measured at 100, 125 and 150 %: equal on the four sides.
+- **Panel beside a color:** where it does not fit below or above, it opens at one side, so the page does not move. The page only scrolls when no side has room, as in a very low window.
+
+Checked with `tools/offscreen.sh` on X11, in English and in the light theme. Not tried: Windows, Wayland and the dark theme.
 
 ## Done: dark palettes (0.18.0)
 
