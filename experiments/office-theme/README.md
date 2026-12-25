@@ -38,15 +38,20 @@ written by LibreOffice, a `.pptx` of Coloryard, and a `.thmx` and a dark `.pptx`
 hand. In Node, a presentation of 300 MB takes 6 ms, and a part that unpacks to more than
 8 MB is refused.
 
-**Windows, WebView2:** to be tried.
+**Windows, WebView2 (2026-12-25), by the maintainer:** the nine samples are right.
 
-**Files saved by Microsoft Office:** to be tried; none of the samples is one.
+**The maintainer's own files, on Windows (2026-12-25):** the name shown is that of the
+theme of the document, and its theme colors are read. Which programs and formats were
+tried was not noted.
 
 ## What we learned
 
 - A document has a theme even if nobody chose one: Word and Excel samples of LibreOffice
   carry its standard colors, which say nothing about the document. The app would have to
   recognize the standard themes and say so.
+- The theme is not enough: colors given directly to text, backgrounds or shapes, outside
+  the theme, are not in it, and this experiment does not read them. Seen by the
+  maintainer.
 - Files protected with a password and the old formats (`.ppt`, `.doc`, `.xls`) begin
   alike and are not ZIP files. They cannot be read, but they can be told apart from a
   broken file.
