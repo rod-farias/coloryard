@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-25): version 0.18.1 goes from one to five colors, an image, a style sheet, an Office file or a palette of another program to a saved palette, in a light and a dark version, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1, 0.15.1, 0.16.0, 0.17.0 and 0.18.0 have been tried on Windows 11, and those under 0.15.3 and 0.18.0 on Wayland. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-25): version 0.19.0 goes from one to five colors, an image, a style sheet, an Office file or a palette of another program to a saved palette, in a light and a dark version, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations, contrast and gradients, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1, 0.15.1, 0.16.0, 0.17.0 and 0.18.0 have been tried on Windows 11, and those under 0.15.3 and 0.18.0 on Wayland. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -70,7 +70,7 @@ An Office color theme has 12 slots: two dark, two light, six accents and two for
 ### Later
 
 - **Palette families:** related palettes that share grays and status colors but have distinct main colors, so that one system is not confused with another. Optionally, a fixed corporate color. The data model should allow for this from the start.
-- Gradients between colors
+- Gradients of three or more colors, and exporting them (between two colors: done in 0.19.0)
 - Import colors from existing CSS or SVG files
 
 ### Gallery sources
@@ -141,7 +141,7 @@ The code is disposable.
 
 ## Next step
 
-Gradients between two colors, for 0.19.0. A view of their own in **Colors**, beside **Contrast**. Design approved by the maintainer on 2026-12-25, after trying a sketch; programmed, to be tried by the maintainer.
+To be chosen with the maintainer.
 
 Not recommended for now: reading the colors of a website from its address.
 
@@ -160,6 +160,20 @@ Not from Coloryard: in the Windows virtual machine the pointer disappears near t
 Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its option that moves full-screen windows to a workspace of their own, the eyedropper goes to a new workspace, and when a color is picked the main window comes back there instead of on the original one. Coloryard cannot tell its window apart from other full-screen windows (tinyjs has no window types), and covering the screen without full screen could leave the XFCE panel above the frozen image. To be fixed in xfspaces, by bringing back the windows of the same application when full screen ends.
 
 All the tests on Windows so far were in a QEMU virtual machine. Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
+
+## Done: gradients (0.19.0)
+
+Design approved by the maintainer on 2026-12-25, after trying a sketch. A **Gradient** view in **Colors**, beside **Contrast** (`gradient-view.js`, with the colors worked out in `engine/gradient.js`):
+
+- **Two colors**, with the same fields as **Contrast** (`color-pair.js`). The second one is suggested the first time: a neighboring hue, clearly lighter or darker.
+- **Four directions and two mixes.** **Soft**, the first one, mixes in Oklab, so far hues pass near gray; **Vivid** goes around the wheel of OKLCH, so blue and yellow pass through green. The button of each mix shows how the two colors look with it, and a text says when both look almost the same, as between neighboring hues.
+- **Steps**, from 3 to 9, both ends included. A click copies one, as choosing it would change the gradient; all of them and the CSS are copied too. The CSS says `in oklab` or `in oklch`, which old browsers do not understand.
+- **Contrast and Gradient keep their colors apart**, asked for by the maintainer: before, the picker changed the chosen color of both. Each one opens as it was left, and the picker takes its chosen color. A color chosen in the other views goes in as **Text** or **From**. While a color is being chosen for a palette, the picker does not change with the tab.
+- **The border of a chosen button** was uneven at 125 %, as in 0.18.1. It is now an outline in every button that shows what is chosen: directions, mixes, RGB / HSL / OKLCH and the numbered colors of an image or a file.
+
+Checked with `tools/offscreen.sh` on X11: both languages, at 96 and 120 DPI, the borders at 144 too, the dark theme, and copying. At 946 px wide the tabs take two lines and the view scrolls. Not tried: Windows, Wayland, the eyedropper in this view, and the border of the numbered colors.
+
+Left for later: a button in a palette that opens this view with its main color and accent, three or more colors, and exporting to PowerPoint or SVG.
 
 ## Done: the color panel and the border of the chosen color (0.18.1)
 

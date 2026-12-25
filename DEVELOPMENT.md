@@ -153,6 +153,9 @@ that section of PLAN.md. A physical Windows PC waits for the first built `.exe`
    mockups, the colors and the charts. Adjust it in the dark, save it, and open it again
    after a restart. Export the dark version to PowerPoint: the slides are dark, and so is
    another presentation to which its theme is applied (Design › Themes › Browse for Themes).
+11. **Gradient** (0.19.0): in **Colors**, both mixes from `#1f4e9e` to `#d9622b`, the four
+   directions, and copying a step, all of them and the CSS. Changing **To** does not change
+   the colors of **Contrast**. The border of the chosen buttons is even on the four sides.
 
 ### Afterwards
 

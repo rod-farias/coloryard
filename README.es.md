@@ -6,7 +6,7 @@ Una aplicación de escritorio liviana, para Linux y Windows, que convierte un co
 inicial, una imagen o una paleta ya hecha en un sistema de colores completo y
 utilizable para sitios web, aplicaciones y presentaciones.
 
-> **Etapa inicial:** todavía no hay nada para descargar. En la versión 0.18.1 partes
+> **Etapa inicial:** todavía no hay nada para descargar. En la versión 0.19.0 partes
 > de uno a cinco colores, escritos, tomados de la pantalla, encontrados en una
 > imagen, como tu logo, o leídos de un archivo de PowerPoint, Word o Excel, de una
 > paleta de otro programa o de la hoja de estilos de un sitio web, comparas seis
@@ -16,8 +16,8 @@ utilizable para sitios web, aplicaciones y presentaciones.
 > menús de color de LibreOffice, como paleta para GIMP, Inkscape, Krita, los
 > programas de Adobe o Affinity, o como CSS, un tema de Tailwind o design tokens, o
 > como lámina de colores en SVG. Una herramienta de color convierte códigos entre
-> programas, encuentra colores por nombre y combinaciones, y revisa el contraste. El
-> [plan](PLAN.md) está en inglés.
+> programas, encuentra colores por nombre y combinaciones, revisa el contraste y crea
+> degradados. El [plan](PLAN.md) está en inglés.
 
 ## Probar el motor
 
