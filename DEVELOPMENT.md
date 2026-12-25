@@ -97,7 +97,8 @@ another: ask it to run the tests of this section for Windows, GNOME or KDE.
 At each scale; how it looks on X11 is described in the “Done” sections of PLAN.md.
 
 On Windows most of this was tried in the QEMU virtual machine: for 0.12.1 at 100, 125 and
-150 %, and for 0.15.1 at 100 and 175 %; see those sections of PLAN.md. Nothing is left there.
+150 %, for 0.15.1 at 100 and 175 %, and for 0.16.0 the Office files; see those sections of
+PLAN.md. Only the limits of size of 0.16.0 are left there.
 
 The full list is for Wayland, where most of it was tried for 0.15.3; see what is left in
 that section of PLAN.md. A physical Windows PC waits for the first built `.exe`
@@ -135,7 +136,7 @@ that section of PLAN.md. A physical Windows PC waits for the first built `.exe`
    dragged image must go to **From an image** instead. Open `site.css` in a text
    editor, copy all its text and paste it with Ctrl+V in **From a file**. Clicking a
    color found replaces the chosen one.
-8. **Office files** (not published yet): **From a file** with the files of
+8. **Office files** (0.16.0): **From a file** with the files of
    `experiments/office-theme/samples/`, through the button and by dragging them.
    `complex.pptx` chooses `#156082 #196b24 #e97132`, `complex.xlsx` the same three with the
    last two swapped, and `sample2.xlsx` `#da9694 #ffff00 #244062`. The tooltip of a color

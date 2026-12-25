@@ -2,7 +2,7 @@
 
 A lightweight desktop app for Linux and Windows that turns a starting color, image or ready-made palette into a complete, usable color system.
 
-> Status (2026-12-24): version 0.15.3 goes from one to five colors, an image or a style sheet to a saved palette, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1 and 0.15.1 have been tried on Windows 11, and those under 0.15.3 on Wayland. Items marked **Proposed** have not been confirmed.
+> Status (2026-12-25): version 0.16.0 goes from one to five colors, an image, a style sheet or an Office file to a saved palette, exported to PowerPoint, LibreOffice, design programs and the web, and has a color tool of its own: picker, codes of other programs, names, combinations and contrast, laid out to fit a laptop screen, also above 96 DPI. It works on Linux X11. Up to 0.7.0 everything was also tried on Wayland (GNOME and KDE Plasma) and Windows 11, in virtual machines with one monitor; since then, only the parts listed under 0.12.1, 0.15.1 and 0.16.0 have been tried on Windows 11, and those under 0.15.3 on Wayland. Items marked **Proposed** have not been confirmed.
 
 ## Purpose
 
@@ -142,16 +142,15 @@ The code is disposable.
 
 ## Next step
 
-To be chosen with the maintainer. Proposed, in this order:
+To be chosen with the maintainer. Proposed:
 
-1. Office files in **From a file**: approved on 2026-12-25 and written, to be tried by the maintainer and published as 0.16.0. See below.
-2. Palette files in **From a file**: `.gpl`, `.ase`, `.soc` and JSON tokens.
+1. Palette files in **From a file**: `.gpl`, `.ase`, `.soc` and JSON tokens.
 
 Not recommended for now: reading the colors of a website from its address.
 
 Pending:
 
-- On Wayland, what 0.15.3 lists as not tried: above all several monitors, and in GNOME the style sheets, the color picker and the exported files.
+- On Wayland, what 0.15.3 lists as not tried: above all several monitors, and in GNOME the style sheets, the color picker and the exported files. The Office files of 0.16.0 too.
 
 To look at on Windows, seen by the maintainer in the virtual machine and not explained yet. It may come from it, so it should be tried on a physical PC too, with the first built app: sometimes a click in a corner of the screen does not pick the color, and trying again works. In a window of the virtual machine that is not fullscreen, the pointer leaves it at the edge and the click is lost, but it has also been seen in fullscreen. On 2026-12-23, with simulated clicks in the same virtual machine at 125 %, 16 out of 16 clicks in the corners picked the color at the first try, so the eyedropper itself does not seem to lose them.
 
@@ -163,7 +162,7 @@ Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its
 
 All the tests on Windows so far were in a QEMU virtual machine. Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
 
-## In progress: palettes from Office files (0.16.0)
+## Done: palettes from Office files (0.16.0)
 
 Design approved by the maintainer on 2026-12-25, after `experiments/office-theme/`, which was tried on Windows and Linux with files saved by Microsoft Office. **From a file** also takes PowerPoint, Word and Excel files, their templates and `.thmx` themes.
 
@@ -172,8 +171,15 @@ Design approved by the maintainer on 2026-12-25, after `experiments/office-theme
 - **A document without vivid colors** gives those of its theme, with a notice. Another one says when it is a standard theme of Office or LibreOffice, which nobody chose.
 - **Files that cannot be read:** those with a password and those of old versions (`.ppt`, `.doc`, `.xls`) get a message that says what to do.
 - **Removing a color**, asked for by the maintainer: in **From a file** and **From an image**, each numbered color has the **×** of **From colors** (`src/frontend/numbered-colors.js`). The last one cannot be removed.
+- **Limits**, approved by the maintainer after measuring extreme files. The size of an Office file on disk hardly matters, as only the parts with colors are read: up to 8 MB of each and 40 MB in all, unpacked, with a notice when something is left out. What took long was many different colors, so only the 1,000 most used are compared with each other (`found.js`): a style sheet of 1 MB with a different color in every rule goes from 39 s to 0.4 s. A style sheet of more than 5 MB is refused with a message; one just below takes 1.5 to 1.8 s. Measured with Node, not in the window. Images have no limit of their own and were not measured.
 
-Checked with `tools/offscreen.sh` on X11 at 96 DPI, through the file dialog: a presentation in English, with the tooltips and the detail of **Faithful**; in Spanish, a document without colors and a file with the header of a protected one; and `site.css`, as before. Removing colors was tried with a presentation, down to one color, and with an image. Not tried in the app: dragging and pasting a file, very large files, Windows and Wayland. Left for later: counting the area of each shape.
+Checked with `tools/offscreen.sh` on X11 at 96 DPI, through the file dialog: a presentation in English, with the tooltips and the detail of **Faithful**; in Spanish, a document without colors and a file with the header of a protected one; and `site.css`, as before. Removing colors was tried with a presentation, down to one color, and with an image.
+
+The limits, the same way, in both languages: a style sheet of 1 MB with thousands of colors, and one of 5.5 MB with its message; pasting the text of the large one and of `site.css`, in English.
+
+Then checked by the maintainer on Windows, on 2026-12-25, with nothing to fix, before the limits were added: dragging and pasting a file, a new document with its notice, the messages for a password and for an old version, removing colors, and `sample4.docx`.
+
+Not tried: Wayland, very large Office files in the window, the limits on Windows, and removing a color with only the keyboard. Left for later: counting the area of each shape.
 
 ## Done: tests and fixes on Wayland (0.15.3)
 
@@ -201,7 +207,7 @@ Then checked by the maintainer by hand in GNOME, on 2026-12-24: the first click 
 **Speed in GNOME**, measured by the maintainer on 2026-12-24 with `experiments/eyedropper-speed/`, in an Ubuntu 26.04 virtual machine that seems to draw without a graphics card, at 1920×1080 and 100 %, ten openings with the permission already given:
 
 - The usual opening takes 1.25 s (median), and 0.87 s of it is the screenshot that GNOME takes, out of reach of Coloryard. The first took 2.14 s, and the one after 70 s without use, when the window has to be made again, 1.75 s.
-- **Changed after 0.15.3, no version yet:** the wait for the desktop to tell where the pointer is goes from 500 to 250 ms at most. It only ran out in the first opening; in the other nine the answer took 61 to 109 ms. If it comes later, the magnifier starts in the middle and moves to the pointer. Tried by the maintainer by hand in GNOME and KDE Plasma on 2026-12-24: only the first opening, and only with the mouse still, starts in the middle, as it already could with 500 ms; moving the mouse, and in every later opening, the magnifier is at the pointer. Left as it is.
+- **Changed after 0.15.3, published in 0.16.0:** the wait for the desktop to tell where the pointer is goes from 500 to 250 ms at most. It only ran out in the first opening; in the other nine the answer took 61 to 109 ms. If it comes later, the magnifier starts in the middle and moves to the pointer. Tried by the maintainer by hand in GNOME and KDE Plasma on 2026-12-24: only the first opening, and only with the mouse still, starts in the middle, as it already could with 500 ms; moving the mouse, and in every later opening, the magnifier is at the pointer. Left as it is.
 - Left as they are: closing the hidden window after a minute, as it takes about 100 MB, and the 80 ms to hide the main window, or it would be in the picture.
 
 ## Done: the brand color of a style sheet leads (0.15.2)
