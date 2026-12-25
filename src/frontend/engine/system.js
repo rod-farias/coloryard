@@ -14,7 +14,7 @@ const DARK = 0.36; // lightness up to which a color works as text, and looks bla
 // How far a fill may be darkened to carry a white label (OKLCH lightness).
 const MAX_DARKENING = 0.08;
 // Distance from which a soft status background is seen over the areas around it.
-const SOFT_DISTANCE = 0.05;
+export const SOFT_DISTANCE = 0.05;
 const STATUS_HUES = { success: 150, warning: 75, error: 27 };
 const STATUS_STEPS = { success: 600, warning: 400, error: 600 }; // of their computed scales
 
