@@ -9,16 +9,21 @@ import { zip } from './zip.js';
 
 // The 12 slots of an Office color scheme, in the order the schema requires.
 export const THEME_SLOTS = ['dk1', 'lt1', 'dk2', 'lt2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'hlink', 'folHlink'];
-// Slides name four of them differently: the master maps bg1/tx1/bg2/tx2 onto them.
-const SCHEME_NAME = { dk1: 'tx1', lt1: 'bg1', dk2: 'tx2', lt2: 'bg2' };
+// Slides name four of them by their use, and the master says which slot each one is: in a
+// dark version, as in the dark themes of Office, the background is Dark 1.
+const USES = {
+  light: { dk1: 'tx1', lt1: 'bg1', dk2: 'tx2', lt2: 'bg2' },
+  dark: { dk1: 'bg1', lt1: 'tx1', dk2: 'bg2', lt2: 'tx2' },
+};
 const FAMILIES = ['primary', 'accent', 'success', 'warning', 'error'];
 
 // slot -> rgb. The accents are the chart colors, so charts look as in Coloryard. Only
-// roles and charts are used, because a saved palette keeps nothing else: Dark 2 is the
+// roles and charts are used, because a saved palette keeps nothing else: titles have the
 // text on soft main, step 800 of its scale unless that does not read there.
-export function themeColors({ roles, charts }) {
+export function themeColors({ roles, charts }, isDark = false) {
+  const uses = { tx1: roles.text, bg1: roles.background, tx2: roles.onPrimarySoft, bg2: roles.surface };
   return {
-    dk1: roles.text, lt1: roles.background, dk2: roles.onPrimarySoft, lt2: roles.surface,
+    ...Object.fromEntries(Object.entries(USES[isDark ? 'dark' : 'light']).map(([slot, use]) => [slot, uses[use]])),
     ...Object.fromEntries(charts.map((rgb, i) => [`accent${i + 1}`, rgb])),
     hlink: roles.link, folHlink: roles.onAccentSoft,
   };
@@ -35,6 +40,7 @@ export function readyShapes({ roles }) {
 
 // --- XML
 
+const OUTLINE = { r: 0.63, g: 0.63, b: 0.63 }; // seen on light and dark slides
 const EMU = 12700; // per point
 const INCH = 914400;
 const WIDTH = 12192000, HEIGHT = 6858000; // 16:9
@@ -44,7 +50,7 @@ const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const scheme = (slot) => `<a:schemeClr val="${SCHEME_NAME[slot] ?? slot}"/>`;
+const scheme = (name) => `<a:schemeClr val="${name}"/>`; // tx1, bg1, tx2, bg2, accent1…
 const srgb = (rgb) => `<a:srgbClr val="${formatHex(rgb).slice(1).toUpperCase()}"/>`;
 const solidFill = (color) => `<a:solidFill>${color}</a:solidFill>`;
 const xfrm = ({ x, y, w, h }) => `<a:xfrm><a:off x="${Math.round(x)}" y="${Math.round(y)}"/><a:ext cx="${Math.round(w)}" cy="${Math.round(h)}"/></a:xfrm>`;
@@ -98,16 +104,17 @@ const tree = (shapes) => '<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNv
 const TITLE_BOX = { x: MARGIN, y: 0.4 * INCH, w: WIDTH - 2 * MARGIN, h: 1.1 * INCH };
 const BODY_BOX = { x: MARGIN, y: 1.75 * INCH, w: WIDTH - 2 * MARGIN, h: 4.75 * INCH };
 
-function master() {
+function master(uses) {
+  const slotOf = (use) => Object.keys(uses).find((slot) => uses[slot] === use);
   const level = (n, size) => `<a:lvl${n}pPr marL="${(n - 1) * 457200 + 228600}" indent="-228600"><a:buFont typeface="Arial"/><a:buChar char="•"/>`
-    + `<a:defRPr sz="${size}">${solidFill(scheme('dk1'))}<a:latin typeface="+mn-lt"/></a:defRPr></a:lvl${n}pPr>`;
+    + `<a:defRPr sz="${size}">${solidFill(scheme('tx1'))}<a:latin typeface="+mn-lt"/></a:defRPr></a:lvl${n}pPr>`;
   return XML + `<p:sldMaster ${NS}><p:cSld><p:bg><p:bgRef idx="1001"><a:schemeClr val="bg1"/></p:bgRef></p:bg>`
     + tree([{ box: TITLE_BOX, placeholder: 'type="title"', anchor: 'b' }, { box: BODY_BOX, placeholder: 'type="body" idx="1"' }])
-    + '</p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>'
+    + '</p:cSld><p:clrMap ' + ['bg1', 'tx1', 'bg2', 'tx2'].map((use) => `${use}="${slotOf(use)}"`).join(' ') + ' accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>'
     + `<p:sldLayoutIdLst>${LAYOUTS.map((_, i) => `<p:sldLayoutId id="${2147483649 + i}" r:id="rId${i + 1}"/>`).join('')}</p:sldLayoutIdLst>`
-    + `<p:txStyles><p:titleStyle><a:lvl1pPr><a:defRPr sz="3600">${solidFill(scheme('dk2'))}<a:latin typeface="+mj-lt"/></a:defRPr></a:lvl1pPr></p:titleStyle>`
+    + `<p:txStyles><p:titleStyle><a:lvl1pPr><a:defRPr sz="3600">${solidFill(scheme('tx2'))}<a:latin typeface="+mj-lt"/></a:defRPr></a:lvl1pPr></p:titleStyle>`
     + `<p:bodyStyle>${level(1, 2400)}${level(2, 2000)}${level(3, 1800)}</p:bodyStyle>`
-    + `<p:otherStyle><a:lvl1pPr><a:defRPr sz="1800">${solidFill(scheme('dk1'))}<a:latin typeface="+mn-lt"/></a:defRPr></a:lvl1pPr></p:otherStyle></p:txStyles></p:sldMaster>`;
+    + `<p:otherStyle><a:lvl1pPr><a:defRPr sz="1800">${solidFill(scheme('tx1'))}<a:latin typeface="+mn-lt"/></a:defRPr></a:lvl1pPr></p:otherStyle></p:txStyles></p:sldMaster>`;
 }
 
 const LAYOUTS = [
@@ -139,25 +146,25 @@ function cover(name, t, language) {
 
 // Each theme color with its use and code. The squares take their color from the
 // theme, so they follow it if the person changes it.
-function guide(colors, t, language) {
+function guide(colors, uses, t, language) {
   const label = {
-    dk1: t.roles.text, lt1: t.roles.background, dk2: t.pptx.titles, lt2: t.roles.surface,
+    tx1: t.roles.text, bg1: t.roles.background, tx2: t.pptx.titles, bg2: t.roles.surface,
     hlink: t.roles.link, folHlink: t.pptx.visitedLinks,
   };
   const square = 0.5 * INCH, gap = 0.18 * INCH, top = 1.75 * INCH, column = (WIDTH - 2 * MARGIN) / 2;
   const shapes = [{ placeholder: 'type="title"', paragraphs: [paragraph(language, [[t.pptx.guideTitle]])] }];
   THEME_SLOTS.forEach((slot, i) => {
     const x = MARGIN + (i < 6 ? 0 : column), y = top + (i % 6) * (square + gap);
-    const name = label[slot] ?? format(t.pptx.chart, { n: slot.slice(-1) });
+    const name = label[uses[slot] ?? slot] ?? format(t.pptx.chart, { n: slot.slice(-1) });
     shapes.push(
-      { box: { x, y, w: square, h: square }, fill: scheme(slot), line: { width: 0.75, color: srgb({ r: 160, g: 160, b: 160 }) } },
+      { box: { x, y, w: square, h: square }, fill: scheme(uses[slot] ?? slot), line: { width: 0.75, color: srgb(OUTLINE) } },
       { box: { x: x + square * 1.3, y, w: column - square * 1.5, h: square }, anchor: 'ctr', paragraphs: [paragraph(language, [
-        [name + '  ', { size: 16, bold: true, color: scheme('dk1') }],
-        [formatHex(colors[slot]).toUpperCase(), { size: 16, color: scheme('dk1') }],
+        [name + '  ', { size: 16, bold: true, color: scheme('tx1') }],
+        [formatHex(colors[slot]).toUpperCase(), { size: 16, color: scheme('tx1') }],
       ])] },
     );
   });
-  shapes.push({ box: { x: MARGIN, y: HEIGHT - 0.75 * INCH, w: WIDTH - 2 * MARGIN, h: 0.45 * INCH }, anchor: 'ctr', paragraphs: [paragraph(language, [[t.pptx.howTo, { size: 14, color: scheme('dk1') }]])] });
+  shapes.push({ box: { x: MARGIN, y: HEIGHT - 0.75 * INCH, w: WIDTH - 2 * MARGIN, h: 0.45 * INCH }, anchor: 'ctr', paragraphs: [paragraph(language, [[t.pptx.howTo, { size: 14, color: scheme('tx1') }]])] });
   return slide(shapes);
 }
 
@@ -168,11 +175,11 @@ function readyShapesSlide(system, t, language) {
   const gap = (WIDTH - 2 * MARGIN - labelWidth - FAMILIES.length * width) / (FAMILIES.length - 1);
   const shapes = [
     { placeholder: 'type="title"', paragraphs: [paragraph(language, [[t.pptx.shapesTitle]])] },
-    { box: { x: MARGIN, y: 1.6 * INCH, w: WIDTH - 2 * MARGIN, h: 0.5 * INCH }, paragraphs: [paragraph(language, [[t.pptx.shapesHint, { size: 16, color: scheme('dk1') }]])] },
+    { box: { x: MARGIN, y: 1.6 * INCH, w: WIDTH - 2 * MARGIN, h: 0.5 * INCH }, paragraphs: [paragraph(language, [[t.pptx.shapesHint, { size: 16, color: scheme('tx1') }]])] },
   ];
   rows.forEach((row, r) => {
     const y = 3 * INCH + r * (height + 0.5 * INCH);
-    shapes.push({ box: { x: MARGIN, y, w: labelWidth, h: height }, anchor: 'ctr', paragraphs: [paragraph(language, [[r ? t.pptx.soft : t.pptx.strong, { size: 16, color: scheme('dk1') }]])] });
+    shapes.push({ box: { x: MARGIN, y, w: labelWidth, h: height }, anchor: 'ctr', paragraphs: [paragraph(language, [[r ? t.pptx.soft : t.pptx.strong, { size: 16, color: scheme('tx1') }]])] });
     row.forEach(({ family, fill: rgb, label }, i) => shapes.push({
       box: { x: MARGIN + labelWidth + i * (width + gap), y, w: width, h: height }, geometry: 'roundRect', fill: srgb(rgb), anchor: 'ctr',
       paragraphs: [paragraph(language, [[t.roles[family], { size: 18, color: srgb(label) }]], { align: 'ctr' })],
@@ -184,10 +191,10 @@ function readyShapesSlide(system, t, language) {
 // --- File
 
 // t: the interface texts (src/frontend/locales); language: a tag such as 'es-ES',
-// for spelling. Returns the bytes of the file.
-export function exportPptx(system, { name, t, language = 'en-US', date = new Date() }) {
-  const colors = themeColors(system);
-  const slides = [[cover(name, t, language), TITLE_SLIDE], [guide(colors, t, language), TITLE_ONLY], [readyShapesSlide(system, t, language), TITLE_ONLY]];
+// for spelling. isDark: the system is a dark version. Returns the bytes of the file.
+export function exportPptx(system, { name, t, language = 'en-US', isDark = false, date = new Date() }) {
+  const colors = themeColors(system, isDark), uses = USES[isDark ? 'dark' : 'light'];
+  const slides = [[cover(name, t, language), TITLE_SLIDE], [guide(colors, uses, t, language), TITLE_ONLY], [readyShapesSlide(system, t, language), TITLE_ONLY]];
   const iso = date.toISOString().replace(/\.\d+Z$/, 'Z');
   const override = (part, type) => `<Override PartName="/${part}" ContentType="application/vnd.openxmlformats-${type}+xml"/>`;
   return zip([
@@ -228,7 +235,7 @@ export function exportPptx(system, { name, t, language = 'en-US', date = new Dat
     ['ppt/viewProps.xml', XML + `<p:viewPr ${NS}><p:normalViewPr><p:restoredLeft sz="15620"/><p:restoredTop sz="94660"/></p:normalViewPr><p:gridSpacing cx="76200" cy="76200"/></p:viewPr>`],
     ['ppt/tableStyles.xml', XML + '<a:tblStyleLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" def="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"/>'],
     ['ppt/theme/theme1.xml', theme(name, colors)],
-    ['ppt/slideMasters/slideMaster1.xml', master()],
+    ['ppt/slideMasters/slideMaster1.xml', master(uses)],
     ['ppt/slideMasters/_rels/slideMaster1.xml.rels', relationships([
       ...LAYOUTS.map((_, i) => [`rId${i + 1}`, 'slideLayout', `../slideLayouts/slideLayout${i + 1}.xml`]),
       [`rId${LAYOUTS.length + 1}`, 'theme', '../theme/theme1.xml'],

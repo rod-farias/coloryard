@@ -175,6 +175,10 @@ async function copy(text, what = text) {
 
 // --- Exporting
 
+// The version on show, which goes in the formats that hold only one.
+const seenColors = () => (isDark ? darkOf(open.result) : open.result);
+const seenName = () => (isDark ? `${openName()} · ${t.ui.themeDark}` : openName());
+
 // The name of the palette or, for a proposal not saved, its color and kind.
 function openName() {
   const { palette, result, base } = open;
@@ -185,14 +189,14 @@ function powerPoint(name) {
   const code = getLanguage();
   // For spelling in PowerPoint: the region of the system, if it speaks this language.
   const language = navigator.language.startsWith(code) ? navigator.language : { en: 'en-US', es: 'es-ES' }[code];
-  return exportPptx(open.result, { name, t, language });
+  return exportPptx(seenColors(), { name, t, language, isDark });
 }
 
 const text = (value) => new TextEncoder().encode(value);
-const swatches = () => namedColors(open.result, { roles: t.roles, chart: t.exports.chart });
+const swatches = () => namedColors(seenColors(), { roles: t.roles, chart: t.exports.chart });
 
 // The formats of the Export window, by group. Each one is saved as a file of its type,
-// or copied.
+// or copied. Those for the web have both versions of the palette.
 const EXPORTS = {
   slides: {
     pptx: { save: powerPoint },
@@ -201,19 +205,19 @@ const EXPORTS = {
   design: {
     gpl: { save: (name) => text(exportGpl(swatches(), name)) },
     ase: { save: () => exportAse(swatches()) },
-    svg: { save: (name) => text(exportSvg(open.result, { title: name, subtitle: t.exports.sheetSubtitle, colors: t.ui.colors, charts: t.ui.charts, roles: t.roles, chart: t.exports.chart })) },
+    svg: { save: (name) => text(exportSvg(seenColors(), { title: name, subtitle: t.exports.sheetSubtitle, colors: t.ui.colors, charts: t.ui.charts, roles: t.roles, chart: t.exports.chart })) },
   },
   web: {
-    css: { copy: () => exportCss(open.result) },
-    tailwind: { copy: () => exportTailwind(open.result) },
-    tokens: { save: (name) => text(exportTokens(open.result, name)), type: 'json' },
+    css: { copy: () => exportCss(open.result, darkOf(open.result)) },
+    tailwind: { copy: () => exportTailwind(open.result, darkOf(open.result)) },
+    tokens: { save: (name) => text(exportTokens(open.result, darkOf(open.result), name)), type: 'json', hasBoth: true },
   },
 };
 
-async function exportAs(format, { save, copy: copied, type = format }) {
+async function exportAs(format, { save, copy: copied, type = format, hasBoth = false }) {
   $('export-dialog').close();
   if (copied) return copy(copied(), t.exports[format].name);
-  const name = openName();
+  const name = hasBoth ? openName() : seenName();
   try {
     const saved = await saveFile({ name, type, bytes: save(name) });
     if (saved) notify(fill('exported', saved));
@@ -225,7 +229,7 @@ async function exportAs(format, { save, copy: copied, type = format }) {
 
 function openExport(event) {
   $('export-title').textContent = t.exports.title;
-  $('export-name').textContent = openName();
+  $('export-name').textContent = seenName();
   $('export-groups').replaceChildren(...Object.entries(EXPORTS).map(([group, formats]) => element('section', {},
     element('h3', { textContent: t.exports.groups[group] }),
     ...Object.entries(formats).map(([format, how]) => element('div', { className: 'export-row' },
@@ -287,7 +291,7 @@ function drawDetail(options) {
   for (const input of $('versions').querySelectorAll('input')) input.checked = (input.value === 'dark') === isDark;
   // The adjustments are made on the light version, and the dark one follows.
   panel.draw(result, t, { ...options, isDark });
-  const seen = isDark ? darkOf(result) : result;
+  const seen = seenColors();
   $('views').replaceChildren(...Object.entries({ website, application, slide }).map(([name, html]) =>
     element('figure', {}, element('figcaption', { textContent: t.ui[name] }), mockup(html(t.sample, picture !== null), seen, picture))));
   $('colors').replaceChildren(...SHOWN_ROLES.map((role) => colorItem(t.roles[role], seen.roles[role])));

@@ -149,6 +149,10 @@ that section of PLAN.md. A physical Windows PC waits for the first built `.exe`
    them. Its main color is number 1 and its accent number 2, and the tooltips have the names. A palette
    of GIMP or LibreOffice, such as `Tango.gpl`, gives a notice that its main colors are
    not known. If there is one, an `.ase` saved by an Adobe program or Affinity.
+10. **Dark palettes** (not published yet): in a palette, **Light / Dark** changes the three
+   mockups, the colors and the charts. Adjust it in the dark, save it, and open it again
+   after a restart. Export the dark version to PowerPoint: the slides are dark, and so is
+   another presentation to which its theme is applied (Design › Themes › Browse for Themes).
 
 ### Afterwards
 

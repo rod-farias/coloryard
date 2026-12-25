@@ -2,36 +2,56 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { formatHex, parseHex, rgbToOklch } from '../../src/frontend/engine/color.js';
-import { exportCss, exportTailwind, exportTokens } from '../../src/frontend/engine/css.js';
+import { cssVariables, exportCss, exportTailwind, exportTokens } from '../../src/frontend/engine/css.js';
+import { buildDark } from '../../src/frontend/engine/dark.js';
+import { readPaletteFile } from '../../src/frontend/engine/palette-file.js';
 import { randomColor } from '../../src/frontend/engine/random.js';
+import { readStylesheet } from '../../src/frontend/engine/stylesheet.js';
 import { buildSystem } from '../../src/frontend/engine/system.js';
 
-test('the CSS has every role and chart color, once', () => {
-  const system = buildSystem([parseHex('#1f4e9e')]), css = exportCss(system);
-  const lines = css.split('\n');
-  assert.equal(lines[0], ':root {');
-  assert.deepEqual(lines.slice(-2), ['}', '']);
-  const names = lines.slice(1, -2).map((line) => /^ {2}(--color-[a-z0-9-]+): #[0-9a-f]{6};$/.exec(line)?.[1]);
-  assert.ok(names.every(Boolean), css);
-  assert.equal(new Set(names).size, Object.keys(system.roles).length + 6);
+const LIGHT = buildSystem([parseHex('#1f4e9e')]), DARK = buildDark(LIGHT);
+const inHex = (system) => cssVariables(system).map(([name, rgb]) => [name, formatHex(rgb)]);
+// The rules of a style sheet, without comments: [selector, [[property, value]]].
+const rules = (css) => [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  .map(([, selector, body]) => [selector.trim(), body.split(';').map((line) => line.trim()).filter(Boolean).map((line) => line.split(': '))]);
+
+test('the CSS has every role and chart color, light and dark, by the system or by data-theme', () => {
+  const css = exportCss(LIGHT, DARK), found = rules(css);
+  assert.deepEqual(found.map(([selector]) => selector), [':root', ':root:not([data-theme="light"])', ':root[data-theme="dark"]']);
+  assert.deepEqual(found.map(([, body]) => body), [LIGHT, DARK, DARK].map((system, i) => [['color-scheme', i ? 'dark' : 'light'], ...inHex(system)]));
+  assert.match(css, /@media \(prefers-color-scheme: dark\) \{\n {2}:root:not\(\[data-theme="light"\]\) \{/);
+  assert.equal(css.split('{').length, css.split('}').length);
+  assert.equal(inHex(LIGHT).length, Object.keys(LIGHT.roles).length + 6);
   assert.match(css, /--color-primary: #1f4e9e;/);
-  assert.match(css, new RegExp(`--color-on-primary-fill: ${formatHex(system.roles.onPrimaryFill)};`));
-  assert.match(css, /--color-chart-6: /);
 });
 
-test('Tailwind and the design tokens have the same colors as the CSS', () => {
-  const system = buildSystem([parseHex('#1f4e9e')]), css = exportCss(system);
-  assert.equal(exportTailwind(system), css.replace(':root {', '@theme {'));
-  const { $description, color } = JSON.parse(exportTokens(system, 'Blue · Faithful'));
+test('Tailwind has the light colors in its theme, and the dark ones as in the CSS', () => {
+  const css = exportCss(LIGHT, DARK), tailwind = exportTailwind(LIGHT, DARK), [theme] = rules(tailwind);
+  assert.deepEqual(theme, ['@theme', inHex(LIGHT)]);
+  const dark = (text) => text.slice(text.indexOf('/* Dark'));
+  assert.equal(dark(tailwind), dark(css));
+});
+
+test('the design tokens have both versions, with the names of the CSS', () => {
+  const { $description, color, dark } = JSON.parse(exportTokens(LIGHT, DARK, 'Blue · Faithful'));
   assert.equal($description, 'Blue · Faithful');
-  assert.equal(color.$type, 'color');
-  const fromCss = [...css.matchAll(/--color-([a-z0-9-]+): (#[0-9a-f]{6});/g)].map(([, name, hex]) => [name, hex]);
-  const tokens = Object.entries(color).filter(([name]) => name !== '$type');
-  assert.deepEqual(tokens.map(([name, { $value }]) => [name, $value.hex]), fromCss);
-  for (const [, { $value }] of tokens) {
-    assert.equal($value.colorSpace, 'srgb');
-    const [r, g, b] = $value.components;
-    assert.equal(formatHex({ r, g, b }), $value.hex);
+  for (const [group, system] of [[color, LIGHT], [dark.color, DARK]]) {
+    assert.equal(group.$type, 'color');
+    const tokens = Object.entries(group).filter(([name]) => name !== '$type');
+    assert.deepEqual(tokens.map(([name, { $value }]) => ['--color-' + name, $value.hex]), inHex(system));
+    for (const [, { $value }] of tokens) {
+      const [r, g, b] = $value.components;
+      assert.deepEqual([$value.colorSpace, formatHex({ r, g, b })], ['srgb', $value.hex]);
+    }
+  }
+});
+
+test('what is exported for the web gives the light main color when it is read again', async () => {
+  assert.equal(formatHex(readStylesheet(exportCss(LIGHT, DARK) + 'a { background: var(--color-primary); }').chosen[0]), '#1f4e9e');
+  for (const hex of ['#1f4e9e', '#f5b700', '#2b2b2b', '#0b6e4f']) {
+    const light = buildSystem([parseHex(hex)]);
+    const { chosen } = await readPaletteFile(new File([exportTokens(light, buildDark(light), 'A')], 'a.json'));
+    assert.deepEqual(chosen.slice(0, 2).map(formatHex), [light.roles.primary, light.roles.accent].map(formatHex));
   }
 });
 

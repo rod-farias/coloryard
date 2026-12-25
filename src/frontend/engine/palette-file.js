@@ -159,6 +159,8 @@ function readAny(bytes) {
 const MAIN = [/^(primary|main|brand|principal|primario|marca)$/, /^(secondary|secundario)$/, /^(accent|acento)$/];
 const BACKGROUND = /^(background|bg|fondo)$/, TEXT = /^(text|foreground|fg|texto)$/;
 
+const DARK_GROUP = /(^|\.)dark\./i;
+
 // 'color.brand.500' and 'Brand color' are both 'brand'.
 const plainName = (name) => name.toLowerCase().split(/[./]/).filter((part, i, parts) => i === 0 || i < parts.length - 1 || !/^(base|default|500)$/.test(part))
   .at(-1).replace(/^colou?r[\s_-]+|[\s_-]+colou?r$|[\s_-]+(base|default|500)$/g, '').trim();
@@ -170,7 +172,9 @@ const isPlain = ({ rgb }) => ['#ffffff', '#000000'].includes(formatHex(rgb));
 // from each other as they can be; then its background and its text.
 function choosePalette(found) {
   if (found.length <= MAX_COLORS) return { chosen: found, isGuess: false };
-  const named = (pattern) => found.find(({ names }) => names.some((name) => pattern.test(plainName(name))));
+  // Of design tokens with a dark version too, the names of the light one come first.
+  const named = (pattern) => [(name) => !DARK_GROUP.test(name), () => true].map((isWanted) => found.find(({ names }) => (
+    names.some((name) => isWanted(name) && pattern.test(plainName(name)))))).find(Boolean);
   const chosen = [...new Set(MAIN.map(named).filter(Boolean))], isGuess = !chosen.length;
   const items = found.map((color) => ({ color, ...rgbToOklch(color.rgb) }));
   if (isGuess) {

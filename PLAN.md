@@ -142,7 +142,7 @@ The code is disposable.
 
 ## Next step
 
-Step 3 of the dark palettes, 0.18.0; see below.
+The dark palettes, 0.18.0, are written, to be tried by the maintainer and published; see below.
 
 Not recommended for now: reading the colors of a website from its address.
 
@@ -167,9 +167,11 @@ Design approved by the maintainer on 2026-12-25, after looking at a prototype. T
 
 1. [x] **Engine** (`src/frontend/engine/dark.js`) and `npm run preview`, to be looked at by the maintainer. The text of the light version is the background when it is dark enough; if not, a nearly black one with its tint. Cards are a little lighter. The main color and the accent are kept when they can be seen, and made lighter if not. Each chart series keeps its place and its hue, and changes only its lightness; the hue turns up to 24° if that is not enough.
 2. [x] **Window:** a **Light / Dark** switch at the end of the title line of the palette view, for the three mockups and the list of colors at once. It keeps its choice while the app is open. Adjustments are made on the light version, a hint says so, and the dark one follows. The cards of the proposals and of **My palettes** stay light. The library file also keeps the dark version of each palette (`result.dark`), so that a later engine does not change it; palettes saved before get one when they are read, and older versions of the app ignore it.
-3. [ ] **Exports:** CSS, Tailwind and tokens with both versions, the dark one by the setting of the system or with `data-theme="dark"`; the other formats with the version in view, as an Office theme holds only one, and with “Dark” in the name.
+3. [x] **Exports:** CSS, Tailwind and tokens have both versions, whichever is in view. In CSS the dark one applies when the system asks for it, or with `data-theme="dark"` on the `html` element; `data-theme="light"` keeps it light. The tokens have it in a group `dark`. The other formats hold only one version, so they have the one in view, with “Dark” in the name. In PowerPoint, the dark version puts the background in Dark 1 and the master maps the text to Light 1, as the dark themes of Office do.
 
 Step 2 was checked with `tools/offscreen.sh` on X11 at 96 DPI: the switch in both languages, by mouse and by keyboard; adjusting in the dark version; saving, and opening the palette in the dark after a restart; an image with transparency; and the dark theme of the app. Not tried: Windows, Wayland and other scales. An image keeps its own colors, so a dark logo without a background is hard to see on the dark version.
+
+Step 3 was checked the same way: the Export window in both languages, and files saved from the dark version in Spanish. Besides, the presentation opened in LibreOffice, the CSS in Firefox with both values of `data-theme`, and the theme built with Tailwind 4. Not tried: the presentation in PowerPoint, also applying its theme to another one, and Windows. Fixed on the way: the outline of the squares in the presentation was white instead of gray.
 
 Left for later: changing a color only in the dark version.
 

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { formatHex, parseHex } from '../../src/frontend/engine/color.js';
 import { exportTokens } from '../../src/frontend/engine/css.js';
+import { buildDark } from '../../src/frontend/engine/dark.js';
 import { distance } from '../../src/frontend/engine/found.js';
 import { MAX_FOUND, readPaletteFile } from '../../src/frontend/engine/palette-file.js';
 import { MAX_SIZE, moreColors } from '../../src/frontend/engine/stylesheet.js';
@@ -41,7 +42,7 @@ test('what Coloryard exports is read again, and its main color goes first', asyn
       assert.deepEqual(notice, []);
     }
   }
-  const tokens = await read(exportTokens(system, 'Blue'));
+  const tokens = await read(exportTokens(system, buildDark(system), 'Blue'));
   assert.deepEqual(tokens.chosen.slice(0, 2), main);
   assert.ok(tokens.names.some((name) => name.split(' + ').includes('color.primary')));
   assert.ok(moreColors(tokens.found, []).error, 'the colors of states are known by their names');

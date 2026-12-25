@@ -215,9 +215,9 @@ export default {
     ase: { name: 'Adobe y Affinity', about: 'Un archivo de muestras con los colores de la lista y sus nombres (.ase).' },
     svg: { name: 'Lámina de colores', about: 'Una imagen con las muestras, sus nombres y códigos, para usar en cualquier programa (.svg).' },
     sheetSubtitle: 'Colores hechos con Coloryard',
-    css: { name: 'CSS', about: 'Variables como --color-primary, para pegar en una hoja de estilos.' },
-    tailwind: { name: 'Tailwind CSS', about: 'Un tema para Tailwind 4, con clases como bg-primary-fill.' },
-    tokens: { name: 'Design tokens (JSON)', about: 'Los mismos colores en el formato estándar que leen Style Dictionary y las herramientas de diseño.' },
+    css: { name: 'CSS', about: 'Variables como --color-primary, en claro y oscuro, para pegar en una hoja de estilos.' },
+    tailwind: { name: 'Tailwind CSS', about: 'Un tema claro y oscuro para Tailwind 4, con clases como bg-primary-fill.' },
+    tokens: { name: 'Design tokens (JSON)', about: 'Las dos versiones en el formato estándar que leen Style Dictionary y las herramientas de diseño.' },
   },
   source: {
     theme: 'Este documento no usa colores propios. Estos son los de su tema.',

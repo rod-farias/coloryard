@@ -14,22 +14,40 @@ export function cssVariables({ roles, charts }) {
   ];
 }
 
-const block = (selector, system) => `${selector} {\n${cssVariables(system).map(([name, rgb]) => `  ${name}: ${formatHex(rgb)};`).join('\n')}\n}\n`;
+const lines = (system, indent) => cssVariables(system).map(([name, rgb]) => `${indent}${name}: ${formatHex(rgb)};\n`).join('');
+const block = (selector, system, scheme) => `${selector} {\n${scheme ? `  color-scheme: ${scheme};\n` : ''}${lines(system, '  ')}}\n`;
 
-export const exportCss = (system) => block(':root', system);
+// The dark version replaces the variables of the light one, so what uses them changes on
+// its own. color-scheme does the same for scroll bars and form fields.
+const darkRules = (dark) => `
+/* Dark: when the system asks for it, or with data-theme="dark" on the html element.
+   data-theme="light" keeps it light. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+${lines(dark, '    ')}  }
+}
+${block(':root[data-theme="dark"]', dark, 'dark')}`;
+
+// Both receive the light version and the dark one.
+export const exportCss = (light, dark) => block(':root', light, 'light') + darkRules(dark);
 
 // For Tailwind CSS 4, whose theme is written in CSS, below its @import: classes such as
-// bg-primary-fill and text-on-primary-fill.
-export const exportTailwind = (system) => block('@theme', system);
+// bg-primary-fill and text-on-primary-fill, which need no dark: variant.
+export const exportTailwind = (light, dark) => block('@theme', light) + darkRules(dark);
 
 // The format of the Design Tokens Community Group, which Style Dictionary and design
-// tools read: one group of colors, with sRGB components and the hex code.
-export function exportTokens(system, name) {
+// tools read: a group of colors, with sRGB components and the hex code, and the same
+// group for the dark version inside another one, as in dark.color.primary.
+export function exportTokens(light, dark, name) {
   const round = (value) => Math.round(value * 10000) / 10000;
-  const color = { $type: 'color' };
-  for (const [variable, rgb] of cssVariables(system)) {
-    color[variable.slice('--color-'.length)] = { $value: { colorSpace: 'srgb', components: [rgb.r, rgb.g, rgb.b].map(round), hex: formatHex(rgb) } };
-  }
+  const group = (system) => {
+    const color = { $type: 'color' };
+    for (const [variable, rgb] of cssVariables(system)) {
+      color[variable.slice('--color-'.length)] = { $value: { colorSpace: 'srgb', components: [rgb.r, rgb.g, rgb.b].map(round), hex: formatHex(rgb) } };
+    }
+    return color;
+  };
   // One line for each color.
-  return `${JSON.stringify({ $description: name, color }, null, 2).replace(/\{\s+"colorSpace"[^}]+\}/g, (value) => JSON.stringify(JSON.parse(value)))}\n`;
+  return `${JSON.stringify({ $description: name, color: group(light), dark: { color: group(dark) } }, null, 2).replace(/\{\s+"colorSpace"[^}]+\}/g, (value) => JSON.stringify(JSON.parse(value)))}\n`;
 }

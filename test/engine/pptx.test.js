@@ -5,6 +5,7 @@ import { crc32 as nodeCrc32 } from 'node:zlib';
 import { assertWellFormed, texts, unzip } from './files.js';
 import { formatHex, parseHex } from '../../src/frontend/engine/color.js';
 import { contrastRatio, CONTRAST } from '../../src/frontend/engine/contrast.js';
+import { buildDark } from '../../src/frontend/engine/dark.js';
 import { buildProposals } from '../../src/frontend/engine/proposals.js';
 import { exportPptx, readyShapes, THEME_SLOTS, themeColors } from '../../src/frontend/engine/pptx.js';
 import { crc32, zip } from '../../src/frontend/engine/zip.js';
@@ -44,6 +45,21 @@ test('the theme holds the text, background, surface, link and the six chart colo
       assert.ok(contrastRatio(colors[slot], colors.lt1) >= CONTRAST.text, `${label} ${slot}`);
     }
   }
+});
+
+test('in a dark version the background is Dark 1, and the text on it Light 1', () => {
+  for (const [label, system] of SYSTEMS) {
+    const dark = buildDark(system), colors = themeColors(dark, true);
+    assert.deepEqual([colors.dk1, colors.lt1, colors.dk2], [dark.roles.background, dark.roles.text, dark.roles.surface]);
+    for (const slot of ['lt1', 'lt2', 'hlink', 'folHlink']) assert.ok(contrastRatio(colors[slot], colors.dk1) >= CONTRAST.text, `${label} ${slot}`);
+  }
+  const dark = buildDark(SYSTEMS[0][1]);
+  const files = texts(unzip(exportPptx(dark, { name: 'A', t: en, isDark: true, date: DATE })));
+  assert.match(files.get('ppt/slideMasters/slideMaster1.xml'), /<p:clrMap bg1="dk1" tx1="lt1" bg2="dk2" tx2="lt2" accent1="accent1"/);
+  // Beside each square of the guide, the code of its color.
+  const guide = files.get('ppt/slides/slide2.xml');
+  assert.ok(guide.indexOf(en.roles.background) < guide.indexOf(formatHex(dark.roles.background).toUpperCase()));
+  for (const [name, text] of files) assertWellFormed(text, name);
 });
 
 test('the shapes ready to copy have readable text', () => {
