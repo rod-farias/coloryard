@@ -3,6 +3,7 @@
 // Reads the palettes of other programs: .gpl of GIMP, Inkscape and Krita; .ase of Adobe
 // programs and Affinity; .soc of LibreOffice; and design tokens in .json. They are told
 // apart by what they hold, not by the end of their name.
+import { printedToRgb } from './cmyk.js';
 import { fitToGamut, formatHex, fromLinear, hslToRgb, inGamut, oklchToRgb, parseColor, parseHex, rgbToOklch } from './color.js';
 import { DARK, LIGHT, MIN_DISTANCE, SourceError, VIVID, distance } from './found.js';
 import { attributes } from './office/xml.js';
@@ -59,8 +60,8 @@ function labToRgb(l, a, b) {
 const ASE_COLOR = 0x0001;
 const ASE_MODELS = {
   'RGB ': [3, (r, g, b) => ({ r, g, b })],
-  // Without the color profile of the printer, only an approximation, as in codes.js.
-  CMYK: [4, (c, m, y, k) => ({ r: (1 - c) * (1 - k), g: (1 - m) * (1 - k), b: (1 - y) * (1 - k) })],
+  // Closer to print than the plain conversion of codes.js, which has to work both ways.
+  CMYK: [4, printedToRgb],
   'LAB ': [3, (l, a, b) => labToRgb(l * 100, a, b)],
   GRAY: [1, (v) => ({ r: v, g: v, b: v })],
 };

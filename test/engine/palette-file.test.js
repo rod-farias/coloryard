@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { formatHex, parseHex } from '../../src/frontend/engine/color.js';
 import { exportTokens } from '../../src/frontend/engine/css.js';
+import { distance } from '../../src/frontend/engine/found.js';
 import { MAX_FOUND, readPaletteFile } from '../../src/frontend/engine/palette-file.js';
 import { MAX_SIZE, moreColors } from '../../src/frontend/engine/stylesheet.js';
 import { exportAse, exportGpl, namedColors } from '../../src/frontend/engine/swatches.js';
@@ -72,7 +73,7 @@ test('GIMP palettes: comments, names with spaces, columns and transparency', asy
 
 test('Adobe swatches: groups and every color model', async () => {
   const { hexes, names, notice } = await read(ase(['Red', 'RGB ', 1, 0, 0], ['Cyan', 'CMYK', 1, 0, 0, 0], ['Gray', 'Gray', 0.5], ['Paper', 'LAB ', 1, 0, 0], ['Lab red', 'LAB ', 0.5429, 80.8, 69.89]));
-  assert.deepEqual(hexes.slice(0, 4), ['#ff0000', '#00ffff', '#808080', '#ffffff']);
+  assert.deepEqual(hexes.slice(0, 4), ['#ff0000', '#00b9f2', '#808080', '#ffffff']);
   assert.match(names.join(), /^Red.*,Cyan,Gray,Paper/);
   // Pure red is Lab 54.29 80.8 69.89 with a D50 white.
   const last = hexes.length === 4 ? '#ff0000' : hexes[4];
@@ -82,6 +83,13 @@ test('Adobe swatches: groups and every color model', async () => {
 
 test('a name that only repeats the code of the color is left out', async () => {
   assert.deepEqual((await read(ase(['#f00', 'RGB ', 1, 0, 0], ['White #FFFFFF', 'RGB ', 1, 1, 1]))).names, ['', 'White #FFFFFF']);
+});
+
+test('CMYK colors look as printed, not neon', async () => {
+  // Swatches of Illustrator, named with their color on the screen.
+  const inks = [['#21ad79', 0.78, 0.05, 0.71, 0], ['#a9e4a2', 0.34, 0, 0.48, 0], ['#fe476e', 0, 0.87, 0.38, 0], ['#212121', 0.72, 0.66, 0.65, 0.73], ['#ffffff', 0, 0, 0, 0]];
+  const { found } = await read(ase(...inks.map(([hex, ...values]) => [hex, 'CMYK', ...values])));
+  inks.forEach(([hex], i) => assert.ok(distance(found[i], { rgb: parseHex(hex) }) < 0.04, `${hex} ${formatHex(found[i].rgb)}`));
 });
 
 test('LibreOffice palettes, with escaped names', async () => {
