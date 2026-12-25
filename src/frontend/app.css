@@ -67,9 +67,9 @@ dialog h2 { margin-bottom: 16px; }
 /* The place for the next color. */
 .swatch.add .color-button { width: 40px; border-style: dashed; }
 .swatch.add i { display: none; }
-.swatch.add::after { content: "+"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; pointer-events: none; }
+#palette .swatch.add::after { content: "+"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; pointer-events: none; }
 .swatch .remove { position: absolute; top: -8px; right: -8px; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border-radius: 50%; line-height: 1; }
-.swatch.add .remove, #palette.single .remove { display: none; }
+.swatch.add .remove, .single .remove { display: none; }
 #code { flex: 0 1 380px; min-width: 120px; font-family: ui-monospace, monospace; }
 #code[aria-invalid="true"] { border-color: var(--ui-error); }
 #palette-message { min-height: 22px; margin: 6px 0 0; color: var(--ui-muted); }
@@ -84,12 +84,13 @@ dialog h2 { margin-bottom: 16px; }
 #image-spots button.chosen { background: #fff; color: #1c1c1c; border-color: #1c1c1c; box-shadow: 0 0 0 2px #fff; }
 #image-side, #source-side { flex: 1 1 300px; display: flex; flex-direction: column; gap: 8px; }
 #image-side p, #source-side p { margin: 0; color: var(--ui-muted); }
-#image-colors, #source-colors, .image-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-#image-colors button, #source-colors button { display: flex; align-items: center; gap: 7px; min-width: 40px; justify-content: center; padding: 6px 9px; }
-#image-colors button[aria-pressed="true"], #source-colors button[aria-pressed="true"] { border-color: var(--ui-text); box-shadow: inset 0 0 0 1px var(--ui-text); font-weight: 700; }
-#image-colors [data-bold]::after, #source-colors [data-bold]::after { font-weight: 700; }
-#image-colors i, #source-colors i, #image-pointer i { width: 20px; height: 20px; border: 1px solid var(--ui-line); border-radius: 4px; }
-#image-colors .add i, #source-colors .add i { display: none; }
+.numbered, .image-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Room for the buttons to remove a color. */
+.numbered { gap: 12px; padding-top: 4px; }
+.numbered .chip { display: flex; align-items: center; gap: 7px; min-width: 40px; justify-content: center; padding: 6px 9px; }
+.numbered .chip[aria-pressed="true"] { border-color: var(--ui-text); box-shadow: inset 0 0 0 1px var(--ui-text); font-weight: 700; }
+.numbered .chip [data-bold]::after { font-weight: 700; }
+.numbered i, #image-pointer i { width: 20px; height: 20px; border: 1px solid var(--ui-line); border-radius: 4px; }
 /* Keeps its place, so that nothing jumps when the pointer comes and goes. */
 #image-pointer { display: flex; align-items: center; gap: 8px; min-height: 22px; }
 #image-pointer:not(.shown) { visibility: hidden; }

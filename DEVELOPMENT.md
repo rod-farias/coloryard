@@ -153,7 +153,7 @@ approved, update the lines of PLAN.md that say what has not been tried there.
 | Folder | Content |
 |---|---|
 | `src/frontend/engine/` | Colors only, with no interface: conversions, contrast, scales, color systems, proposals, adjustments, colors from an image, a style sheet or an Office file (`office/`), codes of other programs, named colors, combinations, export (CSS, PowerPoint) |
-| `src/frontend/` | The interface. `app.js` joins the pieces; `eyedropper.*` is the magnifier, a window of its own; `file-input.js` brings an image or a file in; `image-*.js` read an image and show it, and `source-panel.js` shows the colors of a file; `color-tool.js` is the Color tab, with `color-picker.js`, `harmony-view.js` and `contrast-view.js`; `color-popover.js` has the same controls in a panel beside a color |
+| `src/frontend/` | The interface. `app.js` joins the pieces; `eyedropper.*` is the magnifier, a window of its own; `file-input.js` brings an image or a file in; `image-*.js` read an image and show it, and `source-panel.js` shows the colors of a file, both with `numbered-colors.js`; `color-tool.js` is the Color tab, with `color-picker.js`, `harmony-view.js` and `contrast-view.js`; `color-popover.js` has the same controls in a panel beside a color |
 | `src/frontend/locales/` | All the texts, in English and Spanish |
 | `src/backend/` | What a page cannot do: capture the screen, read a pasted image and write the library file |
 | `test/` | Same structure as `src/` |

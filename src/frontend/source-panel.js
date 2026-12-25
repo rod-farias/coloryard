@@ -2,9 +2,10 @@
 //
 // The colors read from a file, a style sheet or an Office document: the few chosen for the palette,
 // numbered as in the image panel, and every color found, to change one of them.
-import { $, button, element } from './dom.js';
+import { $, button } from './dom.js';
 import { formatHex, rgbToOklch } from './engine/color.js';
 import { MAX_COLORS } from './engine/palette.js';
+import { chosenAfter, createNumberedColors } from './numbered-colors.js';
 
 const SHOWN_NAMES = 3; // variables or theme colors named in the tooltip of a color
 const LIGHT = 0.7; // lightness of a color from which its number is written in black
@@ -18,13 +19,10 @@ export function createSourcePanel(onChange) {
   let message = null;
   let shown = false;
 
-  const chips = Array.from({ length: MAX_COLORS }, (_, index) => {
-    const swatch = element('i'), number = element('span');
-    const chip = button('', () => { chosen = index; message = null; drawAll(); });
-    chip.append(number, swatch);
-    return { chip, swatch, number };
+  const numbered = createNumberedColors($('source-colors'), (index) => { chosen = index; message = null; drawAll(); }, (index) => {
+    chosen = chosenAfter(index, chosen, colors.length);
+    onChange(colors.toSpliced(index, 1));
   });
-  $('source-colors').append(...chips.map(({ chip }) => chip));
 
   function pick(rgb) {
     const repeated = colors.findIndex((color) => formatHex(color) === formatHex(rgb));
@@ -68,15 +66,7 @@ export function createSourcePanel(onChange) {
     $('source-panel').hidden = !source || !shown;
     if (!source) return;
     chosen = Math.min(chosen, colors.length, MAX_COLORS - 1);
-    chips.forEach(({ chip, swatch, number }, index) => {
-      const isColor = index < colors.length;
-      chip.hidden = index > colors.length;
-      chip.classList.toggle('add', !isColor);
-      chip.ariaPressed = String(index === chosen);
-      chip.ariaLabel = chip.title = isColor ? t.ui.picker.replace('{n}', index + 1) : t.ui.add;
-      number.textContent = number.dataset.bold = isColor ? index + 1 : '+'; // see app.css
-      swatch.style.background = isColor ? formatHex(colors[index]) : '';
-    });
+    numbered.draw(colors, chosen, t);
     $('source-name').textContent = source.name ?? t.ui.sourcePasted;
     $('source-count').textContent = t.ui[source.found.length === 1 ? 'sourceFoundOne' : 'sourceFound'].replace('{n}', source.found.length);
     $('source-notice').hidden = !source.notice;

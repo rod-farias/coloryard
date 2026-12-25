@@ -171,8 +171,9 @@ Design approved by the maintainer on 2026-12-25, after `experiments/office-theme
 - **Choice** (`src/frontend/engine/found.js`, shared with style sheets): up to three vivid colors that look different, with one shade of each theme color; black and white do not compete with them. Then a background and a text color, when they are colors of their own.
 - **A document without vivid colors** gives those of its theme, with a notice. Another one says when it is a standard theme of Office or LibreOffice, which nobody chose.
 - **Files that cannot be read:** those with a password and those of old versions (`.ppt`, `.doc`, `.xls`) get a message that says what to do.
+- **Removing a color**, asked for by the maintainer: in **From a file** and **From an image**, each numbered color has the **×** of **From colors** (`src/frontend/numbered-colors.js`). The last one cannot be removed.
 
-Checked with `tools/offscreen.sh` on X11 at 96 DPI, through the file dialog: a presentation in English, with the tooltips and the detail of **Faithful**; in Spanish, a document without colors and a file with the header of a protected one; and `site.css`, as before. Not tried in the app: dragging and pasting a file, very large files, Windows and Wayland. Left for later: counting the area of each shape.
+Checked with `tools/offscreen.sh` on X11 at 96 DPI, through the file dialog: a presentation in English, with the tooltips and the detail of **Faithful**; in Spanish, a document without colors and a file with the header of a protected one; and `site.css`, as before. Removing colors was tried with a presentation, down to one color, and with an image. Not tried in the app: dragging and pasting a file, very large files, Windows and Wayland. Left for later: counting the area of each shape.
 
 ## Done: tests and fixes on Wayland (0.15.3)
 

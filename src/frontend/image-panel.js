@@ -2,10 +2,11 @@
 //
 // The image that the colors come from, with a numbered dot where each one is. A click
 // on the image changes the chosen color. The image is only in memory.
-import { $, button, element } from './dom.js';
+import { $, button } from './dom.js';
 import { formatHex } from './engine/color.js';
 import { colorAt } from './engine/image.js';
 import { MAX_COLORS } from './engine/palette.js';
+import { chosenAfter, createNumberedColors } from './numbered-colors.js';
 
 const WIDTH = 380, HEIGHT = 220;
 const AIM = 2; // how far from the click, on the screen, to look for a clean color
@@ -20,13 +21,10 @@ export function createImagePanel(onChange, onPicture) {
   let chosen = 0; // index of the color to change; after the last one, to add another
   let message = null;
 
-  const chips = Array.from({ length: MAX_COLORS }, (_, index) => {
-    const swatch = element('i'), number = element('span');
-    const chip = button('', () => choose(index));
-    chip.append(number, swatch);
-    return { chip, swatch, number };
+  const numbered = createNumberedColors($('image-colors'), choose, (index) => {
+    chosen = chosenAfter(index, chosen, colors.length);
+    onChange(colors.toSpliced(index, 1));
   });
-  $('image-colors').append(...chips.map(({ chip }) => chip));
 
   function choose(index) {
     chosen = index;
@@ -85,15 +83,7 @@ export function createImagePanel(onChange, onPicture) {
     $('image-panel').hidden = !image || !shown;
     if (!image) return;
     chosen = Math.min(chosen, colors.length, MAX_COLORS - 1);
-    chips.forEach(({ chip, swatch, number }, index) => {
-      const isColor = index < colors.length;
-      chip.hidden = index > colors.length;
-      chip.classList.toggle('add', !isColor);
-      chip.ariaPressed = String(index === chosen);
-      chip.ariaLabel = chip.title = isColor ? t.ui.picker.replace('{n}', index + 1) : t.ui.add;
-      number.textContent = number.dataset.bold = isColor ? index + 1 : '+'; // see app.css
-      swatch.style.background = isColor ? formatHex(colors[index]) : '';
-    });
+    numbered.draw(colors, chosen, t);
     $('image-spots').replaceChildren(...colors.flatMap((rgb, index) => {
       const spot = spots.get(formatHex(rgb));
       if (!spot) return []; // typed, or taken from elsewhere
