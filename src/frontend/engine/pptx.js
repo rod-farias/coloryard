@@ -5,6 +5,7 @@
 // also apply it to another presentation (Design › Themes › Browse for Themes).
 // See experiments/pptx-theme/.
 import { formatHex } from './color.js';
+import { CONTRAST, contrastRatio } from './contrast.js';
 import { zip } from './zip.js';
 
 // The 12 slots of an Office color scheme, in the order the schema requires.
@@ -29,7 +30,14 @@ export function themeColors({ roles, charts }, isDark = false) {
   };
 }
 
-// Filled shapes with a readable text: PowerPoint puts Light 1 text on every accent,
+// The slot for the text of a new shape, which PowerPoint fills with the first accent and
+// writes in Light 1. That stays if it reads, and if not it is the one that reads better.
+export function shapeText({ lt1, dk1, accent1 }) {
+  const light = contrastRatio(lt1, accent1);
+  return light >= CONTRAST.text || light >= contrastRatio(dk1, accent1) ? 'lt1' : 'dk1';
+}
+
+// Filled shapes with a readable text: PowerPoint puts the same text on every accent,
 // which does not read on all of them. [{ family, fill, label }], strong then soft.
 export function readyShapes({ roles }) {
   const suffix = (name) => name[0].toUpperCase() + name.slice(1);
@@ -61,6 +69,11 @@ function relationships(list) {
   }</Relationships>`;
 }
 
+// A new shape as PowerPoint makes it, but for the color of its text.
+const newShape = (colors) => '<a:spDef><a:spPr/><a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle><a:defPPr algn="ctr"><a:defRPr/></a:defPPr></a:lstStyle><a:style>'
+  + '<a:lnRef idx="2"><a:schemeClr val="accent1"><a:shade val="15000"/></a:schemeClr></a:lnRef><a:fillRef idx="1"><a:schemeClr val="accent1"/></a:fillRef>'
+  + `<a:effectRef idx="0"><a:schemeClr val="accent1"/></a:effectRef><a:fontRef idx="minor"><a:schemeClr val="${shapeText(colors)}"/></a:fontRef></a:style></a:spDef>`;
+
 function theme(name, colors) {
   const solid = solidFill('<a:schemeClr val="phClr"/>');
   return XML + `<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="${escape(name)}"><a:themeElements>`
@@ -71,7 +84,7 @@ function theme(name, colors) {
     + `<a:lnStyleLst>${[6350, 12700, 19050].map((w) => `<a:ln w="${w}">${solid}</a:ln>`).join('')}</a:lnStyleLst>`
     + `<a:effectStyleLst>${'<a:effectStyle><a:effectLst/></a:effectStyle>'.repeat(3)}</a:effectStyleLst>`
     + `<a:bgFillStyleLst>${solid.repeat(3)}</a:bgFillStyleLst></a:fmtScheme>`
-    + '</a:themeElements><a:objectDefaults/><a:extraClrSchemeLst/></a:theme>';
+    + '</a:themeElements><a:objectDefaults>' + newShape(colors) + '</a:objectDefaults><a:extraClrSchemeLst/></a:theme>';
 }
 
 // A paragraph of runs: [[text, { size, color, bold }]]. Runs with a size are free

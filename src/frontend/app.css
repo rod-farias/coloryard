@@ -129,11 +129,12 @@ dialog h2 { margin-bottom: 16px; }
    room is short. As tall with a name to read as with one to edit, so that nothing jumps. */
 .title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-height: 42px; margin-bottom: 14px; }
 .title h2 { font-size: 22px; outline: 0; }
-#palette-name { width: 420px; max-width: 100%; margin-left: -9px; padding: 3px 8px; font-size: 22px; font-weight: 700; }
+/* Narrower when the room is short, so that the version stays on the line. */
+#palette-name { width: clamp(200px, 100vw - 680px, 420px); max-width: 100%; margin-left: -9px; padding: 3px 8px; font-size: 22px; font-weight: 700; }
 #detail-about { flex: 1 1 240px; margin: 0; color: var(--ui-muted); }
 /* Light or dark: two radio buttons that look like one switch. Last on its line, so that it
-   stays in place when Save goes. */
-#versions { display: flex; padding: 3px; border: 1px solid var(--ui-line); border-radius: 8px; background: var(--ui-panel); }
+   stays in place when Save goes, and at the right too when it goes under the name. */
+#versions { display: flex; margin-left: auto; padding: 3px; border: 1px solid var(--ui-line); border-radius: 8px; background: var(--ui-panel); }
 #versions label { position: relative; cursor: pointer; }
 #versions input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 #versions span { display: block; padding: 3px 12px; border-radius: 5px; color: var(--ui-muted); }

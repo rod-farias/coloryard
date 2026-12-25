@@ -7,7 +7,7 @@ import { formatHex, parseHex } from '../../src/frontend/engine/color.js';
 import { contrastRatio, CONTRAST } from '../../src/frontend/engine/contrast.js';
 import { buildDark } from '../../src/frontend/engine/dark.js';
 import { buildProposals } from '../../src/frontend/engine/proposals.js';
-import { exportPptx, readyShapes, THEME_SLOTS, themeColors } from '../../src/frontend/engine/pptx.js';
+import { exportPptx, readyShapes, shapeText, THEME_SLOTS, themeColors } from '../../src/frontend/engine/pptx.js';
 import { crc32, zip } from '../../src/frontend/engine/zip.js';
 import en from '../../src/frontend/locales/en.js';
 import es from '../../src/frontend/locales/es.js';
@@ -60,6 +60,18 @@ test('in a dark version the background is Dark 1, and the text on it Light 1', (
   const guide = files.get('ppt/slides/slide2.xml');
   assert.ok(guide.indexOf(en.roles.background) < guide.indexOf(formatHex(dark.roles.background).toUpperCase()));
   for (const [name, text] of files) assertWellFormed(text, name);
+});
+
+test('a new shape has the text that reads better on the first accent', () => {
+  for (const [label, system] of SYSTEMS) for (const isDark of [false, true]) {
+    const seen = isDark ? buildDark(system) : system, colors = themeColors(seen, isDark), slot = shapeText(colors);
+    const ratio = (name) => contrastRatio(colors[name], colors.accent1);
+    assert.ok(ratio(slot) >= CONTRAST.graphics, `${label} ${isDark} ${ratio(slot)}`);
+    assert.ok(ratio(slot) >= CONTRAST.text || ratio(slot) === Math.max(ratio('lt1'), ratio('dk1')), label);
+    if (ratio('lt1') >= CONTRAST.text) assert.equal(slot, 'lt1', 'as in PowerPoint when it reads');
+    const xml = texts(unzip(exportPptx(seen, { name: 'A', t: en, isDark, date: DATE }))).get('ppt/theme/theme1.xml');
+    assert.match(xml, new RegExp(`<a:spDef>.*<a:fontRef idx="minor"><a:schemeClr val="${slot}"/></a:fontRef></a:style></a:spDef></a:objectDefaults>`));
+  }
 });
 
 test('the shapes ready to copy have readable text', () => {
