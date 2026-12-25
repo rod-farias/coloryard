@@ -62,7 +62,8 @@ dialog h2 { margin-bottom: 16px; }
 .swatch { position: relative; }
 .color-button { display: block; padding: 5px; }
 .color-button i { display: block; height: 100%; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(128 128 128 / .5); }
-/* An outline and not a shadow: at 125 %, a shadow of 2px is thicker on some sides. */
+/* What is chosen has an outline and not a shadow: at 125 %, a shadow is thicker on some
+   sides, because its size is not rounded to whole pixels. */
 .color-button[aria-expanded="true"]:not(:focus-visible) { outline: 2px solid var(--ui-text); }
 .swatch .color-button { width: 64px; height: 40px; }
 /* The place for the next color. */
@@ -89,7 +90,8 @@ dialog h2 { margin-bottom: 16px; }
 /* Room for the buttons to remove a color. */
 .numbered { gap: 12px; padding-top: 4px; }
 .numbered .chip { display: flex; align-items: center; gap: 7px; min-width: 40px; justify-content: center; padding: 6px 9px; }
-.numbered .chip[aria-pressed="true"] { border-color: var(--ui-text); box-shadow: inset 0 0 0 1px var(--ui-text); font-weight: 700; }
+.numbered .chip[aria-pressed="true"] { border-color: var(--ui-text); font-weight: 700; }
+.numbered .chip[aria-pressed="true"]:not(:focus-visible) { outline: 1px solid var(--ui-text); }
 .numbered .chip [data-bold]::after { font-weight: 700; }
 .numbered i, #image-pointer i { width: 20px; height: 20px; border: 1px solid var(--ui-line); border-radius: 4px; }
 /* Keeps its place, so that nothing jumps when the pointer comes and goes. */
@@ -245,7 +247,8 @@ figcaption { height: 22px; margin-bottom: 4px; line-height: 22px; color: var(--u
 .picker [type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 22px; border: 2px solid #fff; border-radius: 5px; background: #1c1c1c; box-shadow: 0 0 0 1px #1c1c1c; }
 .picker-modes { display: flex; gap: 6px; }
 .picker-modes button { padding: 3px 12px; font-size: 13px; }
-.picker-modes [aria-pressed="true"] { border-color: var(--ui-text); box-shadow: inset 0 0 0 1px var(--ui-text); font-weight: 600; }
+.picker-modes [aria-pressed="true"] { border-color: var(--ui-text); font-weight: 600; }
+.picker-modes [aria-pressed="true"]:not(:focus-visible) { outline: 1px solid var(--ui-text); }
 .picker-row { display: grid; grid-template-columns: 84px 1fr 78px; align-items: center; gap: 10px; }
 .picker-row span { color: var(--ui-muted); }
 .picker-row [type="number"] { width: 100%; padding: 4px 6px; }
