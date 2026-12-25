@@ -173,7 +173,9 @@ Design approved by the maintainer on 2026-12-25. **From a file** also takes the 
 
 Checked outside the window with the 48 palettes of GIMP 3.0 and LibreOffice installed on Linux, and with what Coloryard exports to `.gpl`, `.ase` and `.json`. Checked with `tools/offscreen.sh` on X11 at 96 DPI, through the file dialog: in English, those three files and `Tango.gpl`, with a tooltip; in Spanish, a made-up `.ase` in CMYK and `freecolour-hlc.soc`, with 1,032 colors.
 
-Not tried: an `.ase` saved by Adobe or Affinity, tokens of other tools, dragging and pasting a file, Windows and Wayland. Left for later: `.aco`, `.kpl` and `.oxt`.
+Then with the 40 `.ase` files of <https://github.com/mhulse/swatches>, made for Illustrator and not kept here: all are read, and in the 37 in RGB with a list of their colors beside them, all 3,583 match. A name that only repeats the code of the color is not shown.
+
+Not tried: an `.ase` saved by Affinity, tokens of other tools, dragging and pasting a file, Windows and Wayland. Left for later: `.aco`, `.kpl` and `.oxt`.
 
 ## Done: palettes from Office files (0.16.0)
 

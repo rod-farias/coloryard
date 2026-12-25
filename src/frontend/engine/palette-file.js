@@ -9,6 +9,7 @@ import { attributes } from './office/xml.js';
 import { MAX_COLORS } from './palette.js';
 import { MAX_SIZE } from './stylesheet.js';
 
+const CODE = /^#[0-9a-f]{3,8}$/i; // a name that only repeats the color
 export const MAX_FOUND = 1000; // colors shown; the rest is left out
 const MAX_VIVID = 3; // vivid colors chosen when there are more than MAX_COLORS
 const STRONG = 0.4; // of the greatest chroma of the palette, to be chosen before paler ones
@@ -184,7 +185,8 @@ export async function readPaletteFile(file) {
   const colors = new Map(), notice = []; // hex -> { rgb, names }
   for (const { rgb, name, approximate } of readAny(new Uint8Array(await file.arrayBuffer()))) {
     if (!rgb || ![rgb.r, rgb.g, rgb.b].every(Number.isFinite)) continue;
-    const color = visible(rgb), hex = formatHex(color), label = name.trim();
+    const color = visible(rgb), hex = formatHex(color);
+    const label = CODE.test(name.trim()) ? '' : name.trim();
     if (!colors.has(hex)) {
       if (colors.size === MAX_FOUND) { notice.push('many'); break; }
       colors.set(hex, { rgb: color, names: [] });

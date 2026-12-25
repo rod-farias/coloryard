@@ -80,6 +80,10 @@ test('Adobe swatches: groups and every color model', async () => {
   assert.deepEqual(notice, ['approximate']);
 });
 
+test('a name that only repeats the code of the color is left out', async () => {
+  assert.deepEqual((await read(ase(['#f00', 'RGB ', 1, 0, 0], ['White #FFFFFF', 'RGB ', 1, 1, 1]))).names, ['', 'White #FFFFFF']);
+});
+
 test('LibreOffice palettes, with escaped names', async () => {
   const soc = `<?xml version="1.0"?><ooo:color-table xmlns:draw="d"><!-- a --><draw:color draw:name="R&amp;D &#8220;x&#x201d;" draw:color="#18A303"/>
     <draw:color draw:color='#023f62' draw:name='Blue 0'/><draw:color draw:name="bad"/></ooo:color-table>`;
