@@ -90,9 +90,13 @@ lists, in about 0.2 s at most.
 - After the corrections, the only colors found missing are those under “Not read” and an
   outline of no width, which PowerPoint does draw, as a hair.
 - Not tried: WordArt, other layouts of SmartArt, and other kinds of charts than columns,
-  pie, line and waterfall. The corrections and the new samples have not been run on Linux.
-  The three `used` samples were written on Windows by the code of `make.js`, without its
-  LibreOffice part.
+  pie, line and waterfall.
+
+**The same, repeated on Linux (2026-12-25), WebKitGTK 2.52, in an invisible display:** the
+samples are right, and the window gives for the six files in `samples/` exactly the lists
+of Node, in at most 0.16 s each. `make.js` writes the three `used` samples byte by byte as
+they were written on Windows, and with the samples it writes the window is right too. The
+files were opened by the page itself, not with the button.
 
 **Shades of the theme, on Linux (2026-12-25):** in a workbook of the maintainer saved by
 Excel, `#DA9694` was missing: the file says "accent 2, 40 % lighter", and the list showed
