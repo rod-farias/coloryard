@@ -3,6 +3,7 @@ import { readImage } from './clipboard.js';
 import { createEyedropper } from './eyedropper.js';
 import { saveFile } from './files.js';
 import { createLibrary } from './library.js';
+import { removeOwnMenuEntry } from './menu.js';
 import { focusPage, isWindows } from './windows.js';
 
 let eyedropper, library;
@@ -37,6 +38,7 @@ export const api = {
 export function init(app) {
   eyedropper = createEyedropper(app);
   library = createLibrary(async () => (await app.paths()).data);
+  removeOwnMenuEntry('cl.ffr.coloryard');
 }
 
 // tinyjs waits for this before closing.

@@ -49,6 +49,7 @@ Saved palettes are not in the repository. To take them to another computer, copy
 | `npm run preview -- "#1f4e9e"` | Writes `dist/preview.html`, to judge the engine by eye |
 | `tools/offscreen.sh` | Uses the real app on an invisible X11 display and takes screenshots |
 | `tools/screenshots.sh` | Takes the screenshots of the READMEs again, in both languages |
+| `tools/package-linux.sh` | Builds the app and makes the `.tar.gz` and the `.deb`, in `dist/packages/`. Like `tinyjs build`, it empties `dist/` first |
 | `tools/wayland.sh` | Uses the real app in an invisible Wayland session, of `kde` or `gnome`, and takes screenshots, like `tools/offscreen.sh` |
 | `tools/dev-wayland.sh` | `tinyjs dev` for Wayland, where the eyedropper needs the app to be in the applications menu |
 | `tools/windows.ps1` | Uses the real app on Windows and takes screenshots, like `tools/offscreen.sh`; see [Tests on Windows and Wayland](#tests-on-windows-and-wayland) |
@@ -180,6 +181,7 @@ approved, update the lines of PLAN.md that say what has not been tried there.
 | `src/frontend/locales/` | All the texts, in English and Spanish |
 | `src/backend/` | What a page cannot do: capture the screen, read a pasted image and write the library file |
 | `test/` | Same structure as `src/` |
+| `packaging/` | What the downloads carry besides the app |
 | `docs/screenshots/` | The screenshots of the READMEs, made by `tools/screenshots.sh` |
 | `assets/`, `brand/` | The icon of the app, and the logo for the README and the website |
 

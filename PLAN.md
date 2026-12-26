@@ -168,6 +168,10 @@ All the tests on Windows so far were in a QEMU virtual machine. Later, once the 
 - [x] **Settings** ends with the version, links to the source code and to report a problem, the license and who made it (`about.js`). A link to the website comes with the website.
 - [x] READMEs for people who are not designers, with six screenshots in each language, approved by the maintainer on 2026-12-26. `tools/screenshots.sh` takes them again. The notice that there is nothing to download changes with the installers.
 - [ ] Installers built by GitHub Actions, and a test on a physical Windows PC, also of the icon. Formats approved by the maintainer on 2026-12-26: for Windows, an installer (`.exe`, with Inno Setup) and a portable `.zip`; for Linux, a `.deb` and a `.tar.gz`. tinyjs makes the `.zip` and the `.tar.gz`; the other two are ours to add.
+  - [x] Linux, 2026-12-26: `tools/package-linux.sh`. We make the `.tar.gz` too, to add the licenses and a note on how to use it. tinyjs brings its binaries already made, for glibc 2.35 or newer (Ubuntu 22.04, Debian 12), so it can run on any system. tinyjs writes a menu entry in the home of the person each time the app opens; an installed app removes it (`menu.js`), as it would hide the one of the `.deb` and stay after uninstalling. Both were used on X11 without tinyjs, on Ubuntu 26.04; the `.deb` was unpacked over a copy of the system, not installed. Not tried: a real installation, Wayland, Ubuntu 22.04, Debian and Mint.
+  - [ ] Windows: the `.zip` and the installer.
+  - [ ] GitHub Actions.
+  - [ ] Before publishing: the licenses of the libraries inside the program of tinyjs (txiki.js and what it includes, such as mbedTLS). The packages only bring the one of tinyjs.
 - [ ] Public repository and version 0.22.0, then the website.
 
 **Proposed** for later: the Microsoft Store, which signs the app for free, and Flathub; `.rpm` and Arch if people ask for them. Not Snap.

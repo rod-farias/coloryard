@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Coloryard
+Comment=Complete color palettes from a color, an image or a file
+Comment[es]=Paletas de colores completas desde un color, una imagen o un archivo
+Exec=coloryard
+Icon=cl.ffr.coloryard
+Terminal=false
+Categories=Graphics;
+Keywords=color;colour;palette;eyedropper;picker;contrast;gradient;theme;
+Keywords[es]=color;colores;paleta;cuentagotas;contraste;degradado;tema;
+StartupWMClass=cl.ffr.coloryard
