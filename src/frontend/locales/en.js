@@ -9,6 +9,8 @@ export default {
     themeDark: 'Dark',
     aboutVersion: 'Version {n}',
     aboutApp: 'Complete color palettes from a color, an image or a file.',
+    aboutWebsite: 'Website',
+    aboutWebsiteAddress: 'https://coloryard.ffr.cl/',
     aboutSource: 'Source code',
     aboutProblem: 'Report a problem',
     aboutLicense: 'Free software, under the GPL 3.0 or later.',

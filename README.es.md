@@ -16,6 +16,8 @@ para una presentación, un sitio web o una aplicación. No necesitas ser experto
 **[Descárgala para Windows o Linux](#descarga)**. Es gratis y todavía está en una etapa
 inicial: [avísanos](https://github.com/rod-farias/coloryard/issues) si algo falla.
 
+Sitio web: [coloryard.ffr.cl](https://coloryard.ffr.cl/es/)
+
 ## Qué hace
 
 ### Te muestra los colores en uso

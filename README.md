@@ -16,6 +16,8 @@ presentation, a website or an application. You do not need to be a color expert.
 **[Download it for Windows or Linux](#download)**. It is free, and it is still in an early
 stage: [tell us](https://github.com/rod-farias/coloryard/issues) if something goes wrong.
 
+Website: [coloryard.ffr.cl](https://coloryard.ffr.cl/)
+
 ## What it does
 
 ### Shows you the colors in use

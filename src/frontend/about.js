@@ -8,6 +8,7 @@ import { notify } from './notice.js';
 let version = null;
 
 export function drawAbout(t) {
+  $('about-website').href = t.ui.aboutWebsiteAddress;
   $('about-version').textContent = version ? t.ui.aboutVersion.replace('{n}', version) : '';
 }
 
