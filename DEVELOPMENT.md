@@ -74,6 +74,14 @@ Debian and Ubuntu it needs `sudo apt install xvfb xfwm4 xdotool imagemagick dbus
   **Publish release**. The tag must match the version in `package.json` and `tinyjs.json`.
   To repeat it, delete the draft first.
 
+### The website
+
+`.github/workflows/website.yml` publishes `site/` on GitHub Pages at each push to `main`
+that changes it. After publishing a version of the app, change `VERSION` in
+`tools/site.js`, so that the website offers its files. The address is set in **Settings ›
+Pages** of the repository, and in the DNS of `ffr.cl` it is a `CNAME` from `coloryard` to
+`rod-farias.github.io`.
+
 ### Changing the version of tinyjs
 
 - The version and the checksums of its files are in that workflow, and the version also in
@@ -210,7 +218,7 @@ approved, update the lines of PLAN.md that say what has not been tried there.
 | `src/backend/` | What a page cannot do: capture the screen, read a pasted image and write the library file |
 | `test/` | Same structure as `src/` |
 | `packaging/` | What the downloads carry besides the app |
-| `.github/` | What GitHub does by itself: the tests and the downloads, see [Downloads made by GitHub](#downloads-made-by-github) |
+| `.github/` | What GitHub does by itself: the tests, the downloads and publishing the website, see [Downloads made by GitHub](#downloads-made-by-github) |
 | `docs/releases/` | What the page of each published version says, in English |
 | `site/` | The website: one page, its texts in both languages and its styles. `tools/site.js` joins them with the screenshots, and has the version to download, to change after publishing one |
 | `docs/languages/` | The two buttons that change the language of the READMEs and the website |
