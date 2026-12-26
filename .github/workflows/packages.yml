@@ -71,8 +71,15 @@ jobs:
           echo "$SHA256 *$FILE" | sha256sum -c -
           mkdir tinyjs
           case $FILE in
-            *.zip) unzip -q "$FILE" -d tinyjs; cygpath -w "$PWD/tinyjs" >> "$GITHUB_PATH" ;;
-            *) tar -xzf "$FILE" -C tinyjs --strip-components 1; echo "$PWD/tinyjs" >> "$GITHUB_PATH" ;;
+            *.zip)
+              "$SYSTEMROOT/System32/tar.exe" -xf "$FILE" -C tinyjs
+              cygpath -w "$PWD/tinyjs" >> "$GITHUB_PATH" ;;
+            *)
+              tar -xzf "$FILE" -C tinyjs --strip-components 1
+              # Only a link in the PATH: the folder also has an `install`, which would hide the one of the system.
+              mkdir bin
+              ln -s ../tinyjs/tinyjs bin/tinyjs
+              echo "$PWD/bin" >> "$GITHUB_PATH" ;;
           esac
 
       - name: Make the packages for Linux
