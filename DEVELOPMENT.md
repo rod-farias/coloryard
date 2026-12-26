@@ -50,6 +50,7 @@ Saved palettes are not in the repository. To take them to another computer, copy
 | `tools/offscreen.sh` | Uses the real app on an invisible X11 display and takes screenshots |
 | `tools/screenshots.sh` | Takes the screenshots of the READMEs again, in both languages |
 | `tools/package-linux.sh` | Builds the app and makes the `.tar.gz` and the `.deb`, in `dist/packages/`. Like `tinyjs build`, it empties `dist/` first |
+| `tools/package-windows.ps1` | On Windows, the same for the `.zip` and the installer. It needs Inno Setup: `winget install JRSoftware.InnoSetup` |
 | `tools/wayland.sh` | Uses the real app in an invisible Wayland session, of `kde` or `gnome`, and takes screenshots, like `tools/offscreen.sh` |
 | `tools/dev-wayland.sh` | `tinyjs dev` for Wayland, where the eyedropper needs the app to be in the applications menu |
 | `tools/windows.ps1` | Uses the real app on Windows and takes screenshots, like `tools/offscreen.sh`; see [Tests on Windows and Wayland](#tests-on-windows-and-wayland) |
