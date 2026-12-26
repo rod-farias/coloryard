@@ -47,6 +47,7 @@ Saved palettes are not in the repository. To take them to another computer, copy
 | `tinyjs dev` | Opens the app |
 | `npm test` | Runs all the tests |
 | `npm run preview -- "#1f4e9e"` | Writes `dist/preview.html`, to judge the engine by eye |
+| `npm run site` | Writes the website in `dist/site/` and shows it at `http://localhost:8000/` |
 | `tools/offscreen.sh` | Uses the real app on an invisible X11 display and takes screenshots |
 | `tools/screenshots.sh` | Takes the screenshots of the READMEs again, in both languages |
 | `tools/package-linux.sh` | Builds the app and makes the `.tar.gz` and the `.deb`, in `dist/packages/`. Like `tinyjs build`, it empties `dist/` first |
@@ -211,7 +212,8 @@ approved, update the lines of PLAN.md that say what has not been tried there.
 | `packaging/` | What the downloads carry besides the app |
 | `.github/` | What GitHub does by itself: the tests and the downloads, see [Downloads made by GitHub](#downloads-made-by-github) |
 | `docs/releases/` | What the page of each published version says, in English |
-| `docs/languages/` | The two buttons that change the language of the READMEs |
+| `site/` | The website: one page, its texts in both languages and its styles. `tools/site.js` joins them with the screenshots, and has the version to download, to change after publishing one |
+| `docs/languages/` | The two buttons that change the language of the READMEs and the website |
 | `docs/screenshots/` | The screenshots of the READMEs, made by `tools/screenshots.sh` |
 | `assets/`, `brand/` | The icon of the app, and the logo for the README and the website |
 

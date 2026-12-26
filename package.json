@@ -8,6 +8,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "test": "node --test",
-    "preview": "node tools/preview.js"
+    "preview": "node tools/preview.js",
+    "site": "node tools/site.js --serve"
   }
 }
