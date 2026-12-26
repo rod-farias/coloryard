@@ -12,7 +12,7 @@ export default {
     aboutSource: 'Código fuente',
     aboutProblem: 'Informar de un problema',
     aboutLicense: 'Software libre, con licencia GPL 3.0 o posterior.',
-    aboutAuthors: '© 2026 Rodrigo Farías. Código escrito por Claude, una IA.',
+    aboutAuthors: '© 2026 Rodrigo Farías. Hecho con tinyjs y la ayuda de Claude, una IA.',
     linkFailed: 'No se pudo abrir el navegador. La dirección es {url}',
     close: 'Cerrar',
     startFrom: 'Partir de',
