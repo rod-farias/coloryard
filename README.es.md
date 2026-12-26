@@ -5,11 +5,11 @@
   </picture>
 </h1>
 
-[English](README.md)
+[![Read it in English](docs/languages/english.svg)](README.md) [![Léelo en español](docs/languages/espanol.svg)](README.es.md)
 
 Coloryard es una aplicación de escritorio liviana, para Linux y Windows. Le das un color,
 tu logo o un archivo, y te entrega un conjunto completo de colores que combinan entre sí:
-para una presentación, un sitio web o una aplicación. No necesitas saber de colores.
+para una presentación, un sitio web o una aplicación. No necesitas ser experto en colores.
 
 ![Seis propuestas hechas con un azul y un amarillo, cada una aplicada a un pequeño sitio web](docs/screenshots/es/proposals.png)
 
@@ -18,7 +18,7 @@ inicial: [avísanos](https://github.com/rod-farias/coloryard/issues) si algo fal
 
 ## Qué hace
 
-### Muestra los colores en uso
+### Te muestra los colores en uso
 
 Muchas herramientas te dan cinco colores bonitos y te dejan el resto a ti. Coloryard
 también decide cuál es el fondo, cuál va en los botones y qué gris usar, y los muestra en
@@ -34,16 +34,16 @@ Cada paleta tiene además una versión oscura.
 
 ![La versión oscura de la misma paleta](docs/screenshots/es/dark.png)
 
-### Parte de lo que ya tienes
+### Comienza con lo que ya tienes
 
-- **De uno a cinco colores**, escritos o tomados de cualquier parte de la pantalla.
-- **Una imagen**, como tu logo.
-- **Un archivo:** de PowerPoint, Word o Excel, una paleta de otro programa (GPL, ASE, SOC o
+- **De uno a cinco colores**, escritos, seleccionados o capturados de cualquier parte de la pantalla.
+- **Desde una imagen**, como tu logo.
+- **Desde un archivo:** de PowerPoint, Word o Excel, una paleta de otro programa (GPL, ASE, SOC o
   JSON) o la hoja de estilos de un sitio web (CSS, SCSS o LESS).
 
 ![Los colores encontrados en un logo, y propuestas hechas con ellos](docs/screenshots/es/image.png)
 
-### Lleva los colores a tus programas
+### Llévate los colores a tus programas
 
 - **Presentaciones y documentos:** un tema de PowerPoint, que también sirve en LibreOffice
   y Presentaciones de Google, y los menús de color de LibreOffice.
@@ -53,11 +53,13 @@ Cada paleta tiene además una versión oscura.
 
 ![La lista de formatos para exportar una paleta](docs/screenshots/es/export.png)
 
-### También ayuda con colores sueltos
+### Tiene todo lo que necesitas para trabajar con colores sueltos
 
-Convierte códigos entre programas (HEX, RGB, HSL, OKLCH, C#, XAML, Win32 y CMYK),
-encuentra colores que combinan, revisa si un texto se lee bien, crea degradados, también
-para PowerPoint, y busca colores por nombre.
+- Convierte códigos entre programas (HEX, RGB, HSL, OKLCH, C#, XAML, Win32 y CMYK).
+- Encuentra colores que combinan.
+- Revisa si un texto se lee bien.
+- Crea degradados, también para PowerPoint.
+- Busca colores por su nombre.
 
 ![Un color con sus combinaciones y sus tonos más claros y más oscuros](docs/screenshots/es/combinations.png)
 
@@ -77,7 +79,7 @@ Los archivos están en la [última versión](https://github.com/rod-farias/color
 Todos son para procesadores Intel y AMD de 64 bits.
 
 **En Windows** puede aparecer una ventana azul que dice que Windows protegió tu PC. Aparece
-con programas nuevos y sin firma digital, como este. Si descargaste el archivo desde la
+con programas nuevos y sin firma digital, como éste. Si descargaste el archivo desde la
 página de arriba, elige **Más información** y luego **Ejecutar de todas formas**.
 
 **El `.deb`** se abre con el centro de software o, desde un terminal en la carpeta donde lo

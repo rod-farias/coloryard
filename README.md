@@ -5,11 +5,11 @@
   </picture>
 </h1>
 
-[Español](README.es.md)
+[![Read it in English](docs/languages/english.svg)](README.md) [![Léelo en español](docs/languages/espanol.svg)](README.es.md)
 
 Coloryard is a lightweight desktop app for Linux and Windows. Give it a color, your
 logo or a file, and it gives you a complete set of colors that go together: for a
-presentation, a website or an application. You do not need to know about color.
+presentation, a website or an application. You do not need to be a color expert.
 
 ![Six proposals made from a blue and a yellow, each one shown on a small website](docs/screenshots/en/proposals.png)
 
@@ -18,7 +18,7 @@ stage: [tell us](https://github.com/rod-farias/coloryard/issues) if something go
 
 ## What it does
 
-### Shows the colors in use
+### Shows you the colors in use
 
 Many tools give you five nice colors and leave the rest to you. Coloryard also decides
 which one is the background, which one goes on the buttons and which gray to use, and
@@ -34,16 +34,16 @@ Every palette has a dark version too.
 
 ![The dark version of the same palette](docs/screenshots/en/dark.png)
 
-### Starts from what you have
+### Start with what you already have
 
-- **One to five colors**, typed or picked from anywhere on the screen.
-- **An image**, such as your logo.
-- **A file:** PowerPoint, Word or Excel, a palette of another program (GPL, ASE, SOC or
+- **From one to five colors**, typed, selected or picked from anywhere on the screen.
+- **From an image**, such as your logo.
+- **From a file:** PowerPoint, Word or Excel, a palette of another program (GPL, ASE, SOC or
   JSON), or a style sheet of a website (CSS, SCSS or LESS).
 
 ![The colors found in a logo, and proposals made with them](docs/screenshots/en/image.png)
 
-### Takes the colors to your programs
+### Take the colors to your programs
 
 - **Presentations and documents:** a PowerPoint theme, which also works in LibreOffice and
   Google Slides, and the color menus of LibreOffice.
@@ -53,11 +53,13 @@ Every palette has a dark version too.
 
 ![The list of formats to export a palette](docs/screenshots/en/export.png)
 
-### Helps with single colors too
+### Has all you need to work with single colors
 
-Convert codes between programs (HEX, RGB, HSL, OKLCH, C#, XAML, Win32 and CMYK), find
-colors that combine, check whether a text is readable, make gradients, also for
-PowerPoint, and search colors by name.
+- Convert codes between programs (HEX, RGB, HSL, OKLCH, C#, XAML, Win32 and CMYK).
+- Find colors that combine.
+- Check whether a text is readable.
+- Make gradients, also for PowerPoint.
+- Search colors by name.
 
 ![A color with its combinations, and its lighter and darker tones](docs/screenshots/en/combinations.png)
 

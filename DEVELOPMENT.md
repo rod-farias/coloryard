@@ -210,7 +210,8 @@ approved, update the lines of PLAN.md that say what has not been tried there.
 | `test/` | Same structure as `src/` |
 | `packaging/` | What the downloads carry besides the app |
 | `.github/` | What GitHub does by itself: the tests and the downloads, see [Downloads made by GitHub](#downloads-made-by-github) |
-| `docs/releases/` | What the page of each published version says, in English and Spanish |
+| `docs/releases/` | What the page of each published version says, in English |
+| `docs/languages/` | The two buttons that change the language of the READMEs |
 | `docs/screenshots/` | The screenshots of the READMEs, made by `tools/screenshots.sh` |
 | `assets/`, `brand/` | The icon of the app, and the logo for the README and the website |
 

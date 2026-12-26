@@ -1,0 +1,10 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="158" height="28" viewBox="0 0 158 28" role="img" aria-label="Language: English">
+  <title>Language: English</title>
+  <path fill="#4a4a4a" d="M5 0H84V28H5a5 5 0 0 1-5-5V5a5 5 0 0 1 5-5Z"/>
+  <path fill="#2f6bd8" d="M84 0H153a5 5 0 0 1 5 5V23a5 5 0 0 1-5 5H84Z"/>
+  <g fill="#fff" font-family="Ubuntu,'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" text-anchor="middle">
+    <text x="42" y="19" textLength="62">Language</text>
+    <text x="121" y="19" textLength="52" font-weight="bold">English</text>
+  </g>
+</svg>
