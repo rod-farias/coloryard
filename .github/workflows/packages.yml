@@ -8,7 +8,7 @@ name: Tests and packages
 
 on:
   push:
-    branches: [main, github-actions]
+    branches: [main]
     tags: ['v*']
   workflow_dispatch:
 
@@ -22,7 +22,7 @@ concurrency:
 env:
   # To change it, take the new checksums from the release of tinyjs.
   TINYJS: v0.83.1
-  PACKAGES: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || github.ref_name == 'github-actions' }}
+  PACKAGES: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' }}
 
 jobs:
   build:
@@ -118,7 +118,7 @@ jobs:
   downloads:
     name: downloads
     needs: build
-    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || github.ref_name == 'github-actions'
+    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
