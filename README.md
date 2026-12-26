@@ -13,8 +13,8 @@ presentation, a website or an application. You do not need to know about color.
 
 ![Six proposals made from a blue and a yellow, each one shown on a small website](docs/screenshots/en/proposals.png)
 
-> **Early stage:** there is nothing to download yet. Version 0.21.0 works, and you can
-> [run it from the source code](#try-it).
+**[Download it for Windows or Linux](#download)**. It is free, and it is still in an early
+stage: [tell us](https://github.com/rod-farias/coloryard/issues) if something goes wrong.
 
 ## What it does
 
@@ -63,10 +63,36 @@ PowerPoint, and search colors by name.
 
 The interface is in English and Spanish.
 
-## Try it
+## Download
 
-There are no installers yet. With [tinyjs](https://tinyjs.app/) 0.83.1 or newer, in the
-folder of the source code:
+The files are in the [latest version](https://github.com/rod-farias/coloryard/releases/latest):
+
+| System | File | |
+|---|---|---|
+| Windows 10 or 11 | `…-windows-x64-setup.exe` | The installer. It does not need an administrator |
+| Windows 10 or 11 | `…-windows-x64.zip` | Without installing: extract the folder and open `coloryard.exe`. Your palettes stay in that folder |
+| Ubuntu 22.04, Debian 12, Linux Mint 21 or newer | `…_amd64.deb` | The package |
+| Other Linux systems, of 2022 or newer | `…-linux-x86_64.tar.gz` | Extract the folder and open `coloryard`. The `README.txt` inside says what it needs |
+
+All of them are for 64-bit Intel and AMD processors.
+
+**On Windows**, a blue window may say that Windows protected your PC. It appears with
+programs that are new and not signed, as this one. If you downloaded the file from the
+page above, choose **More info** and then **Run anyway**.
+
+**The `.deb`** opens with the software center or, from a terminal in the folder where you
+downloaded it, with:
+
+    sudo apt install ./coloryard_*_amd64.deb
+
+To update, install the new version over the old one. Your palettes stay, also if you
+uninstall it. With the `.zip`, copy your `data` folder into the new one.
+
+`SHA256SUMS.txt` has the checksums, for those who want to verify a download.
+
+## Run it from the source code
+
+With [tinyjs](https://tinyjs.app/) 0.83.1 or newer, in the folder of the source code:
 
     tinyjs dev
 

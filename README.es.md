@@ -13,8 +13,8 @@ para una presentación, un sitio web o una aplicación. No necesitas saber de co
 
 ![Seis propuestas hechas con un azul y un amarillo, cada una aplicada a un pequeño sitio web](docs/screenshots/es/proposals.png)
 
-> **Etapa inicial:** todavía no hay nada para descargar. La versión 0.21.0 funciona, y
-> puedes [ejecutarla desde el código fuente](#pruébala).
+**[Descárgala para Windows o Linux](#descarga)**. Es gratis y todavía está en una etapa
+inicial: [avísanos](https://github.com/rod-farias/coloryard/issues) si algo falla.
 
 ## Qué hace
 
@@ -63,10 +63,36 @@ para PowerPoint, y busca colores por nombre.
 
 La interfaz está en español y en inglés.
 
-## Pruébala
+## Descarga
 
-Todavía no hay instaladores. Con [tinyjs](https://tinyjs.app/) 0.83.1 o posterior, en la
-carpeta del código fuente:
+Los archivos están en la [última versión](https://github.com/rod-farias/coloryard/releases/latest):
+
+| Sistema | Archivo | |
+|---|---|---|
+| Windows 10 u 11 | `…-windows-x64-setup.exe` | El instalador. No necesita un administrador |
+| Windows 10 u 11 | `…-windows-x64.zip` | Sin instalar: extrae la carpeta y abre `coloryard.exe`. Tus paletas quedan en esa carpeta |
+| Ubuntu 22.04, Debian 12, Linux Mint 21 o posterior | `…_amd64.deb` | El paquete |
+| Otros sistemas Linux, de 2022 o posteriores | `…-linux-x86_64.tar.gz` | Extrae la carpeta y abre `coloryard`. El `README.txt` que trae dice qué necesita |
+
+Todos son para procesadores Intel y AMD de 64 bits.
+
+**En Windows** puede aparecer una ventana azul que dice que Windows protegió tu PC. Aparece
+con programas nuevos y sin firma digital, como este. Si descargaste el archivo desde la
+página de arriba, elige **Más información** y luego **Ejecutar de todas formas**.
+
+**El `.deb`** se abre con el centro de software o, desde un terminal en la carpeta donde lo
+descargaste, con:
+
+    sudo apt install ./coloryard_*_amd64.deb
+
+Para actualizar, instala la versión nueva sobre la anterior. Tus paletas se conservan,
+también si lo desinstalas. Con el `.zip`, copia tu carpeta `data` en la nueva.
+
+`SHA256SUMS.txt` contiene las sumas de verificación, para quien quiera comprobar una descarga.
+
+## Ejecútala desde el código fuente
+
+Con [tinyjs](https://tinyjs.app/) 0.83.1 o posterior, en la carpeta del código fuente:
 
     tinyjs dev
 

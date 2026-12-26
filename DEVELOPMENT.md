@@ -68,7 +68,8 @@ Debian and Ubuntu it needs `sudo apt install xvfb xfwm4 xdotool imagemagick dbus
   `gh workflow run packages.yml`. They stay 14 days in the page of that run, in
   `coloryard-packages`, with a screenshot of the app opened on Linux.
 - **For a version:** pushing the tag `vX.Y.Z` leaves them in a draft in **Releases**, which
-  only people who can write in the repository see. Try them, write what is new and press
+  only people who can write in the repository see. Put in it the text of
+  `docs/releases/`, which tells people what is new, try the files and press
   **Publish release**. The tag must match the version in `package.json` and `tinyjs.json`.
   To repeat it, delete the draft first.
 
@@ -209,6 +210,7 @@ approved, update the lines of PLAN.md that say what has not been tried there.
 | `test/` | Same structure as `src/` |
 | `packaging/` | What the downloads carry besides the app |
 | `.github/` | What GitHub does by itself: the tests and the downloads, see [Downloads made by GitHub](#downloads-made-by-github) |
+| `docs/releases/` | What the page of each published version says, in English and Spanish |
 | `docs/screenshots/` | The screenshots of the READMEs, made by `tools/screenshots.sh` |
 | `assets/`, `brand/` | The icon of the app, and the logo for the README and the website |
 
