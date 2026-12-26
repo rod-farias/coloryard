@@ -179,6 +179,7 @@ approved, update the lines of PLAN.md that say what has not been tried there.
 | `src/frontend/locales/` | All the texts, in English and Spanish |
 | `src/backend/` | What a page cannot do: capture the screen, read a pasted image and write the library file |
 | `test/` | Same structure as `src/` |
+| `assets/`, `brand/` | The icon of the app, and the logo for the README and the website |
 
 The disposable code that answered technical questions, `experiments/`, was taken out after
 0.21.0. The mentions of it in PLAN.md and in comments refer to the tag `v0.21.0`.

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { drawAbout, startAbout } from './about.js';
 import { createAdjustPanel } from './adjust-panel.js';
 import { createColorPopover } from './color-popover.js';
 import { createColorTool } from './color-tool.js';
@@ -314,6 +315,7 @@ function draw(options) {
   for (const node of document.querySelectorAll('[data-label]')) node.ariaLabel = t.ui[node.dataset.label];
   $('eyedropper').title = t.ui.eyedropper;
   $('show-settings').title = t.ui.settings;
+  drawAbout(t);
   drawLibraryCount();
   drawVisit();
   const draws = {
@@ -640,6 +642,7 @@ applyTheme();
 $('theme').value = getTheme();
 showMode('colors');
 applyLanguage();
+startAbout(() => t).catch(console.error);
 offerEyedropper();
 loading.then(() => draw(), (error) => {
   console.error(error);

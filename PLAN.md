@@ -161,6 +161,17 @@ Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its
 
 All the tests on Windows so far were in a QEMU virtual machine. Later, once the repository is public: build the Windows app with GitHub Actions, and try the result on a physical Windows PC without tinyjs installed: whether it opens, what SmartScreen says, the speed of the eyedropper and, if possible, two monitors. Until then, `tinyjs build` in the Windows virtual machine is enough for tests.
 
+## In progress: publishing
+
+- [x] A history without the Office files of unknown license, in a new repository, not pushed yet.
+- [x] Logo, chosen by the maintainer among three on 2026-12-25; see `brand/README.md`. The interface stays gray, so the logo is only in **Settings**.
+- [x] **Settings** ends with the version, links to the source code and to report a problem, the license and who made it (`about.js`). A link to the website comes with the website.
+- [ ] READMEs and screenshots.
+- [ ] Installers built by GitHub Actions, and a test on a physical Windows PC, also of the icon.
+- [ ] Public repository and version 0.22.0, then the website.
+
+**Settings** was checked with `tools/offscreen.sh` on X11: both languages, the dark theme, the links by mouse and by keyboard with a fake browser, and the notice when there is none. Not tried: Windows and Wayland.
+
 ## Done: a gradient in PowerPoint (0.21.0)
 
 In **Colors › Gradient**, **PowerPoint…** saves a presentation (`exportGradientPptx` in `engine/pptx.js`). The first slide has the gradient in a shape, to copy it or to take it with Format Painter, and its steps; the second one has it as its background. Office mixes in RGB, so the way between the two colors is written in 10 stops, the most that PowerPoint lets edit. They are fixed colors, so they stay the same in another presentation.
