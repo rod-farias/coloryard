@@ -90,3 +90,4 @@ inglés, está en [LICENSE](LICENSE).
 
 La conversión de colores CMYK viene de [pdf.js](https://github.com/mozilla/pdf.js), de
 la Fundación Mozilla, bajo la [licencia Apache 2.0](LICENSES/Apache-2.0.txt).
+Las descargas también llevan tinyjs y [otros programas libres](LICENSES/THIRD-PARTY.txt).

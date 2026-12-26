@@ -72,8 +72,17 @@ Debian and Ubuntu it needs `sudo apt install xvfb xfwm4 xdotool imagemagick dbus
   **Publish release**. The tag must match the version in `package.json` and `tinyjs.json`.
   To repeat it, delete the draft first.
 
-The version of tinyjs and the checksums of its files are in that workflow: change them
-there too when changing it.
+### Changing the version of tinyjs
+
+- The version and the checksums of its files are in that workflow, and the version also in
+  `tinyjs.json` and at the top of this file.
+- `LICENSES/THIRD-PARTY.txt` has the licenses of what tinyjs carries, and the scripts that
+  make the downloads stop if it is for another version. Review it before changing its third
+  line. The version of txiki.js is in the `release.yml` of tinyjs, and its libraries are in
+  the folder `deps` and the `package.json` of txiki.js. `readelf -sW ~/.tinyjs/bin/tjs`
+  lists, as `FILE`, the sources that really are in the program for Linux. The one for
+  Windows also carries libffi, and its launcher the runtime of MinGW-w64 and the header of
+  WebView2.
 
 ## Tests on Windows and Wayland
 

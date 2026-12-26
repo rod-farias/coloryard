@@ -89,3 +89,4 @@ version. See [LICENSE](LICENSE).
 
 The conversion of CMYK colors comes from [pdf.js](https://github.com/mozilla/pdf.js),
 by the Mozilla Foundation, under the [Apache License 2.0](LICENSES/Apache-2.0.txt).
+The downloads also carry tinyjs and [other free software](LICENSES/THIRD-PARTY.txt).

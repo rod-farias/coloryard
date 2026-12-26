@@ -19,7 +19,7 @@ $setup = @(Get-Item 'dist\packages\coloryard-*-setup.exe')
 if ($setup.Count -ne 1) { throw "there are $($setup.Count) installers" }
 
 Invoke-Silent $setup[0].FullName
-foreach ($file in "$app\coloryard.exe", "$app\launcher.exe", "$app\LICENSE.txt", $shortcut) {
+foreach ($file in "$app\coloryard.exe", "$app\launcher.exe", "$app\LICENSE.txt", "$app\LICENSES\THIRD-PARTY.txt", $shortcut) {
   if (-not (Test-Path $file)) { throw "the installer did not leave $file" }
 }
 if (Test-Path "$app\data") { throw 'the installed app has the folder of the portable one' }

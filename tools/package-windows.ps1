@@ -27,6 +27,12 @@ $tinyjs = (Get-Command tinyjs.cmd).Source
 $license = Join-Path (Split-Path -Parent $tinyjs) 'LICENSE'
 if (-not (Test-Path $license)) { throw "the license of tinyjs is not in $license" }
 
+# What tinyjs carries changes with its version, and so do the licenses to give with it.
+$made = (Get-Content -Raw (Join-Path (Split-Path -Parent $tinyjs) 'VERSION')).Trim() -replace '^v'
+if ((Get-Content 'LICENSES\THIRD-PARTY.txt') -cnotcontains "Made for tinyjs $made") {
+  throw "LICENSES\THIRD-PARTY.txt is not for tinyjs ${made}: see DEVELOPMENT.md"
+}
+
 $places = "${env:ProgramFiles(x86)}", $env:ProgramFiles, "$env:LOCALAPPDATA\Programs"
 $inno = $places | ForEach-Object { Get-Item "$_\Inno Setup *\ISCC.exe" -ErrorAction SilentlyContinue } | Select-Object -First 1
 if (-not $inno) { throw 'Inno Setup is not installed: winget install JRSoftware.InnoSetup' }
@@ -40,7 +46,7 @@ if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
 New-Item -ItemType Directory -Force "$folder\LICENSES", 'dist\packages' | Out-Null
 Copy-Item 'dist\coloryard.exe', 'dist\launcher.exe' $folder
 Copy-Item 'LICENSE' "$folder\LICENSE.txt"
-Copy-Item 'LICENSES\Apache-2.0.txt' "$folder\LICENSES"
+Copy-Item 'LICENSES\Apache-2.0.txt', 'LICENSES\THIRD-PARTY.txt' "$folder\LICENSES"
 Copy-Item $license "$folder\LICENSES\tinyjs-MIT.txt"
 
 # The installer first, as the README and the data folder are only for the .zip. With that

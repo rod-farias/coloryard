@@ -18,6 +18,10 @@ version=$(sed -n 's/^ *"version": "\(.*\)",$/\1/p' tinyjs.json)
 [ "$(uname -m)" = x86_64 ] || { echo 'only x86_64 for now'; exit 1; }
 tinyjs=$(dirname "$(readlink -f "$(command -v tinyjs)")")
 
+# What tinyjs carries changes with its version, and so do the licenses to give with it.
+grep -qx "Made for tinyjs $(sed 's/^v//' "$tinyjs/VERSION")" LICENSES/THIRD-PARTY.txt ||
+  { echo "LICENSES/THIRD-PARTY.txt is not for this version of tinyjs: see DEVELOPMENT.md"; exit 1; }
+
 tinyjs build
 
 # The binaries come from tinyjs, so the system where this runs should not matter. Check it.
@@ -34,7 +38,7 @@ folder=$box/coloryard
 mkdir "$folder"
 install -m 755 dist/coloryard dist/launcher "$folder"
 install -m 644 dist/icon.png packaging/linux/README.txt LICENSE "$folder"
-install -Dm 644 LICENSES/Apache-2.0.txt "$folder/LICENSES/Apache-2.0.txt"
+install -Dm 644 -t "$folder/LICENSES" LICENSES/Apache-2.0.txt LICENSES/THIRD-PARTY.txt
 install -m 644 "$tinyjs/LICENSE" "$folder/LICENSES/tinyjs-MIT.txt"
 tar -czf "dist/packages/coloryard-$version-linux-x86_64.tar.gz" --owner=0 --group=0 -C "$box" coloryard
 
@@ -48,7 +52,7 @@ ln -s ../lib/coloryard/coloryard "$root/usr/bin/coloryard"
 install -Dm 644 -t "$root/usr/share/applications" "packaging/linux/$id.desktop"
 install -Dm 644 assets/icon.png "$root/usr/share/icons/hicolor/512x512/apps/$id.png"
 install -Dm 644 src/frontend/logo.svg "$root/usr/share/icons/hicolor/scalable/apps/$id.svg"
-mkdir -p "$doc"
+install -Dm 644 -t "$doc" LICENSES/THIRD-PARTY.txt
 {
   cat << END
 Coloryard
@@ -61,7 +65,8 @@ License: GPL-3.0-or-later. On Debian and Ubuntu, the text of the GPL 3 is in
 The conversion of CMYK colors comes from pdf.js, by the Mozilla Foundation, under the
 Apache License 2.0, whose text is in /usr/share/common-licenses/Apache-2.0.
 
-It includes tinyjs, under this license:
+It includes tinyjs, under the license below, and the software that tinyjs carries, listed
+with its licenses in THIRD-PARTY.txt, in this folder.
 
 END
   cat "$tinyjs/LICENSE"
