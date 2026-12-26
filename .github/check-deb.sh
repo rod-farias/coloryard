@@ -13,15 +13,16 @@ if [ "$1" = --inside ]; then
   coloryard > dist/check/app.log 2>&1 & app=$!
   window=$(timeout 40 xdotool search --sync --onlyvisible --name '^Coloryard$' | tail -1)
   [ -n "$window" ] || { echo 'the app did not open'; cat dist/check/app.log; exit 1; }
-  # The page may take a while without a graphics card. An empty window has very few colors.
-  for _ in $(seq 20); do
+  # The page may take a while without a graphics card. With its six proposals it has more
+  # than 2000 colors; before its code runs, with only the title and empty boxes, 155.
+  for _ in $(seq 30); do
     sleep 1
     import -window "$window" dist/check/start.png
     colors=$(identify -format %k dist/check/start.png)
-    [ "$colors" -lt 100 ] || break
+    [ "$colors" -lt 1000 ] || break
   done
   echo "colors in the window: $colors"
-  [ "$colors" -ge 100 ] || { echo 'the window is empty'; cat dist/check/app.log; exit 1; }
+  [ "$colors" -ge 1000 ] || { echo 'the window has no proposals'; cat dist/check/app.log; exit 1; }
   xdotool windowfocus "$window" key alt+F4
   for _ in $(seq 10); do sleep 1; kill -0 "$app" 2> /dev/null || exit 0; done
   echo 'the app did not close'

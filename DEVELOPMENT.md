@@ -59,6 +59,22 @@ Saved palettes are not in the repository. To take them to another computer, copy
 Debian and Ubuntu it needs `sudo apt install xvfb xfwm4 xdotool imagemagick dbus`.
 `tools/fake-portal.py` lets it try the eyedropper of Wayland too.
 
+## Downloads made by GitHub
+
+`.github/workflows/packages.yml` runs the tests on Linux and Windows at each push to
+`main`. It also makes the four downloads, with the two scripts of the table above:
+
+- **To try them:** on GitHub, **Actions › Tests and packages › Run workflow**, or
+  `gh workflow run packages.yml`. They stay 14 days in the page of that run, in
+  `coloryard-packages`, with a screenshot of the app opened on Linux.
+- **For a version:** pushing the tag `vX.Y.Z` leaves them in a draft in **Releases**, which
+  only people who can write in the repository see. Try them, write what is new and press
+  **Publish release**. The tag must match the version in `package.json` and `tinyjs.json`.
+  To repeat it, delete the draft first.
+
+The version of tinyjs and the checksums of its files are in that workflow: change them
+there too when changing it.
+
 ## Tests on Windows and Wayland
 
 What PLAN.md has not tried outside Linux X11. A Claude Code session on that system can
@@ -183,6 +199,7 @@ approved, update the lines of PLAN.md that say what has not been tried there.
 | `src/backend/` | What a page cannot do: capture the screen, read a pasted image and write the library file |
 | `test/` | Same structure as `src/` |
 | `packaging/` | What the downloads carry besides the app |
+| `.github/` | What GitHub does by itself: the tests and the downloads, see [Downloads made by GitHub](#downloads-made-by-github) |
 | `docs/screenshots/` | The screenshots of the READMEs, made by `tools/screenshots.sh` |
 | `assets/`, `brand/` | The icon of the app, and the logo for the README and the website |
 
