@@ -42,6 +42,7 @@ dialog h2 { margin-bottom: 16px; }
 .setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .setting + .setting { margin-top: 12px; }
 #settings { width: min(420px, calc(100vw - 48px)); }
+#settings select { width: 200px; height: 36px; padding: 0 10px; }
 #about { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--ui-line); }
 #about p { margin: 12px 0 0; }
 .about-head { display: flex; align-items: center; gap: 14px; }
