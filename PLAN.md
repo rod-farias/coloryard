@@ -14,7 +14,7 @@ Coloryard proposes a complete palette, already applied to a realistic preview. T
 
 ## Decisions
 
-- **Name:** Coloryard. No trademark search has been done yet.
+- **Name:** Coloryard, confirmed in December 2026 after a trademark search by the maintainer: nothing in INAPI (Chile), and in the databases of WIPO and the USPTO only ended marks of the United States, “The Color Yard” (classes 31 and 42) and “Color by the Yard” (class 31). A seller of printed bottles and mugs in India uses the name too; no software with it was found.
 - **Application ID:** `cl.ffr.coloryard`.
 - **Versions:** each one adds something to try; see the “Done” sections below.
 - **Distribution:** free and open source, under GPL-3.0-or-later. The GitHub repository starts private.
