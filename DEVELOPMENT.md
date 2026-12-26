@@ -139,9 +139,9 @@ that section of PLAN.md. A physical Windows PC waits for the first built `.exe`
    editor, copy all its text and paste it with Ctrl+V in **From a file**. Clicking a
    color found replaces the chosen one.
 8. **Office files** (0.16.0): **From a file** with the files of
-   `experiments/office-theme/samples/`, through the button and by dragging them.
+   `tools/test-office/`, through the button and by dragging them.
    `complex.pptx` chooses `#156082 #196b24 #e97132`, `complex.xlsx` the same three with the
-   last two swapped, and `sample2.xlsx` `#da9694 #ffff00 #244062`. The tooltip of a color
+   last two swapped. The tooltip of a color
    says from which color of the theme it comes. A new document with only black text gives
    the colors of its theme with a notice, and a file with a password, a message.
 9. **Palette files** (0.17.0): export a palette for GIMP, for Adobe and as design
@@ -179,7 +179,9 @@ approved, update the lines of PLAN.md that say what has not been tried there.
 | `src/frontend/locales/` | All the texts, in English and Spanish |
 | `src/backend/` | What a page cannot do: capture the screen, read a pasted image and write the library file |
 | `test/` | Same structure as `src/` |
-| `experiments/` | Disposable code that answered technical questions |
+
+The disposable code that answered technical questions, `experiments/`, was taken out after
+0.21.0. The mentions of it in PLAN.md and in comments refer to the tag `v0.21.0`.
 
 The engine is inside `src/frontend` because the page can only read its own folder.
 

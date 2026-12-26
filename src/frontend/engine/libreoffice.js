@@ -4,7 +4,7 @@
 // to install it, and the palette appears in the color menus of Writer, Calc, Impress
 // and Draw. It can be removed in Tools › Extension Manager. The palette is in
 // LibreOffice's own format, XML in UTF-8, because LibreOffice reads .gpl as Latin-1.
-// See experiments/libreoffice-oxt.
+// See experiments/libreoffice-oxt in v0.21.0.
 import { formatHex } from './color.js';
 import { crc32, zip } from './zip.js';
 

@@ -3,7 +3,7 @@
 // Exports a color system as a PowerPoint file (.pptx) whose theme holds the
 // palette. PowerPoint, LibreOffice and Google Slides read the theme; PowerPoint can
 // also apply it to another presentation (Design › Themes › Browse for Themes).
-// See experiments/pptx-theme/. A gradient is exported too, as a fill that PowerPoint can
+// See experiments/pptx-theme/ in v0.21.0. A gradient is exported too, as a fill that PowerPoint can
 // edit.
 import { formatHex, parseHex } from './color.js';
 import { CONTRAST, contrastRatio } from './contrast.js';
