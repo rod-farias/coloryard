@@ -163,12 +163,14 @@ All the tests on Windows so far were in a QEMU virtual machine. Later, once the 
 
 ## In progress: publishing
 
-- [x] A history without the Office files of unknown license, in a new repository, not pushed yet.
+- [x] A history without the Office files of unknown license, in a new repository, `coloryard`, on GitHub since 2026-12-26 and still private. The old one is `coloryard-archive`, private and read-only; their histories must not be mixed.
 - [x] Logo, chosen by the maintainer among three on 2026-12-25; see `brand/README.md`. The interface stays gray, so the logo is only in **Settings**.
 - [x] **Settings** ends with the version, links to the source code and to report a problem, the license and who made it (`about.js`). A link to the website comes with the website.
 - [x] READMEs for people who are not designers, with six screenshots in each language, approved by the maintainer on 2026-12-26. `tools/screenshots.sh` takes them again. The notice that there is nothing to download changes with the installers.
-- [ ] Installers built by GitHub Actions, and a test on a physical Windows PC, also of the icon.
+- [ ] Installers built by GitHub Actions, and a test on a physical Windows PC, also of the icon. Formats approved by the maintainer on 2026-12-26: for Windows, an installer (`.exe`, with Inno Setup) and a portable `.zip`; for Linux, a `.deb` and a `.tar.gz`. tinyjs makes the `.zip` and the `.tar.gz`; the other two are ours to add.
 - [ ] Public repository and version 0.22.0, then the website.
+
+**Proposed** for later: the Microsoft Store, which signs the app for free, and Flathub; `.rpm` and Arch if people ask for them. Not Snap.
 
 **Settings** was checked with `tools/offscreen.sh` on X11: both languages, the dark theme, the links by mouse and by keyboard with a fake browser, and the notice when there is none. Not tried: Windows and Wayland.
 

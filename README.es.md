@@ -74,6 +74,11 @@ carpeta del código fuente:
 [PLAN.md](PLAN.md) contiene el diseño, lo que se ha probado y lo que viene. Ambos están en
 inglés.
 
+## Cómo se hizo
+
+Hecho por Rodrigo Farías con [tinyjs](https://tinyjs.app/) y la ayuda de
+[Claude](https://claude.com/), una IA.
+
 ## Licencia
 
 Copyright (C) 2026 Rodrigo Farías

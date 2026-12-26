@@ -73,6 +73,11 @@ folder of the source code:
 [DEVELOPMENT.md](DEVELOPMENT.md) explains how to set up a computer, and
 [PLAN.md](PLAN.md) has the design, what has been tested and what comes next.
 
+## How it was made
+
+Made by Rodrigo Farías with [tinyjs](https://tinyjs.app/) and the help of
+[Claude](https://claude.com/), an AI.
+
 ## License
 
 Copyright (C) 2026 Rodrigo Farías
