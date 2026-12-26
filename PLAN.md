@@ -169,14 +169,12 @@ All the tests on Windows so far were in a QEMU virtual machine. Later, once the 
 - [x] READMEs for people who are not designers, with six screenshots in each language, approved by the maintainer on 2026-12-26. `tools/screenshots.sh` takes them again. The notice that there is nothing to download changes with the installers.
 - [ ] Installers built by GitHub Actions, and a test on a physical Windows PC, also of the icon. Formats approved by the maintainer on 2026-12-26: for Windows, an installer (`.exe`, with Inno Setup) and a portable `.zip`; for Linux, a `.deb` and a `.tar.gz`. tinyjs makes the `.zip` and the `.tar.gz`; the other two are ours to add.
   - [x] Linux, 2026-12-26: `tools/package-linux.sh`. We make the `.tar.gz` too, to add the licenses and a note on how to use it. tinyjs brings its binaries already made, for glibc 2.35 or newer (Ubuntu 22.04, Debian 12), so it can run on any system. tinyjs writes a menu entry in the home of the person each time the app opens; an installed app removes it (`menu.js`), as it would hide the one of the `.deb` and stay after uninstalling. Both were used on X11 without tinyjs, on Ubuntu 26.04; the `.deb` was unpacked over a copy of the system, not installed. Not tried: a real installation, Wayland, Ubuntu 22.04, Debian and Mint.
-  - [ ] Windows: `tools/package-windows.ps1` makes the `.zip` and, with `packaging/windows/coloryard.iss`, the installer. **Written on Linux on 2026-12-26 and never run.** The installer is only for the person who runs it, without an administrator; it warns when WebView2 is missing, as the app would not open and say nothing; and it keeps the palettes when uninstalling. To try on Windows:
-    1. The script ends without errors and leaves two files in `dist\packages`.
-    2. The installer is in the language of the system, asks for no administrator and shows the icon.
-    3. The installed app opens from the Start menu, without a console behind, and the eyedropper works. There is only one shortcut.
-    4. Installing again with the app open offers to close it.
-    5. Uninstalling from Settings takes the shortcut away, and the palettes are there after installing again.
-    6. The `.zip`, extracted in another folder, opens.
-    7. On a physical PC, with the files downloaded: what SmartScreen says.
+  - [x] Windows, 2026-12-26: `tools/package-windows.ps1` makes the `.zip` and, with `packaging/windows/coloryard.iss`, the installer. The installer is only for the person who runs it, without an administrator; it warns when WebView2 is missing, as the app would not open and say nothing; and it keeps the palettes when uninstalling. Tried in the Windows 11 virtual machine at 100 %, in Spanish: the whole installer, opening the app from the Start menu, with no console and a single shortcut, the eyedropper, updating, uninstalling, the palettes after installing again, and the `.zip` in a folder with spaces. Three things were corrected:
+    - It asked for the language each time; now only when the system is neither in English nor in Spanish.
+    - Updating with the app open offered to close it and then failed, as `coloryard.exe` has no window of its own. Now it closes it.
+    - Uninstalling with the app open left it running, with its files. Now it asks to close it first.
+  - [ ] The `.zip`, **Proposed**: each time it opens, tinyjs points the shortcut of the Start menu to that copy, also when there is an installed one, and the shortcut stays, broken, after deleting the folder. The `portable` option of tinyjs avoids it when there is a folder `data` beside the app, but then the palettes are kept there, apart from those of an installed copy.
+  - [ ] Windows, not tried: the installer in English, the warning about WebView2, uninstalling from Settings (the same uninstaller was opened by hand), Windows 10, and, on a physical PC with the files downloaded, what SmartScreen says.
   - [ ] GitHub Actions.
   - [ ] Before publishing: the licenses of the libraries inside the program of tinyjs (txiki.js and what it includes, such as mbedTLS). The packages only bring the one of tinyjs.
 - [ ] Public repository and version 0.22.0, then the website.

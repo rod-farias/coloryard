@@ -21,6 +21,11 @@ VersionInfoVersion={#Version}
 PrivilegesRequired=lowest
 DefaultDirName={autopf}\Coloryard
 DisableProgramGroupPage=yes
+; The language of the system; it asks only when that is neither of the two.
+ShowLanguageDialog=auto
+; An update with the app open asks to close it. Without force it always fails, as
+; coloryard.exe has no window: the one of the app belongs to launcher.exe.
+CloseApplications=force
 MinVersion=10.0
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -75,4 +80,28 @@ begin
   if (CurStep = ssPostInstall) and not HasWebView then
     if SuppressibleMsgBox(CustomMessage('NoWebView'), mbInformation, MB_YESNO, IDNO) = IDYES then
       ShellExec('open', 'https://developer.microsoft.com/microsoft-edge/webview2/', '', '', SW_SHOWNORMAL, ewNoWait, Code);
+end;
+
+// Windows does not let anybody write in a program that is running.
+function IsRunning: Boolean;
+var
+  Stream: TFileStream;
+begin
+  Result := False;
+  if FileExists(ExpandConstant('{app}\coloryard.exe')) then
+    try
+      Stream := TFileStream.Create(ExpandConstant('{app}\coloryard.exe'), fmOpenReadWrite or fmShareExclusive);
+      Stream.Free;
+    except
+      Result := True;
+    end;
+end;
+
+// With the app open, uninstalling would leave its files behind and nothing to remove them.
+function InitializeUninstall: Boolean;
+begin
+  Result := True;
+  while Result and IsRunning do
+    Result := SuppressibleMsgBox(FmtMessage(SetupMessage(msgUninstallAppRunningError), ['Coloryard']),
+      mbError, MB_OKCANCEL, IDCANCEL) = IDOK;
 end;
