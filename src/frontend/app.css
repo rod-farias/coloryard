@@ -175,8 +175,9 @@ dialog h2 { margin-bottom: 16px; }
 .own-color .own-button { width: 34px; height: 36px; padding: 0; }
 /* Keeps its place while there is nothing to restore, so that nothing jumps. */
 .own-color .own-button[aria-disabled="true"] { visibility: hidden; }
-#adjust-sliders { display: grid; gap: 8px; }
-#adjust-sliders label { display: grid; grid-template-columns: 92px 140px 88px; align-items: center; gap: 8px; color: var(--ui-muted); }
+/* The words at the sides take the width of the longest one, in one line. */
+#adjust-sliders { display: grid; margin-left: auto; grid-template-columns: max-content 140px max-content; gap: 8px; }
+#adjust-sliders label { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; color: var(--ui-muted); }
 #adjust-sliders label > :first-child { text-align: right; }
 [type="range"] { width: 100%; padding: 0; border: 0; background: none; accent-color: var(--ui-muted); }
 button[aria-disabled="true"] { opacity: .45; cursor: default; border-color: var(--ui-line); }
