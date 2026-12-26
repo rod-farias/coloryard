@@ -1,0 +1,2 @@
+﻿Coloryard keeps your saved palettes in this folder. Do not delete it.
+Coloryard guarda tus paletas en esta carpeta. No la borres.

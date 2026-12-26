@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Builds the app and makes the two downloads for Windows, in dist\packages\:
-#   coloryard-<version>-windows-x64.zip         a folder that works from anywhere
+#   coloryard-<version>-windows-x64.zip         a folder that works from anywhere, with its data inside
 #   coloryard-<version>-windows-x64-setup.exe   the installer
 #
 #   powershell -ExecutionPolicy Bypass -File tools\package-windows.ps1
@@ -43,10 +43,14 @@ Copy-Item 'LICENSE' "$folder\LICENSE.txt"
 Copy-Item 'LICENSES\Apache-2.0.txt' "$folder\LICENSES"
 Copy-Item $license "$folder\LICENSES\tinyjs-MIT.txt"
 
-# The installer first, as the README is only for the folder.
+# The installer first, as the README and the data folder are only for the .zip. With that
+# folder beside it, the app keeps its data there and leaves the Start menu alone: see
+# "portable" in tinyjs.json. The note inside is for programs that skip empty folders.
 Invoke-Program $inno.FullName @('/Qp', "/DVersion=$version", "/DSource=$folder", 'packaging\windows\coloryard.iss')
 
 Copy-Item 'packaging\windows\README.txt' $folder
+New-Item -ItemType Directory "$folder\data" | Out-Null
+Copy-Item 'packaging\windows\data.txt' "$folder\data\README.txt"
 $zip = "dist\packages\coloryard-$version-windows-x64.zip"
 Invoke-Program "$env:SystemRoot\System32\tar.exe" @('-a', '-cf', $zip, '-C', $stage, 'coloryard')
 

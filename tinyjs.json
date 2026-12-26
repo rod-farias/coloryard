@@ -6,5 +6,6 @@
   "id": "cl.ffr.coloryard",
   "version": "0.21.0",
   "minTinyjsVersion": "0.83.1",
-  "pageOrigin": "app"
+  "pageOrigin": "app",
+  "portable": true
 }
