@@ -1,40 +1,78 @@
-# Coloryard
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logo-on-dark.svg">
+    <img src="brand/logo-on-light.svg" alt="Coloryard" height="56">
+  </picture>
+</h1>
 
 [English](README.md)
 
-Una aplicación de escritorio liviana, para Linux y Windows, que convierte un color
-inicial, una imagen o una paleta ya hecha en un sistema de colores completo y
-utilizable para sitios web, aplicaciones y presentaciones.
+Coloryard es una aplicación de escritorio liviana, para Linux y Windows. Le das un color,
+tu logo o un archivo, y te entrega un conjunto completo de colores que combinan entre sí:
+para una presentación, un sitio web o una aplicación. No necesitas saber de colores.
 
-> **Etapa inicial:** todavía no hay nada para descargar. En la versión 0.21.0 partes
-> de uno a cinco colores, escritos, tomados de la pantalla, encontrados en una
-> imagen, como tu logo, o leídos de un archivo de PowerPoint, Word o Excel, de una
-> paleta de otro programa o de la hoja de estilos de un sitio web, comparas seis
-> sistemas de colores completos, con textos legibles y colores para gráficos que las
-> personas daltónicas pueden distinguir, ajustas el que más te guste, lo ves en claro
-> y en oscuro, lo guardas y lo exportas: a PowerPoint como colores del tema, a los
-> menús de color de LibreOffice, como paleta para GIMP, Inkscape, Krita, los
-> programas de Adobe o Affinity, o como CSS, un tema de Tailwind o design tokens, o
-> como lámina de colores en SVG. Una herramienta de color convierte códigos entre
-> programas, encuentra colores por nombre y combinaciones, revisa el contraste y crea
-> degradados, también para PowerPoint. El [plan](PLAN.md) está en inglés.
+![Seis propuestas hechas con un azul y un amarillo, cada una aplicada a un pequeño sitio web](docs/screenshots/es/proposals.png)
 
-## Probar el motor
+> **Etapa inicial:** todavía no hay nada para descargar. La versión 0.21.0 funciona, y
+> puedes [ejecutarla desde el código fuente](#pruébala).
 
-Con Node.js 22 o posterior, y sin instalar nada más:
+## Qué hace
 
-    npm test
-    npm run preview -- "#1f4e9e"
+### Muestra los colores en uso
 
-El segundo comando crea `dist/preview.html`; ábrelo en un navegador.
+Muchas herramientas te dan cinco colores bonitos y te dejan el resto a ti. Coloryard
+también decide cuál es el fondo, cuál va en los botones y qué gris usar, y los muestra en
+un sitio web, una aplicación y una diapositiva. Los textos son legibles, y los colores
+para gráficos se eligen de modo que las personas daltónicas puedan distinguirlos.
 
-## Probar la ventana
+Elige una de las seis propuestas, cambia su color principal, el de acento o el fondo, haz
+los demás más cálidos o más vivos, y guarda el resultado.
 
-Con [tinyjs](https://tinyjs.app/) 0.83.1 o posterior:
+![Una paleta en un sitio web, una aplicación y una diapositiva, con la lista de sus colores](docs/screenshots/es/palette.png)
+
+Cada paleta tiene además una versión oscura.
+
+![La versión oscura de la misma paleta](docs/screenshots/es/dark.png)
+
+### Parte de lo que ya tienes
+
+- **De uno a cinco colores**, escritos o tomados de cualquier parte de la pantalla.
+- **Una imagen**, como tu logo.
+- **Un archivo:** de PowerPoint, Word o Excel, una paleta de otro programa (GPL, ASE, SOC o
+  JSON) o la hoja de estilos de un sitio web (CSS, SCSS o LESS).
+
+![Los colores encontrados en un logo, y propuestas hechas con ellos](docs/screenshots/es/image.png)
+
+### Lleva los colores a tus programas
+
+- **Presentaciones y documentos:** un tema de PowerPoint, que también sirve en LibreOffice
+  y Presentaciones de Google, y los menús de color de LibreOffice.
+- **Diseño:** GIMP, Inkscape, Krita, los programas de Adobe y Affinity, o una lámina de
+  colores en SVG.
+- **Sitios web y aplicaciones:** variables de CSS, un tema de Tailwind CSS o design tokens.
+
+![La lista de formatos para exportar una paleta](docs/screenshots/es/export.png)
+
+### También ayuda con colores sueltos
+
+Convierte códigos entre programas (HEX, RGB, HSL, OKLCH, C#, XAML, Win32 y CMYK),
+encuentra colores que combinan, revisa si un texto se lee bien, crea degradados, también
+para PowerPoint, y busca colores por nombre.
+
+![Un color con sus combinaciones y sus tonos más claros y más oscuros](docs/screenshots/es/combinations.png)
+
+La interfaz está en español y en inglés.
+
+## Pruébala
+
+Todavía no hay instaladores. Con [tinyjs](https://tinyjs.app/) 0.83.1 o posterior, en la
+carpeta del código fuente:
 
     tinyjs dev
 
-Para preparar un computador, consulta [DEVELOPMENT.md](DEVELOPMENT.md) (en inglés).
+[DEVELOPMENT.md](DEVELOPMENT.md) explica cómo preparar un computador, y
+[PLAN.md](PLAN.md) contiene el diseño, lo que se ha probado y lo que viene. Ambos están en
+inglés.
 
 ## Licencia
 

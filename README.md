@@ -1,39 +1,77 @@
-# Coloryard
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logo-on-dark.svg">
+    <img src="brand/logo-on-light.svg" alt="Coloryard" height="56">
+  </picture>
+</h1>
 
 [Español](README.es.md)
 
-A lightweight desktop app for Linux and Windows that turns a starting color, an
-image or a ready-made palette into a complete, usable color system for websites,
-applications and presentations.
+Coloryard is a lightweight desktop app for Linux and Windows. Give it a color, your
+logo or a file, and it gives you a complete set of colors that go together: for a
+presentation, a website or an application. You do not need to know about color.
 
-> **Early stage:** there is nothing to download yet. In version 0.21.0 you start from
-> one to five colors, typed, picked from the screen, found in an image such as your
-> logo, or read from a PowerPoint, Word or Excel file, a palette of another program
-> or a website's style sheet, compare six complete color systems, with readable text
-> and chart colors that color-blind people can tell apart, adjust the one you like,
-> see it in light and in dark, save it, and export it: to PowerPoint as theme colors,
-> to the color menus of LibreOffice, as a palette for GIMP, Inkscape, Krita, Adobe
-> programs or Affinity, or as CSS, a Tailwind theme or design tokens, or as a sheet
-> of the colors in SVG. A color tool converts codes between programs, finds named
-> colors and combinations, checks contrast, and makes gradients, also for PowerPoint. See the
-> [plan](PLAN.md).
+![Six proposals made from a blue and a yellow, each one shown on a small website](docs/screenshots/en/proposals.png)
 
-## Try the engine
+> **Early stage:** there is nothing to download yet. Version 0.21.0 works, and you can
+> [run it from the source code](#try-it).
 
-With Node.js 22 or newer, and nothing to install:
+## What it does
 
-    npm test
-    npm run preview -- "#1f4e9e"
+### Shows the colors in use
 
-The second command writes `dist/preview.html`; open it in a browser.
+Many tools give you five nice colors and leave the rest to you. Coloryard also decides
+which one is the background, which one goes on the buttons and which gray to use, and
+shows them on a website, an application and a slide. The text is readable, and the colors
+for charts are chosen so that color-blind people can tell them apart.
 
-## Try the window
+Choose one of the six proposals, change its main color, its accent or its background, make
+the rest warmer or more vivid, and save the result.
 
-With [tinyjs](https://tinyjs.app/) 0.83.1 or newer:
+![A palette on a website, an application and a slide, with the list of its colors](docs/screenshots/en/palette.png)
+
+Every palette has a dark version too.
+
+![The dark version of the same palette](docs/screenshots/en/dark.png)
+
+### Starts from what you have
+
+- **One to five colors**, typed or picked from anywhere on the screen.
+- **An image**, such as your logo.
+- **A file:** PowerPoint, Word or Excel, a palette of another program (GPL, ASE, SOC or
+  JSON), or a style sheet of a website (CSS, SCSS or LESS).
+
+![The colors found in a logo, and proposals made with them](docs/screenshots/en/image.png)
+
+### Takes the colors to your programs
+
+- **Presentations and documents:** a PowerPoint theme, which also works in LibreOffice and
+  Google Slides, and the color menus of LibreOffice.
+- **Design:** GIMP, Inkscape, Krita, Adobe programs and Affinity, or a sheet of the colors
+  in SVG.
+- **Websites and applications:** CSS variables, a Tailwind CSS theme or design tokens.
+
+![The list of formats to export a palette](docs/screenshots/en/export.png)
+
+### Helps with single colors too
+
+Convert codes between programs (HEX, RGB, HSL, OKLCH, C#, XAML, Win32 and CMYK), find
+colors that combine, check whether a text is readable, make gradients, also for
+PowerPoint, and search colors by name.
+
+![A color with its combinations, and its lighter and darker tones](docs/screenshots/en/combinations.png)
+
+The interface is in English and Spanish.
+
+## Try it
+
+There are no installers yet. With [tinyjs](https://tinyjs.app/) 0.83.1 or newer, in the
+folder of the source code:
 
     tinyjs dev
 
-See [DEVELOPMENT.md](DEVELOPMENT.md) to set up a computer.
+[DEVELOPMENT.md](DEVELOPMENT.md) explains how to set up a computer, and
+[PLAN.md](PLAN.md) has the design, what has been tested and what comes next.
 
 ## License
 

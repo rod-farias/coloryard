@@ -166,7 +166,7 @@ All the tests on Windows so far were in a QEMU virtual machine. Later, once the 
 - [x] A history without the Office files of unknown license, in a new repository, not pushed yet.
 - [x] Logo, chosen by the maintainer among three on 2026-12-25; see `brand/README.md`. The interface stays gray, so the logo is only in **Settings**.
 - [x] **Settings** ends with the version, links to the source code and to report a problem, the license and who made it (`about.js`). A link to the website comes with the website.
-- [ ] READMEs and screenshots.
+- [x] READMEs for people who are not designers, with six screenshots in each language, approved by the maintainer on 2026-12-26. `tools/screenshots.sh` takes them again. The notice that there is nothing to download changes with the installers.
 - [ ] Installers built by GitHub Actions, and a test on a physical Windows PC, also of the icon.
 - [ ] Public repository and version 0.22.0, then the website.
 
