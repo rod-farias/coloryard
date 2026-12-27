@@ -49,7 +49,7 @@ Saved palettes are not in the repository. To take them to another computer, copy
 | `npm run preview -- "#1f4e9e"` | Writes `dist/preview.html`, to judge the engine by eye |
 | `npm run site` | Writes the website in `dist/site/` and shows it at `http://localhost:8000/` |
 | `tools/offscreen.sh` | Uses the real app on an invisible X11 display and takes screenshots |
-| `tools/screenshots.sh` | Takes the screenshots of the READMEs again, in both languages |
+| `tools/screenshots.sh` | Takes the screenshots of the READMEs and the website again, in both languages |
 | `tools/package-linux.sh` | Builds the app and makes the `.tar.gz` and the `.deb`, in `dist/packages/`. Like `tinyjs build`, it empties `dist/` first |
 | `tools/package-windows.ps1` | On Windows, the same for the `.zip` and the installer. It needs Inno Setup: `winget install JRSoftware.InnoSetup` |
 | `tools/wayland.sh` | Uses the real app in an invisible Wayland session, of `kde` or `gnome`, and takes screenshots, like `tools/offscreen.sh` |
@@ -220,9 +220,9 @@ approved, update the lines of PLAN.md that say what has not been tried there.
 | `packaging/` | What the downloads carry besides the app |
 | `.github/` | What GitHub does by itself: the tests, the downloads and publishing the website, see [Downloads made by GitHub](#downloads-made-by-github) |
 | `docs/releases/` | What the page of each published version says, in English |
-| `site/` | The website: one page, its texts in both languages and its styles. `tools/site.js` joins them with the screenshots, and has the version to download, to change after publishing one |
+| `site/` | The website: its two pages, `home.html` and `guide.html`, inside `page.html`; the texts in both languages, with the screens of the guide; and the styles. `tools/site.js` joins them with the screenshots, and has the version to download, to change after publishing one |
 | `docs/languages/` | The two buttons that change the language of the READMEs and the website |
-| `docs/screenshots/` | The screenshots of the READMEs, made by `tools/screenshots.sh` |
+| `docs/screenshots/` | The screenshots of the READMEs and the website, made by `tools/screenshots.sh` |
 | `assets/`, `brand/` | The icon of the app, and the logo for the README and the website |
 
 The disposable code that answered technical questions, `experiments/`, was taken out after

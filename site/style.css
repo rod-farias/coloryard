@@ -30,6 +30,16 @@ code { font-size: .9em; }
 header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding-block: 22px; }
 header nav { display: flex; flex-wrap: wrap; gap: 8px; }
 header nav a { border-radius: 5px; }
+.guide-link { margin-left: auto; }
+.more { margin-top: 36px; font-weight: 600; }
+.guide-start .lead { max-width: 62ch; margin-top: 20px; }
+.guide-start ol { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 28px 0 0; padding: 0; list-style: none; }
+main > .guide-start { padding-bottom: 0; }
+.guide .steps h3::before { content: none; }
+.guide .steps { margin-top: 28px; }
+.guide .steps a { display: block; width: 100%; max-width: calc(var(--w) * 1px); } /* never enlarged */
+.steps kbd, .steps code { color: var(--text); }
+kbd { font: inherit; font-weight: 600; }
 main > section { padding-block: clamp(40px, 7vw, 84px); }
 
 .button { display: inline-block; padding: 12px 22px; border-radius: 6px; background: var(--text); color: var(--page); font-weight: 600; text-decoration: none; }

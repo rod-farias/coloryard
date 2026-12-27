@@ -181,7 +181,7 @@ Until 0.22.0 all the tests on Windows were in a QEMU virtual machine. The files 
 - [x] Version 0.22.0, the first one published, on 2026-12-26, with nothing new in the app. Checked without signing in: the page, the link to the latest version, the issues, the pictures of both READMEs, and the four files, which match their checksums.
 - [x] The website, on GitHub Pages with the address `coloryard.ffr.cl`, approved by the maintainer on 2026-12-26. One page in each language, in `site/`, with no cookies or trackers. The draft was approved by the maintainer on 2026-12-26, and `.github/workflows/website.yml` publishes it. At https://coloryard.ffr.cl since that day, with HTTPS; the pages, their files, the links and the downloads were checked there with Chromium and `curl`. Not tried: Firefox, Safari and a real phone.
 - [x] A link to the website in the READMEs, in the page of the repository and, for the next version, in **Settings**, where it opens the page in the language of the app.
-- [ ] After the website, asked for by the maintainer: a small wiki or a tour of the screens, saying how to use each one, above all those with no screenshot yet.
+- [x] A tour of the screens in the website, **How to use it**, asked for by the maintainer, saying what each one is for. It has eight new screenshots in each language, made by `tools/screenshots.sh`. Approved by the maintainer and published on 2026-12-26, at `/guide/` and `/es/guia/`. Not tried: Firefox, Safari and a real phone.
 
 **Proposed** for later: the Microsoft Store, which signs the app for free, and Flathub; `.rpm` and Arch if people ask for them. Not Snap.
 

@@ -7,9 +7,9 @@
 <title>{{title}}</title>
 <meta name="description" content="{{description}}">
 <link rel="canonical" href="{{address}}/{{path}}">
-<link rel="alternate" hreflang="en" href="{{address}}/">
-<link rel="alternate" hreflang="es" href="{{address}}/es/">
-<link rel="alternate" hreflang="x-default" href="{{address}}/">
+<link rel="alternate" hreflang="en" href="{{address}}/{{pathEnglish}}">
+<link rel="alternate" hreflang="es" href="{{address}}/{{pathSpanish}}">
+<link rel="alternate" hreflang="x-default" href="{{address}}/{{pathEnglish}}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{title}}">
 <meta property="og:description" content="{{description}}">
@@ -23,17 +23,15 @@
 <link rel="icon" href="{{root}}images/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{{root}}images/apple-touch-icon.png">
 <link rel="stylesheet" href="{{root}}style.css">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Coloryard","description":"{{description}}","url":"{{address}}/{{path}}","applicationCategory":"DesignApplication","operatingSystem":"Windows 10, Windows 11, Linux","softwareVersion":"{{version}}","inLanguage":["en","es"],"license":"https://www.gnu.org/licenses/gpl-3.0.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
-</script>
 </head>
 <body>
 <a class="skip" href="#content">{{skip}}</a>
 <header class="wide">
-  <a class="logo" href="./"><picture>
+  <a class="logo" href="{{toHome}}"><picture>
     <source media="(prefers-color-scheme: dark)" srcset="{{root}}images/logo-on-dark.svg">
     <img src="{{root}}images/logo-on-light.svg" alt="Coloryard" width="191" height="36">
   </picture></a>
+  <a class="guide-link" href="{{toGuide}}"{{guideCurrent}}>{{guideName}}</a>
   <nav aria-label="{{languages}}">
     <a href="{{toEnglish}}" lang="en" hreflang="en"{{englishCurrent}}><img src="{{root}}images/english.svg" alt="Read it in English" width="158" height="28"></a>
     <a href="{{toSpanish}}" lang="es" hreflang="es"{{spanishCurrent}}><img src="{{root}}images/espanol.svg" alt="Léelo en español" width="144" height="28"></a>
@@ -41,80 +39,7 @@
 </header>
 
 <main id="content">
-  <section class="hero wide">
-    <h1>{{heading}}</h1>
-    <div>
-      <p class="lead">{{lead}}</p>
-      <p class="actions"><a class="button" id="get" href="#download" data-windows="{{getWindows}}" data-linux="{{getLinux}}">{{get}}</a>
-      <a href="{{repository}}">{{source}}</a></p>
-      <p class="small">{{free}}</p>
-    </div>
-    <img class="shot" src="{{shots}}proposals.png" alt="{{proposalsAlt}}" width="1180" height="1110" fetchpriority="high">
-  </section>
-
-  <section class="wide">
-    <h2>{{howHeading}}</h2>
-    <ol class="steps">
-      <li>
-        <div><h3>{{startHeading}}</h3><p>{{start}}</p></div>
-        <div class="crop shot" style="--x:24;--y:123;--w:760;--h:248;--full:1180"><img src="{{shots}}image.png" alt="{{startAlt}}" width="1180" height="985" loading="lazy"></div>
-      </li>
-      <li>
-        <div><h3>{{chooseHeading}}</h3><p>{{choose}}</p></div>
-        <div class="crop shot" style="--x:12;--y:374;--w:1156;--h:611;--full:1180"><img src="{{shots}}image.png" alt="{{chooseAlt}}" width="1180" height="985" loading="lazy"></div>
-      </li>
-      <li>
-        <div><h3>{{takeHeading}}</h3><p>{{take}}</p></div>
-        <div class="crop shot" style="--x:215;--y:252;--w:750;--h:582;--full:1180"><img src="{{shots}}export.png" alt="{{takeAlt}}" width="1180" height="1150" loading="lazy"></div>
-      </li>
-    </ol>
-  </section>
-
-  <section class="wide use">
-    <h2>{{useHeading}}</h2>
-    <p>{{use}}</p>
-    <fieldset>
-      <legend>{{versionLabel}}</legend>
-      <label><input type="radio" name="version" id="light" checked> {{light}}</label>
-      <label><input type="radio" name="version" id="dark"> {{dark}}</label>
-    </fieldset>
-    <div class="crop shot for-light" style="--x:12;--y:272;--w:1156;--h:846;--full:1180"><img src="{{shots}}palette.png" alt="{{lightAlt}}" width="1180" height="1150" loading="lazy"></div>
-    <div class="crop shot for-dark" style="--x:12;--y:272;--w:1156;--h:846;--full:1180"><img src="{{shots}}dark.png" alt="{{darkAlt}}" width="1180" height="1150" loading="lazy"></div>
-  </section>
-
-  <section class="wide single">
-    <div>
-      <h2>{{singleHeading}}</h2>
-      <ul>{{single}}</ul>
-    </div>
-    <img class="shot" src="{{shots}}combinations.png" alt="{{singleAlt}}" width="1180" height="720" loading="lazy">
-  </section>
-
-  <section class="wide" id="download">
-    <h2>{{downloadHeading}}</h2>
-    <p>{{download}}</p>
-    <div class="files">
-      <div data-system="windows">
-        <h3>Windows</h3>
-        <p>{{windowsFor}}</p>
-        <p><a class="button" href="{{files}}coloryard-{{version}}-windows-x64-setup.exe">{{installer}}</a></p>
-        <p>{{installerNote}}</p>
-        <p><a href="{{files}}coloryard-{{version}}-windows-x64.zip">{{zip}}</a><br>{{zipNote}}</p>
-        <h4>{{warningHeading}}</h4>
-        <p>{{warning}}</p>
-      </div>
-      <div data-system="linux">
-        <h3>Linux</h3>
-        <p>{{linuxFor}}</p>
-        <p><a class="button" href="{{files}}coloryard_{{version}}_amd64.deb">{{deb}}</a></p>
-        <p>{{debNote}}</p>
-        <pre><code>sudo apt install ./coloryard_{{version}}_amd64.deb</code></pre>
-        <p><a href="{{files}}coloryard-{{version}}-linux-x86_64.tar.gz">{{tar}}</a><br>{{tarNote}}</p>
-      </div>
-    </div>
-    <p class="small">{{checksums}}</p>
-  </section>
-</main>
+{{content}}</main>
 
 <footer class="wide">
   <p><a href="{{repository}}">{{source}}</a> <a href="{{repository}}/issues">{{report}}</a> <a href="{{repository}}/blob/main/LICENSE">{{license}}</a></p>
