@@ -171,7 +171,9 @@ A fourth way to start, asked for by the maintainer on 2026-12-26, to be included
 - **Window:** a tab, **From a suggestion**, with one kind at a time, so that the proposals stay in view. **Change its colors** takes the palette to **From colors** (`src/frontend/gallery-panel.js`).
 - **Name:** a saved palette is called as the suggestion, not as its main color; decided by the maintainer on 2026-12-26. So is the file of a proposal exported without saving. It is recognized by its five colors, so it also applies after **Change its colors** if none was changed.
 
-To decide: the palettes, by eye; the kinds and names; and whether to filter by color too.
+No filter by color: with 48 palettes the kinds are enough; decided by the maintainer on 2026-12-26.
+
+To decide: the palettes, by eye, and the kinds and names.
 
 Not tried: Windows, Wayland and large scales. To include it: merge the branch, then the usual steps for a version, with the READMEs, the website and its screenshots.
 
