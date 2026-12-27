@@ -4,6 +4,8 @@
 // colors always go in the same order: main, accent, another one, background and text.
 // chooseParts() must find the same parts by itself, so that a palette gives the same
 // proposals when its codes are pasted; the tests check it. The names are in ../locales.
+import { formatPalette } from './palette.js';
+
 export const GALLERY = {
   work: {
     harbor: '#0060a6 #d78a46 #63a4b3 #eef6fd #162232',
@@ -70,3 +72,8 @@ export const GALLERY = {
     neon: '#297cef #a4e550 #bf6fc4 #f0f6fd #192133',
   },
 };
+
+const names = new Map(Object.values(GALLERY).flatMap(Object.entries).map(([name, codes]) => [codes, name]));
+
+// The name in GALLERY of the palette with exactly these colors, or undefined.
+export const suggestionOf = (colors) => names.get(formatPalette(colors));

@@ -7,6 +7,7 @@ import { $, button, createTabs, element, mockup, oncePerFrame, openDialog, showT
 import { isAdjusted, UNADJUSTED } from './engine/adjust.js';
 import { formatHex, parseHex } from './engine/color.js';
 import { exportCss, exportTailwind, exportTokens } from './engine/css.js';
+import { suggestionOf } from './engine/gallery.js';
 import { colorName, uniqueName } from './engine/names.js';
 import { formatPalette, MAX_COLORS, parsePalette } from './engine/palette.js';
 import { readPaletteFile } from './engine/palette-file.js';
@@ -95,8 +96,10 @@ async function saveLibrary() {
 
 const names = () => library.map(({ name }) => name);
 
-// A name for the palette of `item`, from its main color.
-const newName = (item) => uniqueName(t.colorNames[colorName(item.result.roles.primary)],
+// What to call the palette of `item`: as the suggestion it comes from or, without one, as
+// its main color.
+const plainName = ({ start, result }) => t.gallery.names[suggestionOf(start)] ?? t.colorNames[colorName(result.roles.primary)];
+const newName = (item) => uniqueName(plainName(item),
   library.filter((palette) => palette !== item.palette).map(({ name }) => name));
 
 function addToLibrary(item, { automatic }) {
@@ -181,10 +184,10 @@ async function copy(text, what = text) {
 const seenColors = () => (isDark ? darkOf(open.result) : open.result);
 const seenName = () => (isDark ? `${openName()} · ${t.ui.themeDark}` : openName());
 
-// The name of the palette or, for a proposal not saved, its color and kind.
+// The name of the palette or, for a proposal not saved, its suggestion or color, and its kind.
 function openName() {
-  const { palette, result, base } = open;
-  return palette?.name ?? `${t.colorNames[colorName(result.roles.primary)]} · ${t.proposals[base.id]?.name ?? base.id}`;
+  const { palette, base } = open;
+  return palette?.name ?? `${plainName(open)} · ${t.proposals[base.id]?.name ?? base.id}`;
 }
 
 // For spelling in PowerPoint: the region of the system, if it speaks this language.

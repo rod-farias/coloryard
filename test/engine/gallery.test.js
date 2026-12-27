@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GALLERY } from '../../src/frontend/engine/gallery.js';
+import { GALLERY, suggestionOf } from '../../src/frontend/engine/gallery.js';
 import { formatPalette, parsePalette } from '../../src/frontend/engine/palette.js';
 import { buildProposals, PROPOSAL_COUNT } from '../../src/frontend/engine/proposals.js';
 import { chooseParts } from '../../src/frontend/engine/system.js';
@@ -29,6 +29,12 @@ test('main color and accent can be told apart, also by color-blind people', () =
 
 test('every palette gives all the proposals', () => {
   for (const { name, colors } of palettes) assert.equal(buildProposals(colors).length, PROPOSAL_COUNT, name);
+});
+
+test('a palette is recognized by its colors, until one changes', () => {
+  for (const { name, colors } of palettes) assert.equal(suggestionOf(colors), name);
+  assert.equal(suggestionOf(palettes[0].colors.slice(1)), undefined);
+  assert.equal(suggestionOf([]), undefined);
 });
 
 test('no two palettes are nearly the same', () => {

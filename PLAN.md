@@ -169,8 +169,9 @@ A fourth way to start, asked for by the maintainer on 2026-12-26, to be included
 - **Order of the colors:** main, accent, another one, background and text. The engine finds the same parts by itself, so nothing in it changes, and pasting the codes of a palette gives the same proposals.
 - **What the tests ask of each one:** the order above, a main color and an accent that color-blind people can tell apart, six proposals, no other palette nearly the same, and a name in both languages.
 - **Window:** a tab, **From a suggestion**, with one kind at a time, so that the proposals stay in view. **Change its colors** takes the palette to **From colors** (`src/frontend/gallery-panel.js`).
+- **Name:** a saved palette is called as the suggestion, not as its main color; decided by the maintainer on 2026-12-26. So is the file of a proposal exported without saving. It is recognized by its five colors, so it also applies after **Change its colors** if none was changed.
 
-To decide: the palettes, by eye; the kinds and names; whether a saved palette takes the name of the suggestion, instead of that of its main color; and whether to filter by color too.
+To decide: the palettes, by eye; the kinds and names; and whether to filter by color too.
 
 Not tried: Windows, Wayland and large scales. To include it: merge the branch, then the usual steps for a version, with the READMEs, the website and its screenshots.
 
