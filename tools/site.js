@@ -71,7 +71,8 @@ export function build(folder) {
   copy('docs/languages', 'images');
   copy('src/frontend/logo.svg', 'images/logo.svg');
   for (const name of ['logo-on-light.svg', 'logo-on-dark.svg', 'favicon.ico', 'apple-touch-icon.png', 'social.png']) copy('brand/' + name, 'images/' + name);
-  for (const name of ['style.css', 'system.js']) copy('site/' + name, name);
+  // The last one shows Google Search Console whose website it is. It has to stay.
+  for (const name of ['style.css', 'system.js', 'google6aef30450e810774.html']) copy('site/' + name, name);
   const places = [];
   for (const [page, byLanguage] of Object.entries(PAGES)) for (const [lang, place] of Object.entries(byLanguage)) {
     mkdirSync(join(folder, place), { recursive: true });
