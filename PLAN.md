@@ -75,7 +75,7 @@ An Office color theme has 12 slots: two dark, two light, six accents and two for
 
 ### Gallery sources
 
-Do not copy the Color Hunt catalog. Use openly licensed collections (checking each license), an original selection of about 50 to 100 palettes, and whatever users paste or save.
+Only palettes of our own, decided by the maintainer on 2026-12-26: no catalog is copied, neither that of Color Hunt nor an openly licensed one. See “Prepared: suggested palettes”.
 
 ## Eyedropper
 
@@ -160,6 +160,19 @@ Not from Coloryard: in the Windows virtual machine the pointer disappears near t
 Not from Coloryard: with xfspaces, the maintainer's workspaces for XFCE, and its option that moves full-screen windows to a workspace of their own, the eyedropper goes to a new workspace, and when a color is picked the main window comes back there instead of on the original one. Coloryard cannot tell its window apart from other full-screen windows (tinyjs has no window types), and covering the screen without full screen could leave the XFCE panel above the frozen image. To be fixed in xfspaces, by bringing back the windows of the same application when full screen ends.
 
 Until 0.22.0 all the tests on Windows were in a QEMU virtual machine. The files of 0.22.0 were then tried on a physical PC with one monitor; see below. Not tried: two monitors.
+
+## Prepared: suggested palettes
+
+A fourth way to start, asked for by the maintainer on 2026-12-26, to be included in a later version: the current one stays for a while. It is in the branch `palette-gallery`, not in `main`. The maintainer decided that the palettes are our own and go by categories; the rest is **Proposed**.
+
+- **Palettes:** 48, six of each of eight kinds: work, calm, energy, elegant, nature, soft, cozy and digital (`src/frontend/engine/gallery.js`). They were made for Coloryard, color by color in OKLCH, by Claude. They were not compared with the catalogs of others.
+- **Order of the colors:** main, accent, another one, background and text. The engine finds the same parts by itself, so nothing in it changes, and pasting the codes of a palette gives the same proposals.
+- **What the tests ask of each one:** the order above, a main color and an accent that color-blind people can tell apart, six proposals, no other palette nearly the same, and a name in both languages.
+- **Window:** a tab, **From a suggestion**, with one kind at a time, so that the proposals stay in view. **Change its colors** takes the palette to **From colors** (`src/frontend/gallery-panel.js`).
+
+To decide: the palettes, by eye; the kinds and names; whether a saved palette takes the name of the suggestion, instead of that of its main color; and whether to filter by color too.
+
+Not tried: Windows, Wayland and large scales. To include it: merge the branch, then the usual steps for a version, with the READMEs, the website and its screenshots.
 
 ## In progress: publishing
 

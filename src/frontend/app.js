@@ -24,6 +24,7 @@ import { saveFile } from './files.js';
 import { createHistory } from './history.js';
 import { drawEyedropper, drawGear } from './icons.js';
 import { createFileInput, kindOf } from './file-input.js';
+import { createGalleryPanel } from './gallery-panel.js';
 import { createImagePanel } from './image-panel.js';
 import { createSourcePanel } from './source-panel.js';
 import { readImage } from './image-reader.js';
@@ -52,10 +53,10 @@ new ResizeObserver(([{ contentRect }]) => {
 }).observe($('choose'));
 
 let t = en;
-// The colors to begin with come from colors chosen one by one, from an image or from a
-// file, three ways with colors of their own: going from one to another loses nothing.
-let mode = 'colors'; // or 'image' or 'file'
-const starts = { colors: parsePalette(localStorage.getItem('palette') ?? '#1f4e9e'), image: [], file: [] };
+// The colors to begin with come from colors chosen one by one, from an image, from a file or
+// from the gallery, four ways with colors of their own: going from one to another loses nothing.
+let mode = 'colors'; // or 'image', 'file' or 'gallery'
+const starts = { colors: parsePalette(localStorage.getItem('palette') ?? '#1f4e9e'), image: [], file: [], gallery: [] };
 let start = starts.colors; // those of the way shown
 let proposals = [];
 let library = []; // saved palettes; see library.js
@@ -376,6 +377,7 @@ function drawStart() {
   paletteInput.draw(starts.colors, t);
   imagePanel.draw(starts.image, t, mode === 'image');
   sourcePanel.draw(starts.file, t, mode === 'file');
+  galleryPanel.draw(starts.gallery, t, mode === 'gallery');
 }
 
 // While a color is chosen in the Color tab for another view: how to go back to it.
@@ -577,6 +579,10 @@ const popover = createColorPopover({
 const paletteInput = createPaletteInput((colors) => setStart(colors, 'colors'), popover);
 const imagePanel = createImagePanel((colors) => setStart(colors, 'image'), drawProposals);
 const sourcePanel = createSourcePanel((colors) => setStart(colors, 'file'));
+const galleryPanel = createGalleryPanel((colors) => setStart(colors, 'gallery'), (colors) => {
+  setStart(colors, 'colors');
+  startTabs.find((tab) => tab.value === 'colors').focus(); // the button just pressed is gone
+});
 const colorTool = createColorTool({
   copy,
   notify,

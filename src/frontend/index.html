@@ -33,6 +33,7 @@
       <button type="button" role="tab" value="colors" aria-controls="color-form" data-text="fromColors"></button>
       <button type="button" role="tab" value="image" aria-controls="image-empty image-panel" data-text="fromImage"></button>
       <button type="button" role="tab" value="file" aria-controls="source-empty source-panel" data-text="fromFile"></button>
+      <button type="button" role="tab" value="gallery" aria-controls="gallery-panel" data-text="fromGallery"></button>
     </div>
     <form id="color-form">
       <div class="inputs">
@@ -78,6 +79,14 @@
           <button id="source-change" type="button" data-text="sourceChange"></button>
         </div>
       </div>
+    </div>
+    <div id="gallery-panel" hidden>
+      <div class="gallery-head">
+        <div id="gallery-kinds" class="picker-modes" role="group" data-label="galleryKinds"></div>
+        <p id="gallery-hint" class="hint" data-text="galleryHint"></p>
+        <button id="gallery-edit" type="button" data-text="galleryEdit"></button>
+      </div>
+      <ul id="gallery-palettes"></ul>
     </div>
     <div id="choose">
       <h2 data-text="choose"></h2>

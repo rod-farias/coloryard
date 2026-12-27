@@ -98,6 +98,10 @@ export default {
     eyedropperMore: 'Shift+click: choose several',
     eyedropperPicked: 'Shift+click: add another\nClick: add and finish\nEnter: finish · Backspace: undo',
     start: 'Palettes',
+    fromGallery: 'From a suggestion',
+    galleryKinds: 'Kind of palette',
+    galleryHint: 'Choose a palette to see it in use.',
+    galleryEdit: 'Change its colors',
     library: 'My palettes',
     libraryEmpty: 'No palettes yet. Save a proposal, or adjust one, and it will appear here.',
     backToLibrary: 'Back to My palettes',
@@ -322,6 +326,20 @@ export default {
     periods: ['This week', 'This month', 'This year'],
     settings: 'Settings',
     notify: 'Email the customer',
+  },
+  // The palettes of engine/gallery.js
+  gallery: {
+    kinds: { work: 'Work', calm: 'Calm', energetic: 'Energy', elegant: 'Elegant', nature: 'Nature', soft: 'Soft', cozy: 'Cozy', digital: 'Digital' },
+    names: {
+      harbor: 'Harbor', ledger: 'Ledger', blueprint: 'Blueprint', brick: 'Brick', quorum: 'Quorum', workshop: 'Workshop',
+      mist: 'Mist', lagoon: 'Lagoon', siesta: 'Siesta', greenTea: 'Green tea', shore: 'Shore', dusk: 'Dusk',
+      carnival: 'Carnival', spark: 'Spark', goal: 'Goal', skate: 'Skate', cumbia: 'Cumbia', surf: 'Surf',
+      velvet: 'Velvet', opera: 'Opera', emerald: 'Emerald', rosewood: 'Rosewood', orchid: 'Orchid', peacock: 'Peacock',
+      forest: 'Forest', desert: 'Desert', glacier: 'Glacier', meadow: 'Meadow', volcano: 'Volcano', reef: 'Reef',
+      sorbet: 'Sorbet', cloud: 'Cloud', mint: 'Mint', lilac: 'Lilac', peach: 'Peach', pistachio: 'Pistachio',
+      bakery: 'Bakery', hearth: 'Hearth', quince: 'Quince', wool: 'Wool', clay: 'Clay', spice: 'Spice',
+      signal: 'Signal', terminal: 'Terminal', pixel: 'Pixel', orbit: 'Orbit', fiber: 'Fiber', neon: 'Neon',
+    },
   },
   proposals: {
     faithful: { name: 'Faithful', about: 'Your colors, just as they are.' },

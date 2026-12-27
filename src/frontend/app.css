@@ -120,6 +120,18 @@ dialog h2 { margin-bottom: 16px; }
 #source-found button.used { outline: 2px solid var(--ui-text); outline-offset: 1px; }
 #source-found button.light { color: #1c1c1c; text-shadow: none; }
 #source-side .source-head, #source-side #source-notice { color: var(--ui-text); }
+/* The palettes to start from, six of each kind: in one row where they fit. */
+#gallery-panel { margin-bottom: 18px; padding: 14px; background: var(--ui-panel); border-radius: 10px; }
+.gallery-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 32px; margin-bottom: 12px; }
+#gallery-kinds { flex-wrap: wrap; }
+.gallery-head .hint { margin: 0; }
+#gallery-edit { padding: 3px 12px; font-size: 13px; }
+#gallery-palettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+#gallery-palettes button { display: block; width: 100%; padding: 6px; text-align: left; }
+#gallery-palettes [aria-pressed="true"] { border-color: var(--ui-text); font-weight: 600; }
+#gallery-palettes [aria-pressed="true"]:not(:focus-visible) { outline: 1px solid var(--ui-text); }
+#gallery-palettes .strip { display: flex; height: 40px; margin-bottom: 4px; overflow: hidden; border-radius: 3px; box-shadow: 0 0 0 1px rgb(128 128 128 / .5); }
+#gallery-palettes .strip i { flex: 1; }
 .dropping main { outline: 3px dashed var(--ui-line); outline-offset: -8px; }
 
 #proposals, #palettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; margin-top: 10px; }

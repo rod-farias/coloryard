@@ -98,6 +98,10 @@ export default {
     eyedropperMore: 'Mayús+clic: elegir varios',
     eyedropperPicked: 'Mayús+clic: agregar otro\nClic: agregar y terminar\nEnter: terminar · Retroceso: quitar',
     start: 'Paletas',
+    fromGallery: 'Desde una sugerencia',
+    galleryKinds: 'Tipo de paleta',
+    galleryHint: 'Elige una paleta para verla en uso.',
+    galleryEdit: 'Cambiar sus colores',
     library: 'Mis paletas',
     libraryEmpty: 'Todavía no hay paletas. Guarda una propuesta, o ajústala, y aparecerá aquí.',
     backToLibrary: 'Volver a Mis paletas',
@@ -322,6 +326,20 @@ export default {
     periods: ['Esta semana', 'Este mes', 'Este año'],
     settings: 'Ajustes',
     notify: 'Avisar al cliente por correo',
+  },
+  // The palettes of engine/gallery.js
+  gallery: {
+    kinds: { work: 'Trabajo', calm: 'Calma', energetic: 'Energía', elegant: 'Elegante', nature: 'Naturaleza', soft: 'Suave', cozy: 'Acogedora', digital: 'Digital' },
+    names: {
+      harbor: 'Puerto', ledger: 'Balance', blueprint: 'Plano', brick: 'Ladrillo', quorum: 'Quórum', workshop: 'Taller',
+      mist: 'Bruma', lagoon: 'Laguna', siesta: 'Siesta', greenTea: 'Té verde', shore: 'Orilla', dusk: 'Atardecer',
+      carnival: 'Carnaval', spark: 'Chispa', goal: 'Gol', skate: 'Patineta', cumbia: 'Cumbia', surf: 'Surf',
+      velvet: 'Terciopelo', opera: 'Ópera', emerald: 'Esmeralda', rosewood: 'Palisandro', orchid: 'Orquídea', peacock: 'Pavo real',
+      forest: 'Bosque', desert: 'Desierto', glacier: 'Glaciar', meadow: 'Pradera', volcano: 'Volcán', reef: 'Arrecife',
+      sorbet: 'Sorbete', cloud: 'Nube', mint: 'Menta', lilac: 'Lila', peach: 'Durazno', pistachio: 'Pistacho',
+      bakery: 'Panadería', hearth: 'Chimenea', quince: 'Membrillo', wool: 'Lana', clay: 'Greda', spice: 'Especias',
+      signal: 'Señal', terminal: 'Terminal', pixel: 'Píxel', orbit: 'Órbita', fiber: 'Fibra', neon: 'Neón',
+    },
   },
   proposals: {
     faithful: { name: 'Fiel', about: 'Tus colores, tal como están.' },
